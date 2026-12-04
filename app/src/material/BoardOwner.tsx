@@ -2,10 +2,11 @@ import { css } from '@emotion/react'
 import { faCircleQuestion } from '@fortawesome/free-regular-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { usePlay } from '@gamepark/react-game'
+import { usePlay, usePlayerId } from '@gamepark/react-game'
 import { MaterialMove } from '@gamepark/rules-api'
 import { useTranslation } from 'react-i18next'
 import { playerColors } from '../panels/playerColors'
+import { BoardActions } from './BoardActions'
 import { useAreaName } from './useAreaName'
 import { boardHeight, boardWidth } from '../locators/TableLayout'
 
@@ -18,6 +19,7 @@ export const BoardOwner = ({ player, help }: { player: PlayerColor; help?: Mater
   const { t } = useTranslation()
   const play = usePlay()
   const name = useAreaName(player)
+  const me = usePlayerId<PlayerColor>()
   return (
     <div css={corner}>
       <span css={[label, { background: playerColors[player] }]}>{name}</span>
@@ -26,6 +28,7 @@ export const BoardOwner = ({ player, help }: { player: PlayerColor; help?: Mater
           <FontAwesomeIcon icon={faCircleQuestion} /> {t('help.button')}
         </button>
       )}
+      {player === me && <BoardActions />}
     </div>
   )
 }

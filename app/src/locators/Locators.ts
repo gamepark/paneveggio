@@ -24,6 +24,7 @@ import {
   TurnDiscardLocator,
   WoodStockLocator
 } from './PlayerAreaLocators'
+import { SlotChoice } from './SlotChoice'
 import { cardHoverTransform } from './CardHover'
 import { bandPosition, helpTokensX } from './MasterBoardLayout'
 import { MasterBandDescription, MasterCostDescription } from './MasterBoardTexts'
@@ -96,10 +97,6 @@ const helpPilePitch = 1.6
  * A violin on a musician card, on the circle of its slot: the slots are on the right edge of the card, the last one
  * centred at 88.65 % of its height, then every 17.56 % upwards (BGA measures, Game.slotTop).
  */
-/**
- * A free slot where a wood can be placed (Crafting): a round drop area. With a single wood in stock, a click on the slot
- * is enough; with several, the wood is dragged onto it.
- */
 const slotPulse = keyframes`
   from {
     box-shadow: 0 0 0.1em 0.05em #ffd84a;
@@ -112,10 +109,15 @@ const playableSlot = css`
   animation: ${slotPulse} 0.8s ease-in-out infinite alternate;
 `
 
+/**
+ * A free slot where a wood can be placed (Crafting): a round drop area. With a single wood in stock, a click on the slot
+ * is enough; with several, the click asks which one (SlotChoice).
+ */
 class MusicianSlotDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
   width = tokenDiameter
   height = tokenDiameter
   borderRadius = tokenDiameter / 2
+  content = SlotChoice
 
   /** The slots where a wood can go now glow: the default shine, white, does not show on the cards. */
   getExtraCss(location: Location<PlayerColor, LocationType>, context: MaterialContext<PlayerColor, MaterialType, LocationType>) {

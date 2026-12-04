@@ -13,8 +13,10 @@ import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove } from '@g
 import { createElement, Fragment } from 'react'
 import { bandPosition } from '../locators/MasterBoardLayout'
 import { BoardOwner } from './BoardOwner'
+import { CardButton } from './CardButton'
 import { CardMenu } from './CardMenu'
 import { CharacterCardHelp } from './CharacterCardHelp'
+import { getCardAction } from './getCardAction'
 import { HelpMenu } from './HelpMenu'
 import { FirstPlayerCardHelp, LutherieTokenHelp, MasterBoardHelp, NoteTokenHelp, PlayerBoardHelp, StartingCardHelp, ViolinTokenHelp } from './MaterialHelps'
 import { NoteMenu, ShiftMenu } from './NoteMenu'
@@ -105,9 +107,24 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
    * Contact of an opponent): a click selects it (the framework selects an item that has a menu), then a click on a pile
    * puts it there (Ludo, 20/11/2026).
    */
-  getItemMenu(_item: MaterialItem<PlayerColor, LocationType, number>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
-    const moves = legalMoves.filter((move) => isMoveItemType(MaterialType.CharacterCard)(move) && move.itemIndex === context.index)
-    return moves.length > 1 ? createElement(CardMenu) : undefined
+  getItemMenu(item: MaterialItem<PlayerColor, LocationType, number>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
+    if (countOwnMoves(legalMoves, context.index) > 1) return createElement(CardMenu)
+    const from = item.location.type
+    const draw = legalMoves.find(isCustomMoveType(CustomMoveType.DrawCards))
+    if (draw && from === LocationType.Deck) {
+      const top = context.rules.material(MaterialType.CharacterCard).location(LocationType.Deck).maxBy((card) => card.location.x!).getIndex()
+      return top === context.index ? createElement(CardButton, { move: draw, action: 'draw' }) : undefined
+    }
+    const move = legalMoves.find((move) => getCardAction(move, context.index, from))
+    if (!move) return undefined
+    const crowded = from === LocationType.PlayerHand && context.rules.material(MaterialType.CharacterCard).location(from).player(item.location.player).length > 5
+    return createElement(CardButton, { move, action: getCardAction(move, context.index, from)!, crowded, raised: crowded && item.location.x! % 2 === 1 })
+  }
+
+  /** The button of a card always shows; the label of a card with several destinations, only once it is selected. */
+  isMenuAlwaysVisible(item: MaterialItem<PlayerColor, LocationType, number>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
+    if (item.location.type !== LocationType.PlayerHand && item.location.type !== LocationType.TurnDiscard) return true
+    return !isPlayerTurn(context) || countOwnMoves(context.rules.getLegalMoves(context.player), context.index) <= 1
   }
 
   /**
@@ -130,6 +147,9 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
     return (isCustomMoveType(CustomMoveType.TakeBack)(move) || isCustomMoveType(CustomMoveType.ChooseCard)(move)) && move.data === context.index
   }
 }
+
+const countOwnMoves = (moves: MaterialMove[], card: number) =>
+  moves.filter((move) => isMoveItemType(MaterialType.CharacterCard)(move) && move.itemIndex === card).length
 
 /**
  * Is the card clicked the top card of the pile of Contacts where the move puts a card, or in solo the card of the line of
