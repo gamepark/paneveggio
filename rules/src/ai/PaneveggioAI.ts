@@ -1,6 +1,7 @@
 import { isCustomMoveType, isMoveItem } from '@gamepark/rules-api'
 import { Table } from '../logic/Table'
 import { CustomMoveType } from '../material/CustomMoveType'
+import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PaneveggioRules } from '../PaneveggioRules'
 import { PlayerColor } from '../PlayerColor'
@@ -165,6 +166,7 @@ const candidateMoves = (game: PaneveggioGame, player: PlayerColor, moves: Paneve
     if (!broke && isCustomMoveType(CustomMoveType.AskForHelp)(move)) continue
     // In a Conservation, a partner is never taken back: placed and taken back again, the bot would turn in circles.
     if (game.rule?.id === RuleId.Conservation && isCustomMoveType(CustomMoveType.TakeBack)(move)) continue
+    if (isShortcut(game, move)) continue
     if (isDeckDraw(game, move) && result.some((other) => isDeckDraw(game, other))) continue
     const key = moveKey(game, move)
     if (seen.has(key)) continue
@@ -172,6 +174,21 @@ const candidateMoves = (game: PaneveggioGame, player: PlayerColor, moves: Paneve
     result.push(move)
   }
   return result.length ? result : moves
+}
+
+/**
+ * An action played directly, without resolving it first (PlayActionRule, RelationRule): the bot resolves it, then plays the
+ * same move. Following both would only spend its budget twice.
+ */
+const isShortcut = (game: PaneveggioGame, move: PaneveggioMove): boolean => {
+  switch (game.rule?.id) {
+    case RuleId.PlayAction:
+      return isMoveItem(move) ? move.location.type !== LocationType.TurnDiscard : isCustomMoveType(CustomMoveType.ChooseCard)(move)
+    case RuleId.Relation:
+      return isMoveItem(move)
+    default:
+      return false
+  }
 }
 
 /** What makes a move different from another: for a token, where it comes from and where it goes, not which one it is. */

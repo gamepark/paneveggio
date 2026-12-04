@@ -1,5 +1,6 @@
 import { css } from '@emotion/react'
 import { useTranslation } from 'react-i18next'
+import { GameText } from '../material/GameText'
 
 /**
  * The help of a step of the turn (Ludo, 20/11/2026: the player chooses whether to open it): a title and paragraphs
@@ -11,7 +12,7 @@ export const RuleHelp = ({ name, paragraphs }: { name: string; paragraphs: numbe
     <div css={help}>
       <h2>{t(`rules.${name}.title`)}</h2>
       {Array.from({ length: paragraphs }, (_, index) => (
-        <p key={index}>{t(`rules.${name}.${index + 1}`)}</p>
+        <p key={index}><GameText id={`rules.${name}.${index + 1}`} /></p>
       ))}
     </div>
   )

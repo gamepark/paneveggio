@@ -5,7 +5,7 @@ import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { useRules } from '@gamepark/react-game'
 import { Location, MaterialRules } from '@gamepark/rules-api'
 import { lutherieImages, violinImages } from '../images/Images'
-import { tokenImageSize, tokenOnViolinPitch, tokenOnViolinScale, tokenOnViolinY, violinOnMusicianScale } from './TableLayout'
+import { tokenImageSize, tokenPileStep, violinOnMusicianScale } from './TableLayout'
 
 type Rules = MaterialRules<PlayerColor, MaterialType, LocationType>
 
@@ -26,26 +26,16 @@ export const ViolinDrawing = ({ location }: { location: Location }) => {
     .sort((item) => item.location.x ?? 0)
     .getItems<PlayerColor>()
   const size = tokenImageSize * violinOnMusicianScale
-  const tokenSize = size * tokenOnViolinScale
+  const top = (height: number) => `${-tokenPileStep * violinOnMusicianScale * height}em`
   return (
     <div css={center}>
       <img src={violinImages[owner]} alt="" css={image} style={{ width: `${size}em` }} />
-      <span css={quality} style={{ fontSize: `${0.8 * violinOnMusicianScale}em` }}>
+      {tokens.map((token, index) => (
+        <img key={index} src={lutherieImages[token.id]} alt="" css={image} style={{ width: `${size}em`, top: top(index + 1) }} />
+      ))}
+      <span css={quality} style={{ fontSize: `${0.8 * violinOnMusicianScale}em`, top: `${(-tokenPileStep * tokens.length) / 0.8}em` }}>
         {1 + tokens.length}
       </span>
-      {tokens.map((token, index) => (
-        <img
-          key={index}
-          src={lutherieImages[token.id]}
-          alt=""
-          css={image}
-          style={{
-            width: `${tokenSize}em`,
-            left: `${(index - (tokens.length - 1) / 2) * tokenOnViolinPitch * violinOnMusicianScale}em`,
-            top: `${tokenOnViolinY * violinOnMusicianScale}em`
-          }}
-        />
-      ))}
     </div>
   )
 }

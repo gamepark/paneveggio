@@ -1,10 +1,11 @@
-import { css } from '@emotion/react'
+import { css, keyframes } from '@emotion/react'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { countSlots } from '@gamepark/paneveggio/material/CharacterCard'
 import { DeckLocator, DropAreaDescription, ItemContext, ListLocator, LocationDescription, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { isMoveItemType, Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { getSelected } from '../material/selection'
 import {
   ContactsLocator,
   DraftPacketLocator,
@@ -13,7 +14,6 @@ import {
   HeritageLocator,
   PartnerApprenticesLocator,
   PartnerMusiciansLocator,
-  PlayerBoardLocator,
   PlayerHandLocator,
   ReserveLocator,
   ReturnedTokensLocator,
@@ -25,6 +25,7 @@ import {
   TurnDiscardLocator,
   WoodStockLocator
 } from './PlayerAreaLocators'
+import { SlotChoice } from './SlotChoice'
 import { cardHoverTransform } from './CardHover'
 import { bandPosition, helpTokensX } from './MasterBoardLayout'
 import { MasterBandDescription, MasterCostDescription } from './MasterBoardTexts'
@@ -34,12 +35,11 @@ import {
   masterBoardCenter,
   masterHeight,
   tokenDiameter,
-  tokenOnViolinPitch,
-  tokenOnViolinScale,
-  tokenOnViolinY,
+  tokenPileStep,
   violinOnMusicianScale,
   cardHeight,
   cardWidth,
+  getDisplayedPlayer,
   isStacksPanelSlot,
   tablePlayers
 } from './TableLayout'
@@ -96,14 +96,34 @@ const helpPilePitch = 1.6
  * A violin on a musician card, on the circle of its slot: the slots are on the right edge of the card, the last one
  * centred at 88.65 % of its height, then every 17.56 % upwards (BGA measures, Game.slotTop).
  */
+const slotPulse = keyframes`
+  from {
+    box-shadow: 0 0 0.1em 0.05em #ffd84a;
+  }
+  to {
+    box-shadow: 0 0 0.4em 0.2em #ffd84a;
+  }
+`
+const playableSlot = css`
+  animation: ${slotPulse} 0.8s ease-in-out infinite alternate;
+`
+
 /**
  * A free slot where a wood can be placed (Crafting): a round drop area. With a single wood in stock, a click on the slot
- * is enough; with several, the wood is dragged onto it.
+ * is enough; with several, the click asks which one (SlotChoice).
  */
 class MusicianSlotDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
   width = tokenDiameter
   height = tokenDiameter
   borderRadius = tokenDiameter / 2
+  content = SlotChoice
+
+  /** The slots where a wood can go now glow: the default shine, white, does not show on the cards. */
+  getExtraCss(location: Location<PlayerColor, LocationType>, context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
+    const { player, rules } = context
+    if (player === undefined || !rules.isTurnToPlay(player)) return undefined
+    return rules.getLegalMoves(player).some((move) => this.canShortClick(move, location, context)) && playableSlot
+  }
 
   /**
    * A click on the slot puts the wood there: the only wood that can go, or the wood selected with a click on it (the
@@ -111,7 +131,7 @@ class MusicianSlotDescription extends DropAreaDescription<PlayerColor, MaterialT
    */
   canShortClick(move: MaterialMove, location: Location<PlayerColor, LocationType>, context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
     if (!this.isMoveToLocation(move, location, context) || !isMoveItemType(MaterialType.ViolinToken)(move)) return false
-    const selected = context.rules.material(MaterialType.ViolinToken).selected().getIndexes()
+    const selected = getSelected(context.rules, MaterialType.ViolinToken).getIndexes()
     return !selected.length || selected.includes(move.itemIndex)
   }
 }
@@ -190,27 +210,14 @@ class OnViolinLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   }
 
   /**
-   * A wood of the stock: its Lutherie tokens are piled on it. A violin on a musician: as on BGA, its Lutherie tokens are
-   * small discs in a row under it, in their order of arrival, so that the colour of each one can be seen (Ludo,
-   * 20/11/2026); the violin shows its quality (ViolinTokenDescription).
+   * The pile of a violin on a musician is the one of the wood it comes from (review of Romain, 04/12/2026). The place of a token
+   * does not depend on the number of tokens: the others stay still while one comes or goes.
    */
-  getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
+  getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>) {
     const x = item.location.x ?? 0
-    if (onMusician(item, context)) {
-      const count = context.rules.material(MaterialType.LutherieToken).location(LocationType.OnViolin).parent(item.location.parent).length
-      return { x: (x - (count - 1) / 2) * tokenOnViolinPitch, y: tokenOnViolinY, z: 0.1 }
-    }
-    return { y: -0.18 * (x + 1), z: 0.1 * (x + 1) }
-  }
-
-  placeItem(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
-    const transform = super.placeItem(item, context)
-    return onMusician(item, context) ? [...transform, `scale(${tokenOnViolinScale})`] : transform
+    return { y: -tokenPileStep * (x + 1), z: 0.1 * (x + 1) }
   }
 }
-
-const onMusician = (item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) =>
-  context.rules.material(MaterialType.ViolinToken).getItem(item.location.parent!).location.type === LocationType.MusicianSlot
 
 export const Locators: Partial<Record<LocationType, Locator<PlayerColor, MaterialType, LocationType>>> = {
   [LocationType.MasterBoard]: new Locator({ coordinates: masterBoardCenter }),
@@ -220,7 +227,7 @@ export const Locators: Partial<Record<LocationType, Locator<PlayerColor, Materia
   // Setup only: the starting cards and the starting musicians, in a row on the Master Luthier board.
   [LocationType.StartingCards]: new StartingCardsLocator(),
   [LocationType.StartingMusicians]: new ListLocator({ coordinates: { x: masterBoardCenter.x - 2 * cardPitch, y: masterBoardCenter.y - masterHeight / 2 + 4.5 }, gap: { x: cardPitch } }),
-  [LocationType.PlayerBoard]: new PlayerBoardLocator(),
+  [LocationType.PlayerBoard]: new Locator(),
   [LocationType.FirstPlayer]: new FirstPlayerLocator(),
   [LocationType.PlayerHand]: new PlayerHandLocator(),
   [LocationType.DraftPacket]: new DraftPacketLocator(),
@@ -240,4 +247,14 @@ export const Locators: Partial<Record<LocationType, Locator<PlayerColor, Materia
   [LocationType.OnNote]: new OnNoteLocator(),
   [LocationType.ActivityTrack]: new ActivityTrackLocator(),
   [LocationType.StradivariusContacts]: new StradivariusContactsLocator()
+}
+
+/** Every player area lies on the same spots: what belongs to a player who is not displayed is hidden, with what is placed on it. */
+for (const locator of Object.values(Locators)) {
+  if (locator.parentItemType !== MaterialType.PlayerBoard) continue
+  const hide = locator.hide.bind(locator)
+  locator.hide = (item, context) => {
+    const { player } = item.location
+    return (player !== undefined && player !== getDisplayedPlayer(context.rules, context.player)) || hide(item, context)
+  }
 }

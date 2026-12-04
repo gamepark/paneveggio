@@ -68,3 +68,13 @@ node scripts/prepare-public-images.mjs <publisher folder>/misc
   light cardboard shadow (dilation 2 px, σ 7 px, opacity 0.36, `#1A1107`).
 - `avatar-*.png`, `favicon-96x96.png`, `favicon.svg`, `favicon.ico`: the violin of the card back, square crop
   440 × 440 at (80, 455) of `sources/elements/cartes-paneveggio_82.png` (same framing as the BGA icon).
+
+## Action icons (`icons/action-*.webp`)
+
+Made by `node scripts/prepare-action-icons.mjs` from the top left corner of a card of each action, its cream ground made
+transparent.
+
+## Background (`workshop.webp`)
+
+Made by `node scripts/prepare-background.mjs` from `boards/master.webp`: the left part of the workshop, without text nor
+logo, 1920 × 1080 px. The line between the first 2 places of the board is erased.

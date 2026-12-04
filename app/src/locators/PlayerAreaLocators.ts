@@ -2,32 +2,33 @@ import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { DropAreaDescription, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { isMoveItemType, Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { getSelected } from '../material/selection'
 import {
+  apprenticesMaxGap,
   apprenticesY,
-  boardCenter,
   boardWidth,
   cardHeight,
+  cardPitch,
   cardRadius,
   cardWidth,
-  cardPitch,
-  contactsY,
   contactStep,
-  contactsInSteps,
+  contactsY,
   contactX,
-  getSeat,
-  handGap,
-  handX,
+  handMaxAngle,
+  handRadius,
   handY,
-  layoutDependencies,
   leftColumnX,
-  playerBoardItem,
   masterBoardCenter,
   masterHeight,
+  musiciansMaxGap,
   musiciansY,
   partnersX,
-  seatScale
+  playerBoardItem,
+  reserveY,
+  rowX,
+  turnDiscardMaxGap
 } from './TableLayout'
 import { cardHoverTransform } from './CardHover'
 
@@ -38,19 +39,24 @@ type Loc = Location<PlayerColor, LocationType>
 /** The owner of the cards sees their faces. */
 const isOwner = (location: Loc, context: Context) => location.player === context.player
 
-/** The board of a player, smaller for the other players. Everything in a player area is placed on it, so it follows. */
-export class PlayerBoardLocator extends Locator<PlayerColor, MaterialType, LocationType> {
-  getCoordinates(location: Loc, context: Context) {
-    return boardCenter(context.rules, location.player!, context.player)
+/**
+ * Where a card dropped in a row or a column goes: the size of a card, not the whole board (the default for what is placed
+ * on a board), as the hand lies on the board.
+ */
+const cardDropArea = () => new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: cardWidth, height: cardHeight, borderRadius: cardRadius })
+
+/** A list of cards next to the board: a card is dropped where it will lie, after the last one. */
+class CardListLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
+  parentItemType = MaterialType.PlayerBoard
+  getParentItem = playerBoard
+  locationDescription = cardDropArea()
+
+  getLocationCoordinates(location: Loc, context: Context, index = this.getLocationIndex(location, context) ?? this.countListItems(location, context)) {
+    return super.getLocationCoordinates(location, context, index)
   }
 
-  getPositionDependencies(_location: Loc, context: Context) {
-    return layoutDependencies(context.rules)
-  }
-
-  placeItem(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx): string[] {
-    const scale = seatScale(getSeat(context.rules, item.location.player!, context.player))
-    return scale === 1 ? super.placeItem(item, context) : [...super.placeItem(item, context), `scale(${scale})`]
+  getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
+    return cardHoverTransform(item, context)
   }
 }
 
@@ -81,7 +87,7 @@ class ContactPileDescription extends DropAreaDescription<PlayerColor, MaterialTy
 
   canShortClick(move: MaterialMove, location: Location<PlayerColor, LocationType>, context: Context) {
     if (!this.isMoveToLocation(move, location, context) || !isMoveItemType(MaterialType.CharacterCard)(move)) return false
-    const selected = context.rules.material(MaterialType.CharacterCard).selected().getIndexes()
+    const selected = getSelected(context.rules, MaterialType.CharacterCard).getIndexes()
     return !selected.length || selected.includes(move.itemIndex)
   }
 }
@@ -98,7 +104,7 @@ export class ContactsLocator extends Locator<PlayerColor, MaterialType, Location
   getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
     const { x = 0, y = 0 } = this.getCoordinates(item.location)
     const depth = item.location.x ?? 0
-    const step = contactsInSteps(context.rules, item.location.player!, context.player) ? contactStep : 0.05
+    const step = isOwner(item.location, context) ? contactStep : 0.05
     return { x, y: y - depth * step, z: (10 - depth) * 0.05 }
   }
 
@@ -107,37 +113,23 @@ export class ContactsLocator extends Locator<PlayerColor, MaterialType, Location
   }
 }
 
-export class TurnDiscardLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
-  parentItemType = MaterialType.PlayerBoard
-  getParentItem = playerBoard
+export class TurnDiscardLocator extends CardListLocator {
   coordinates = { x: leftColumnX, y: musiciansY }
   gap = { y: 1.5 }
-
-  getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
-    return cardHoverTransform(item, context)
-  }
+  maxGap = { y: turnDiscardMaxGap }
 }
 
-export class PartnerMusiciansLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
-  parentItemType = MaterialType.PlayerBoard
-  getParentItem = playerBoard
-  coordinates = { x: partnersX, y: musiciansY }
-  gap = { x: cardPitch }
-
-  getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
-    return cardHoverTransform(item, context)
-  }
+/** Beyond 5 musicians they overlap, each one over the next: their violins are on their right edge. */
+export class PartnerMusiciansLocator extends CardListLocator {
+  coordinates = { x: partnersX, y: musiciansY, z: 1 }
+  gap = { x: cardPitch, z: -0.05 }
+  maxGap = { x: musiciansMaxGap }
 }
 
-export class PartnerApprenticesLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
-  parentItemType = MaterialType.PlayerBoard
-  getParentItem = playerBoard
+export class PartnerApprenticesLocator extends CardListLocator {
   coordinates = { x: partnersX, y: apprenticesY }
   gap = { x: cardPitch }
-
-  getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
-    return cardHoverTransform(item, context)
-  }
+  maxGap = { x: apprenticesMaxGap }
 }
 
 /**
@@ -147,7 +139,7 @@ export class PartnerApprenticesLocator extends ListLocator<PlayerColor, Material
 export class StradivariusContactsLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  coordinates = { x: handX, y: contactsY }
+  coordinates = { x: rowX, y: contactsY }
   gap = { x: cardPitch }
   maxGap = { x: boardWidth - cardWidth }
 
@@ -168,19 +160,18 @@ export class ActivityTrackLocator extends Locator<PlayerColor, MaterialType, Loc
   }
 }
 
-/** A hand is spread under the board for its owner. The hands of the others are face-down piles. */
-export class PlayerHandLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
+/** The hand of the player displayed, fanned out over the printed help of the board: face down for the others. */
+export class PlayerHandLocator extends HandLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  coordinates = { x: handX, y: handY }
-
-  getGap(location: Loc, context: Context) {
-    if (!isOwner(location, context)) return { x: 0.05, y: -0.05 }
-    return { x: handGap(this.countListItems(location, context)) }
-  }
+  coordinates = { x: 0, y: handY, z: 1 }
+  radius = handRadius
+  maxAngle = handMaxAngle
+  locationDescription = new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: boardWidth, height: cardHeight, borderRadius: cardRadius })
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
-    return cardHoverTransform(item, context)
+    const hover = cardHoverTransform(item, context)
+    return hover.length ? [`rotateZ(${-this.getItemRotateZ(item, context)}${this.rotationUnit})`, ...hover] : hover
   }
 }
 
@@ -188,7 +179,7 @@ export class PlayerHandLocator extends ListLocator<PlayerColor, MaterialType, Lo
 export class DraftPacketLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  coordinates = { x: handX, y: contactsY }
+  coordinates = { x: rowX, y: contactsY }
 
   getGap(location: Loc, context: Context) {
     return isOwner(location, context) ? { x: cardPitch * 0.75 } : { x: 0.05, y: -0.05 }
@@ -228,7 +219,7 @@ export class ReturnedTokensLocator extends PileLocator<PlayerColor, MaterialType
 export class ReserveLocator extends PileLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  coordinates = { x: leftColumnX, y: handY }
+  coordinates = { x: leftColumnX, y: reserveY }
   radius = 0.15
   /** Not turned: the number written on the top token stays straight. */
   maxAngle = 0
