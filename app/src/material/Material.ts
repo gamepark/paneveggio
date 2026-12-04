@@ -20,6 +20,7 @@ import { getCardAction } from './getCardAction'
 import { HelpMenu } from './HelpMenu'
 import { FirstPlayerCardHelp, LutherieTokenHelp, MasterBoardHelp, NoteTokenHelp, PlayerBoardHelp, StartingCardHelp, ViolinTokenHelp } from './MaterialHelps'
 import { NoteMenu, ShiftMenu } from './NoteMenu'
+import { getSelected, isSelected } from './selection'
 import { WoodMenu } from './WoodMenu'
 import {
   CardBack,
@@ -98,7 +99,7 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
           display: block;
         }
       `,
-      item.selected && selectedCardGlow
+      isSelected(item) && selectedCardGlow
     ]
   }
 
@@ -139,7 +140,7 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
       // The top card of a pile of Contacts: a click on it puts there the card selected before, or the only card that can go
       // (the framework plays the click only when one move matches).
       if (!isOnTopOfPile(move, context)) return false
-      const selected = context.rules.material(MaterialType.CharacterCard).selected().getIndexes()
+      const selected = getSelected(context.rules, MaterialType.CharacterCard).getIndexes()
       return !selected.length || selected.includes(move.itemIndex)
     }
     // Mulligan: a click on the draw pile draws, as the button of the header does (Ludo, 20/11/2026). Relation: it takes the card.
@@ -272,14 +273,6 @@ class MasterBoardDescription extends BoardDescription<PlayerColor, MaterialType,
   }
 }
 
-/** The tokens are wooden discs drawn with their shadow (app/src/images/README.md). */
-abstract class WoodenTokenDescription<Id = PlayerColor> extends TokenDescription<PlayerColor, MaterialType, LocationType, Id> {
-  width = tokenImageSize
-  height = tokenImageSize
-  transparency = true
-  soundKit = SoundKit.Wood
-}
-
 const pulse = keyframes`
   from {
     filter: drop-shadow(0 0 0.1em #ffd84a) drop-shadow(0 0 0.1em #ffd84a);
@@ -288,9 +281,22 @@ const pulse = keyframes`
     filter: drop-shadow(0 0 0.35em #ffd84a) drop-shadow(0 0 0.2em #ffd84a);
   }
 `
-const noteGlow = css`
+const tokenGlow = css`
   animation: ${pulse} 0.8s ease-in-out infinite alternate;
 `
+
+/** The tokens are wooden discs drawn with their shadow (app/src/images/README.md). */
+abstract class WoodenTokenDescription<Id = PlayerColor> extends TokenDescription<PlayerColor, MaterialType, LocationType, Id> {
+  width = tokenImageSize
+  height = tokenImageSize
+  transparency = true
+  soundKit = SoundKit.Wood
+
+  /** A small disc hardly shows the default shine: a golden halo pulses around it. */
+  getHighlightCss(itemId: Id, image?: string) {
+    return [super.getHighlightCss(itemId, image), tokenGlow]
+  }
+}
 
 class NoteTokenDescription extends WoodenTokenDescription<undefined> {
   help = NoteTokenHelp
@@ -323,11 +329,6 @@ class NoteTokenDescription extends WoodenTokenDescription<undefined> {
     const task = context.rules.remind<Task[] | undefined>(Memory.Tasks)?.[0]
     if (task?.rule !== RuleId.PlayAction || item.location.type !== LocationType.SheetMusic || item.location.player !== task.player) return undefined
     return task.beats?.includes(item.location.x!) || undefined
-  }
-
-  /** A black disc hardly shows the default shine: a golden halo pulses around it. */
-  getHighlightCss(itemId: undefined, image?: string) {
-    return [super.getHighlightCss(itemId, image), noteGlow]
   }
 }
 
@@ -430,11 +431,11 @@ class ViolinTokenDescription extends WoodenTokenDescription {
    * A wood or a violin without Lutherie token shows its quality, 1; with tokens, the top one shows it. A selected wood shines.
    */
   getItemExtraCss(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
-    if (item.location.type === LocationType.Reserve) return [reserveNumber(item, context), item.selected && selectedGlow]
+    if (item.location.type === LocationType.Reserve) return reserveNumber(item, context)
     const quality = woodQuality(context, context.index)
     const number =
       (item.location.type === LocationType.WoodStock || item.location.type === LocationType.MusicianSlot) && quality === 1 ? tokenNumber(quality) : undefined
-    return [number, item.selected && selectedGlow]
+    return [number, isSelected(item) && selectedGlow]
   }
 
   /**

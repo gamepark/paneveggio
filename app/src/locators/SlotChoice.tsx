@@ -4,6 +4,7 @@ import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { PlayMoveButton, RulesDialog, useLegalMoves, usePlay, useRules } from '@gamepark/react-game'
 import { isMoveItemType, Location, MaterialMove, MaterialRules } from '@gamepark/rules-api'
+import { getSelected } from '../material/selection'
 import { uniqBy } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +21,7 @@ export const SlotChoice = ({ location }: { location: Location }) => {
   const moves = useLegalMoves<MaterialMove<PlayerColor, MaterialType, LocationType>>()
     .filter(isMoveItemType(MaterialType.ViolinToken))
     .filter((move) => move.location.type === LocationType.MusicianSlot && move.location.parent === location.parent && move.location.id === location.id)
-  if (!rules || moves.length < 2 || rules.material(MaterialType.ViolinToken).selected().length) return null
+  if (!rules || moves.length < 2 || getSelected(rules, MaterialType.ViolinToken).length) return null
   const quality = (wood: number) => 1 + rules.material(MaterialType.LutherieToken).location(LocationType.OnViolin).parent(wood).length
   const choices = uniqBy(moves, (move) => quality(move.itemIndex)).sort((a, b) => quality(a.itemIndex) - quality(b.itemIndex))
   return (

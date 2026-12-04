@@ -5,6 +5,7 @@ import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { countSlots } from '@gamepark/paneveggio/material/CharacterCard'
 import { DeckLocator, DropAreaDescription, ItemContext, ListLocator, LocationDescription, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { isMoveItemType, Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { getSelected } from '../material/selection'
 import {
   ContactsLocator,
   DraftPacketLocator,
@@ -130,7 +131,7 @@ class MusicianSlotDescription extends DropAreaDescription<PlayerColor, MaterialT
    */
   canShortClick(move: MaterialMove, location: Location<PlayerColor, LocationType>, context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
     if (!this.isMoveToLocation(move, location, context) || !isMoveItemType(MaterialType.ViolinToken)(move)) return false
-    const selected = context.rules.material(MaterialType.ViolinToken).selected().getIndexes()
+    const selected = getSelected(context.rules, MaterialType.ViolinToken).getIndexes()
     return !selected.length || selected.includes(move.itemIndex)
   }
 }

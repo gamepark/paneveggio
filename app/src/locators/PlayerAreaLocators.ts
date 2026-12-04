@@ -4,6 +4,7 @@ import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { isMoveItemType, Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { getSelected } from '../material/selection'
 import {
   apprenticesMaxGap,
   apprenticesY,
@@ -86,7 +87,7 @@ class ContactPileDescription extends DropAreaDescription<PlayerColor, MaterialTy
 
   canShortClick(move: MaterialMove, location: Location<PlayerColor, LocationType>, context: Context) {
     if (!this.isMoveToLocation(move, location, context) || !isMoveItemType(MaterialType.CharacterCard)(move)) return false
-    const selected = context.rules.material(MaterialType.CharacterCard).selected().getIndexes()
+    const selected = getSelected(context.rules, MaterialType.CharacterCard).getIndexes()
     return !selected.length || selected.includes(move.itemIndex)
   }
 }
