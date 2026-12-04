@@ -422,7 +422,7 @@
   "tuto.contacts": "Vous piochez dans la pioche, dans vos Contacts, ou en échangeant une carte de votre main avec un Contact adverse.\nPrenez <bold>Tessarini</bold> dans vos Contacts.",
   "tuto.restoration": "Action <bold>Restauration</bold> : ajoutez des jetons Lutherie sur n’importe quels violons, même ceux des adversaires (qualité 4 au plus). Les violons restaurés durent plus longtemps.\nCliquez sur <bold>résolvez-la</bold>.",
   "tuto.restore": "Cliquez sur votre violon pour y ajouter un jeton : sa qualité passe à 4.",
-  "tuto.spread": "Votre Atelier est terminé. Les cartes défaussées ce tour-ci sont réparties sur vos piles de Contacts : vous pourrez les piocher plus tard.\nPosez la carte n°4 sur la pile vide.",
+  "tuto.spread": "Votre Atelier est terminé. Les cartes défaussées ce tour-ci sont réparties sur vos piles de Contacts : vous pourrez les piocher plus tard.\nPosez la carte n°4 sur la pile de votre choix.",
   "tuto.wear": "Puis chacun de vos violons s’use : on retire son jeton du dessus. Un violon sans jeton Lutherie se casse. Enfin, le bois de votre stock vieillit : +1 qualité.",
   "tuto.help-area": "Il vous manque un ducat ou une étude ? Cliquez sur la zone d’aide du Maître Luthier : l’un de vos jetons y est bloqué jusqu’à la fin de la partie (−1 PP), et vous recevez 1 ducat ou 1 étude.",
   "tuto.opponent": "Au tour de Lionel. Il choisit une Conservation et forme un apprenti.",

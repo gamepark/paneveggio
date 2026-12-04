@@ -111,11 +111,11 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
     if (countOwnMoves(legalMoves, context.index) > 1) return createElement(CardMenu)
     const from = item.location.type
     const draw = legalMoves.find(isCustomMoveType(CustomMoveType.DrawCards))
-    if (draw && from === LocationType.Deck) {
+    const move = legalMoves.find((move) => getCardAction(move, context.index, from))
+    if (!move && draw && from === LocationType.Deck) {
       const top = context.rules.material(MaterialType.CharacterCard).location(LocationType.Deck).maxBy((card) => card.location.x!).getIndex()
       return top === context.index ? createElement(CardButton, { move: draw, action: 'draw' }) : undefined
     }
-    const move = legalMoves.find((move) => getCardAction(move, context.index, from))
     if (!move) return undefined
     const crowded = from === LocationType.PlayerHand && context.rules.material(MaterialType.CharacterCard).location(from).player(item.location.player).length > 5
     return createElement(CardButton, { move, action: getCardAction(move, context.index, from)!, crowded, raised: crowded && item.location.x! % 2 === 1 })
@@ -142,8 +142,8 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
       const selected = context.rules.material(MaterialType.CharacterCard).selected().getIndexes()
       return !selected.length || selected.includes(move.itemIndex)
     }
-    // Relation, Mulligan: a click on the draw pile draws, as the button of the header does (Ludo, 20/11/2026).
-    if (isCustomMoveType(CustomMoveType.DrawCards)(move)) return context.rules.material(MaterialType.CharacterCard).getItem(context.index).location.type === LocationType.Deck
+    // Mulligan: a click on the draw pile draws, as the button of the header does (Ludo, 20/11/2026). Relation: it takes the card.
+    if (isCustomMoveType(CustomMoveType.DrawCards)(move)) return context.rules.game.rule?.id === RuleId.Mulligan && context.rules.material(MaterialType.CharacterCard).getItem(context.index).location.type === LocationType.Deck
     return (isCustomMoveType(CustomMoveType.TakeBack)(move) || isCustomMoveType(CustomMoveType.ChooseCard)(move)) && move.data === context.index
   }
 }
