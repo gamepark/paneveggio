@@ -14,6 +14,11 @@ import { SoloLevel } from '@gamepark/paneveggio/PaneveggioOptions'
 import MasterBoard from './boards/master.webp'
 import CardBack from './cards/back.webp'
 import FirstPlayerCard from './cards/first-player.webp'
+import ActionCrafting from './icons/action-crafting.webp'
+import ActionRelation from './icons/action-relation.webp'
+import ActionRestoration from './icons/action-restoration.webp'
+import ActionStudy from './icons/action-study.webp'
+import ActionWood from './icons/action-wood.webp'
 import Ducat from './icons/ducat.webp'
 import Star from './icons/star.svg?no-inline'
 import Study from './icons/study.webp'
@@ -30,6 +35,7 @@ import ViolinOrange from './tokens/violin-orange.webp'
 import ViolinRed from './tokens/violin-red.webp'
 
 /** The background of the player panels: the forest of violins of the cover (Paneveggio, "la forêt des violons"). */
+export { ActionCrafting, ActionRelation, ActionRestoration, ActionStudy, ActionWood }
 export { CardBack, Ducat, FirstPlayerCard, MasterBoard, Note, PanelBackground, PlayerBoardEn, PlayerBoardFr, Star, Study, Wood }
 
 /** Solo: the board of Stradivarius of each level, the back of a player board (RULES p. 21). */

@@ -6,17 +6,15 @@ import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { MaterialTutorial, TutorialStep } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType, MaterialGame, MaterialMove } from '@gamepark/rules-api'
-import { Trans } from 'react-i18next'
+import { GameText } from '../material/GameText'
 import { lionel, me, TutorialSetup } from './TutorialSetup'
 
 type Step = TutorialStep<PlayerColor, MaterialType, LocationType, PlayerColor>
 type Game = MaterialGame<PlayerColor, MaterialType, LocationType>
 type Move = MaterialMove<PlayerColor, MaterialType, LocationType>
 
-const components = { bold: <strong />, italic: <em /> }
-
 const popup = (key: string, position?: { x?: number; y?: number }) => ({
-  text: () => <Trans i18nKey={`tuto.${key}`} components={components} />,
+  text: () => <GameText id={`tuto.${key}`} />,
   position
 })
 

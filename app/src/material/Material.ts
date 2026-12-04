@@ -1,7 +1,7 @@
 import { css, keyframes } from '@emotion/react'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
-import { BEATS } from '@gamepark/paneveggio/logic/SheetMusic'
-import { countSlots } from '@gamepark/paneveggio/material/CharacterCard'
+import { BEATS, SheetMusic } from '@gamepark/paneveggio/logic/SheetMusic'
+import { apprentices, countSlots } from '@gamepark/paneveggio/material/CharacterCard'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { Memory } from '@gamepark/paneveggio/material/Memory'
 import { RuleId } from '@gamepark/paneveggio/rules/RuleId'
@@ -319,6 +319,7 @@ class NoteTokenDescription extends WoodenTokenDescription<undefined> {
    */
   highlight(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
     if (isPlayerTurn(context) && context.rules.getLegalMoves(context.player).some((move) => isStudyOnNote(move, context.index))) return true
+    if (showsApprentice(item, context)) return true
     const task = context.rules.remind<Task[] | undefined>(Memory.Tasks)?.[0]
     if (task?.rule !== RuleId.PlayAction || item.location.type !== LocationType.SheetMusic || item.location.player !== task.player) return undefined
     return task.beats?.includes(item.location.x!) || undefined
@@ -328,6 +329,22 @@ class NoteTokenDescription extends WoodenTokenDescription<undefined> {
   getHighlightCss(itemId: undefined, image?: string) {
     return [super.getHighlightCss(itemId, image), noteGlow]
   }
+}
+
+/**
+ * Tutorial: the notes that allow an apprentice of the hand to be trained shine during the Conservation (review of Romain,
+ * 04/12/2026: "il faudrait mettre en avant sur la partition pourquoi c'est le cas").
+ */
+const showsApprentice = (note: MaterialItem<PlayerColor, LocationType>, { rules, player }: ItemContext<PlayerColor, MaterialType, LocationType>) => {
+  if (!rules.game.tutorial || rules.game.rule?.id !== RuleId.Conservation || player === undefined || rules.game.rule.player !== player) return false
+  if (note.location.type !== LocationType.SheetMusic || note.location.player !== player) return false
+  const sheetMusic = new SheetMusic(rules, player)
+  return rules
+    .material(MaterialType.CharacterCard)
+    .location(LocationType.PlayerHand)
+    .player(player)
+    .getItems<number>()
+    .some(({ id }) => apprentices[id] && sheetMusic.patternBeats(apprentices[id].pattern).includes(note.location.x!))
 }
 
 const isStudyOnNote = (move: MaterialMove, note: number) =>

@@ -77,11 +77,16 @@ export class SheetMusic {
    * [H11] without looping from the last action to the first one.
    */
   hasPattern(pattern: Action[]): boolean {
-    const sequence = this.actions.map((action) => action.action)
-    for (let i = 0; i + pattern.length <= sequence.length; i++) {
-      if (pattern.every((action, j) => sequence[i + j] === action)) return true
+    return this.patternBeats(pattern).length > 0
+  }
+
+  /** The beats of the notes that show the 3 actions of an apprentice, none when the sheet music does not. */
+  patternBeats(pattern: Action[]): number[] {
+    const actions = this.actions
+    for (let i = 0; i + pattern.length <= actions.length; i++) {
+      if (pattern.every((action, j) => actions[i + j].action === action)) return actions.slice(i, i + pattern.length).flatMap((action) => action.beats)
     }
-    return false
+    return []
   }
 
   /** At least one note on each of the 5 lines (Tartini n°24). */

@@ -12,6 +12,7 @@ import { MaterialRules } from '@gamepark/rules-api'
 import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cardName } from '../headers/HeaderUtils'
+import { GameText } from './GameText'
 
 /**
  * The help dialogs of the boards, the tokens and the starting and first player cards (step 8). Their texts follow the
@@ -37,16 +38,16 @@ export const PlayerBoardHelp = ({ item }: Props) => {
   return (
     <div css={help}>
       <h2>{t('help.board.title', { player })}</h2>
-      <Section title={t('help.sheet-music')}>{t('help.sheet-music.text')}</Section>
-      <Section title={t('help.ducats')}>{t('help.ducats.text')}</Section>
-      <Section title={t('help.wood-stock')}>{t('help.wood-stock.text')}</Section>
-      <Section title={t('help.studies')}>{t('help.studies.text')}</Section>
-      <Section title={t('help.heritage')}>{t('help.heritage.text')}</Section>
-      <Section title={t('help.contacts')}>{t('help.contacts.text')}</Section>
-      <Section title={t('help.turn-discard')}>{t('help.turn-discard.text')}</Section>
-      <Section title={t('help.partners')}>{t('help.partners.text')}</Section>
-      <Section title={t('help.workshop')}>{t('help.workshop.text')}</Section>
-      <Section title={t('help.conservation')}>{t('help.conservation.text')}</Section>
+      <Section title={t('help.sheet-music')}><GameText id="help.sheet-music.text" /></Section>
+      <Section title={t('help.ducats')}><GameText id="help.ducats.text" /></Section>
+      <Section title={t('help.wood-stock')}><GameText id="help.wood-stock.text" /></Section>
+      <Section title={t('help.studies')}><GameText id="help.studies.text" /></Section>
+      <Section title={t('help.heritage')}><GameText id="help.heritage.text" /></Section>
+      <Section title={t('help.contacts')}><GameText id="help.contacts.text" /></Section>
+      <Section title={t('help.turn-discard')}><GameText id="help.turn-discard.text" /></Section>
+      <Section title={t('help.partners')}><GameText id="help.partners.text" /></Section>
+      <Section title={t('help.workshop')}><GameText id="help.workshop.text" /></Section>
+      <Section title={t('help.conservation')}><GameText id="help.conservation.text" /></Section>
     </div>
   )
 }
@@ -62,17 +63,17 @@ const StradivariusBoardHelp = () => {
   return (
     <div css={help}>
       <h2>{t('help.solo.title', { level: t(`help.solo.level.${level}`) })}</h2>
-      <p>{t('help.solo.text')}</p>
-      <Section title={t('help.solo.activity')}>{t('help.solo.activity.text')}</Section>
-      <Section title={t('help.solo.turn')}>{t('help.solo.turn.text')}</Section>
-      <Section title={t('help.conservation')}>{t('help.solo.conservation.text')}</Section>
-      <Section title={t('help.workshop')}>{t('help.solo.workshop.text')}</Section>
-      <Section title={t('help.solo.end-of-turn')}>{t('help.solo.end-of-turn.text')}</Section>
-      {level >= SoloLevel.Piano && <Section title={t('help.solo.level.2')}>{t('help.solo.piano.text')}</Section>}
-      {level >= SoloLevel.Forte && <Section title={t('help.solo.level.3')}>{t('help.solo.forte.text')}</Section>}
-      {level >= SoloLevel.Fortissimo && <Section title={t('help.solo.level.4')}>{t('help.solo.fortissimo.text')}</Section>}
-      <Section title={t('help.contacts')}>{t('help.solo.contacts.text')}</Section>
-      <Section title={t('help.solo.score')}>{t('help.solo.score.text')}</Section>
+      <p><GameText id="help.solo.text" /></p>
+      <Section title={t('help.solo.activity')}><GameText id="help.solo.activity.text" /></Section>
+      <Section title={t('help.solo.turn')}><GameText id="help.solo.turn.text" /></Section>
+      <Section title={t('help.conservation')}><GameText id="help.solo.conservation.text" /></Section>
+      <Section title={t('help.workshop')}><GameText id="help.solo.workshop.text" /></Section>
+      <Section title={t('help.solo.end-of-turn')}><GameText id="help.solo.end-of-turn.text" /></Section>
+      {level >= SoloLevel.Piano && <Section title={t('help.solo.level.2')}><GameText id="help.solo.piano.text" /></Section>}
+      {level >= SoloLevel.Forte && <Section title={t('help.solo.level.3')}><GameText id="help.solo.forte.text" /></Section>}
+      {level >= SoloLevel.Fortissimo && <Section title={t('help.solo.level.4')}><GameText id="help.solo.fortissimo.text" /></Section>}
+      <Section title={t('help.contacts')}><GameText id="help.solo.contacts.text" /></Section>
+      <Section title={t('help.solo.score')}><GameText id="help.solo.score.text" /></Section>
     </div>
   )
 }
@@ -83,8 +84,8 @@ export const MasterBoardHelp = () => {
   return (
     <div css={help}>
       <h2>{t('help.master.title')}</h2>
-      <p>{t('help.master.text')}</p>
-      <Section title={t('master.help-area')}>{t('help.help-area.text')}</Section>
+      <p><GameText id="help.master.text" /></p>
+      <Section title={t('master.help-area')}><GameText id="help.help-area.text" /></Section>
     </div>
   )
 }
@@ -96,18 +97,18 @@ export const NoteTokenHelp = ({ item }: Props) => {
     return (
       <div css={help}>
         <h2>{t('help.solo.activity')}</h2>
-        <p>{t('help.solo.activity.text')}</p>
+        <p><GameText id="help.solo.activity.text" /></p>
       </div>
     )
   }
   return (
     <div css={help}>
       <h2>{t('help.note.title')}</h2>
-      <p>{t('help.sheet-music.text')}</p>
+      <p><GameText id="help.sheet-music.text" /></p>
       <ul>
-        <li>{t('help.note.move')}</li>
-        <li>{t('help.note.swap')}</li>
-        <li>{t('help.note.shift')}</li>
+        <li><GameText id="help.note.move" /></li>
+        <li><GameText id="help.note.swap" /></li>
+        <li><GameText id="help.note.shift" /></li>
       </ul>
     </div>
   )
@@ -124,12 +125,12 @@ export const ViolinTokenHelp = ({ item, itemIndex }: Props) => {
   return (
     <div css={help}>
       <h2>{t('help.violin.title', { player })}</h2>
-      {location.type === LocationType.WoodStock && <Section title={t('help.wood', { quality })}>{t('help.wood-stock.text')}</Section>}
+      {location.type === LocationType.WoodStock && <Section title={t('help.wood', { quality })}><GameText id="help.wood-stock.text" /></Section>}
       {location.type === LocationType.MusicianSlot && itemIndex !== undefined && (
-        <Section title={t('help.violin', { quality, prestige: table.prestige(itemIndex) })}>{t('help.violin.text')}</Section>
+        <Section title={t('help.violin', { quality, prestige: table.prestige(itemIndex) })}><GameText id="help.violin.text" /></Section>
       )}
-      {location.type === LocationType.Heritage && <Section title={t('help.heritage.level', { level: location.id })}>{t('help.heritage.text')}</Section>}
-      {location.type === LocationType.Reserve && <p>{t('help.reserve.text')}</p>}
+      {location.type === LocationType.Heritage && <Section title={t('help.heritage.level', { level: location.id })}><GameText id="help.heritage.text" /></Section>}
+      {location.type === LocationType.Reserve && <p><GameText id="help.reserve.text" /></p>}
     </div>
   )
 }
@@ -146,13 +147,13 @@ export const LutherieTokenHelp = ({ item }: Props) => {
   return (
     <div css={help}>
       <h2>{t('help.lutherie.title', { player })}</h2>
-      {type === LocationType.Ducats && <Section title={t('help.ducats.count', { count })}>{t('help.ducats.text')}</Section>}
-      {type === LocationType.Studies && <Section title={t('help.studies.count', { count })}>{t('help.studies.text')}</Section>}
-      {type === LocationType.OnViolin && <p>{t('help.lutherie.quality')}</p>}
-      {type === LocationType.HelpArea && <Section title={t('help.help-area.count', { count })}>{t('help.help-area.text')}</Section>}
-      {type === LocationType.ReturnedTokens && <p>{t('help.lutherie.returned')}</p>}
-      {type === LocationType.OnNote && <p>{t('card.effect.23')}</p>}
-      {type === LocationType.Reserve && <p>{t('help.reserve.text')}</p>}
+      {type === LocationType.Ducats && <Section title={t('help.ducats.count', { count })}><GameText id="help.ducats.text" /></Section>}
+      {type === LocationType.Studies && <Section title={t('help.studies.count', { count })}><GameText id="help.studies.text" /></Section>}
+      {type === LocationType.OnViolin && <p><GameText id="help.lutherie.quality" /></p>}
+      {type === LocationType.HelpArea && <Section title={t('help.help-area.count', { count })}><GameText id="help.help-area.text" /></Section>}
+      {type === LocationType.ReturnedTokens && <p><GameText id="help.lutherie.returned" /></p>}
+      {type === LocationType.OnNote && <p><GameText id="card.effect.23" /></p>}
+      {type === LocationType.Reserve && <p><GameText id="help.reserve.text" /></p>}
     </div>
   )
 }
@@ -165,12 +166,12 @@ export const StartingCardHelp = ({ item }: Props) => {
   return (
     <div css={help}>
       <h2>{t('help.starting.title', { action: item.id })}</h2>
-      <p>{t('help.starting.text')}</p>
+      <p><GameText id="help.starting.text" /></p>
       <ul>
-        <li>{t('help.starting.notes', { notes: deck.sheetMusic.map((action) => t('action.name', { action })).join(', ') })}</li>
-        <li>{t('help.starting.musician', { card: cardName(t, deck.musician) })}</li>
-        <li>{t('help.starting.hand', { cards: deck.hand.map((card) => cardName(t, card)).join(', ') })}</li>
-        <li>{t('help.starting.contacts', { cards: deck.contacts.map((card) => cardName(t, card)).join(', ') })}</li>
+        <li><GameText id="help.starting.notes" values={{ notes: deck.sheetMusic.map((action) => t('action.name', { action })).join(', ') }} /></li>
+        <li><GameText id="help.starting.musician" values={{ card: cardName(t, deck.musician) }} /></li>
+        <li><GameText id="help.starting.hand" values={{ cards: deck.hand.map((card) => cardName(t, card)).join(', ') }} /></li>
+        <li><GameText id="help.starting.contacts" values={{ cards: deck.contacts.map((card) => cardName(t, card)).join(', ') }} /></li>
       </ul>
     </div>
   )
@@ -183,7 +184,7 @@ export const FirstPlayerCardHelp = ({ item }: Props) => {
   return (
     <div css={help}>
       <h2>{t('help.first-player.title')}</h2>
-      <p>{t('help.first-player.text', { player })}</p>
+      <p><GameText id="help.first-player.text" values={{ player }} /></p>
     </div>
   )
 }
