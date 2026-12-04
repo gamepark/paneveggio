@@ -34,9 +34,7 @@ import {
   masterBoardCenter,
   masterHeight,
   tokenDiameter,
-  tokenOnViolinPitch,
-  tokenOnViolinScale,
-  tokenOnViolinY,
+  tokenPileStep,
   violinOnMusicianScale,
   cardHeight,
   cardWidth,
@@ -211,27 +209,14 @@ class OnViolinLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   }
 
   /**
-   * A wood of the stock: its Lutherie tokens are piled on it. A violin on a musician: as on BGA, its Lutherie tokens are
-   * small discs in a row under it, in their order of arrival, so that the colour of each one can be seen (Ludo,
-   * 20/11/2026); the violin shows its quality (ViolinTokenDescription).
+   * The pile of a violin on a musician is the one of the wood it comes from (review of Romain, 04/12/2026). The place of a token
+   * does not depend on the number of tokens: the others stay still while one comes or goes.
    */
-  getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
+  getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>) {
     const x = item.location.x ?? 0
-    if (onMusician(item, context)) {
-      const count = context.rules.material(MaterialType.LutherieToken).location(LocationType.OnViolin).parent(item.location.parent).length
-      return { x: (x - (count - 1) / 2) * tokenOnViolinPitch, y: tokenOnViolinY, z: 0.1 }
-    }
-    return { y: -0.18 * (x + 1), z: 0.1 * (x + 1) }
-  }
-
-  placeItem(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
-    const transform = super.placeItem(item, context)
-    return onMusician(item, context) ? [...transform, `scale(${tokenOnViolinScale})`] : transform
+    return { y: -tokenPileStep * (x + 1), z: 0.1 * (x + 1) }
   }
 }
-
-const onMusician = (item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) =>
-  context.rules.material(MaterialType.ViolinToken).getItem(item.location.parent!).location.type === LocationType.MusicianSlot
 
 export const Locators: Partial<Record<LocationType, Locator<PlayerColor, MaterialType, LocationType>>> = {
   [LocationType.MasterBoard]: new Locator({ coordinates: masterBoardCenter }),

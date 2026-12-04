@@ -389,9 +389,6 @@ const isValorization = (move: MaterialMove, violin: number) =>
 const isViolinClick = (move: MaterialMove, violin: number) =>
   isRestoration(move, violin) || isBackToReserve(move, violin) || isValorization(move, violin)
 
-const isInStock =(context: TokenContext, violin: number) =>
-  context.rules.material(MaterialType.ViolinToken).getItem(violin).location.type === LocationType.WoodStock
-
 class ViolinTokenDescription extends WoodenTokenDescription {
   help = ViolinTokenHelp
   images = violinImages
@@ -413,14 +410,13 @@ class ViolinTokenDescription extends WoodenTokenDescription {
   }
 
   /**
-   * A wood without Lutherie token shows its quality, 1. A violin on a musician always shows its quality: its Lutherie
-   * tokens are small discs under it (OnViolinLocator), as on BGA. A selected wood shines.
+   * A wood or a violin without Lutherie token shows its quality, 1; with tokens, the top one shows it. A selected wood shines.
    */
   getItemExtraCss(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
     if (item.location.type === LocationType.Reserve) return [reserveNumber(item, context), item.selected && selectedGlow]
     const quality = woodQuality(context, context.index)
     const number =
-      (item.location.type === LocationType.WoodStock && quality === 1) || item.location.type === LocationType.MusicianSlot ? tokenNumber(quality) : undefined
+      (item.location.type === LocationType.WoodStock || item.location.type === LocationType.MusicianSlot) && quality === 1 ? tokenNumber(quality) : undefined
     return [number, item.selected && selectedGlow]
   }
 
@@ -462,13 +458,18 @@ class LutherieTokenDescription extends WoodenTokenDescription {
     return isBackToReserveFromPile(move, context)
   }
 
-  /** The tokens that a click puts back in the reserve shine. */
-  highlight(_item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
+  /** The tokens that a click puts back in the reserve shine, and the top of the violins that can be clicked, which it hides. */
+  highlight(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
     if (!isPlayerTurn(context)) return undefined
-    return context.rules.getLegalMoves(context.player).some((move) => isBackToReserveFromPile(move, context)) || undefined
+    const { type, parent, x } = item.location
+    const violin = type === LocationType.OnViolin && x === woodQuality(context, parent!) - 2 ? parent : undefined
+    return (
+      context.rules.getLegalMoves(context.player).some((move) => isBackToReserveFromPile(move, context) || (violin !== undefined && isViolinClick(move, violin))) ||
+      undefined
+    )
   }
 
-  /** The top token of the ducats or the studies shows their number; the top token of a wood shows its quality. */
+  /** The top token of the ducats or the studies shows their number; the top token of a wood or a violin shows its quality. */
   getItemExtraCss(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
     const { type, player, parent, x } = item.location
     const tokens = context.rules.material(MaterialType.LutherieToken)
@@ -479,7 +480,7 @@ class LutherieTokenDescription extends WoodenTokenDescription {
     if (type === LocationType.Reserve) return reserveNumber(item, context)
     if (type === LocationType.OnViolin) {
       const quality = woodQuality(context, parent!)
-      const number = isInStock(context, parent!) && x === quality - 2 ? tokenNumber(quality) : undefined
+      const number = x === quality - 2 ? tokenNumber(quality) : undefined
       return [number, !canMove(context) && clickThrough]
     }
     return undefined

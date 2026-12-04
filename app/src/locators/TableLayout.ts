@@ -34,13 +34,11 @@ export const tokenDiameter = 1.3
 export const tokenImageSize = (tokenDiameter * 204) / 150
 /**
  * A violin on a musician is a little smaller than its slot (as on BGA, 20 % of the width of the card): on a musician with
- * 5 slots, the violins would touch and hide their tokens (Ludo, 20/11/2026). Its Lutherie tokens are small discs in a
- * row over its bottom edge, so that the colour of each one shows.
+ * 5 slots, the violins would touch and hide their tokens (Ludo, 20/11/2026).
  */
 export const violinOnMusicianScale = 0.8
-export const tokenOnViolinScale = 0.45
-export const tokenOnViolinPitch = 0.6
-export const tokenOnViolinY = 0.65
+/** A wood or a violin is a pile: each Lutherie token is this much above the one under it, so that its colour shows. */
+export const tokenPileStep = 0.18
 /** The slot id of the panel of the violins of a musician, shown next to it under the pointer (StacksPanel). */
 export const stacksPanelSlot = -1
 /**
