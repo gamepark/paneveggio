@@ -15,13 +15,23 @@ import { PaneveggioScoring } from './scoring/PaneveggioScoring'
 import { Tutorial } from './tutorial/Tutorial'
 import { PaneveggioHistory } from './history/PaneveggioHistory'
 
-/** The texts of the header are long (many choices): smaller than the default 4.5em (Ludo, 19/11/2026). */
+/**
+ * The texts of the header are long (many choices): smaller than the default 4.5em (Ludo, 19/11/2026), and smaller still, on
+ * 2 lines, when they do not fit (FittedHeader).
+ */
 const theme = {
   header: {
     bar: css`
+      display: flex;
+      align-items: center;
+      justify-content: center;
       h1 {
-        font-size: 3.4em;
-        margin-top: 0.45em;
+        font-size: calc(3.4em * var(--header-fit, 1));
+        line-height: 1.2;
+        margin: 0;
+        max-width: 100%;
+        white-space: normal;
+        text-wrap: balance;
       }
       /*
        * A button that cannot be clicked now (the tutorial keeps them all but one until its popup is closed) stays readable

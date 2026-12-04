@@ -9,7 +9,7 @@ import { Task } from '@gamepark/paneveggio/rules/Task'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { BoardDescription, CardDescription, ItemContext, MaterialContext, MaterialDescription, SoundKit, TokenDescription } from '@gamepark/react-game'
 import { CustomMoveType, NoteMove, NoteMoveType, Resource } from '@gamepark/paneveggio/material/CustomMoveType'
-import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
+import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { createElement, Fragment } from 'react'
 import { bandPosition } from '../locators/MasterBoardLayout'
 import { BoardOwner } from './BoardOwner'
@@ -35,7 +35,7 @@ import {
   startingImagesFr,
   violinImages
 } from '../images/Images'
-import { boardHoverTransform, isMusicianTarget, isOnRightOfTable } from '../locators/CardHover'
+import { isMusicianTarget, isOnRightOfTable } from '../locators/CardHover'
 import {
   boardHeight,
   boardWidth,
@@ -49,7 +49,6 @@ import {
   stacksPanelClass,
   stacksPanelLeftSlot,
   stacksPanelSlot,
-  tablePlayers,
   tokenImageSize
 } from '../locators/TableLayout'
 import { stradivarius } from '@gamepark/paneveggio/logic/Solo'
@@ -97,7 +96,7 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
           display: block;
         }
       `,
-      item.selected && selectedGlow
+      item.selected && selectedCardGlow
     ]
   }
 
@@ -176,7 +175,7 @@ class FirstPlayerCardDescription extends CardDescription<PlayerColor, MaterialTy
   image = FirstPlayerCard
 }
 
-/** A player board, 29 × 21 cm: one for each player, it never moves. */
+/** A player board, 29 × 21 cm: the one of the player displayed. */
 class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType, LocationType> {
   help = PlayerBoardHelp
   width = boardWidth
@@ -186,18 +185,11 @@ class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType,
   images = soloBoardsEn
 
   getStaticItems(context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
-    return tablePlayers(context.rules).map((player) => playerBoardItem(context.rules, player))
+    return [playerBoardItem(context.rules, getDisplayedPlayer(context.rules, context.player))]
   }
 
   isMenuAlwaysVisible() {
     return true
-  }
-
-  /** The area of another player grows under the pointer, with everything placed on it (CardHover). */
-  hoverCarriesChildren = true
-
-  getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
-    return boardHoverTransform(item, context)
   }
 
   /**
@@ -218,24 +210,17 @@ class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType,
   }
 
   /**
-   * The name of the owner on every board, to know at once whose board is shown large (Ludo, 20/11/2026); on the board of
+   * The name of the owner on the board, to know at once whose board is displayed (Ludo, 20/11/2026); on the board of
    * the player, the shifts of the whole sheet music (RULES p. 9), on each side of the staff.
    */
   getItemMenu(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
     const player = item.location.player!
-    const name = createElement(BoardOwner, { player, large: player === getDisplayedPlayer(context.rules, context.player) })
+    const name = createElement(BoardOwner, { player, help: this.displayHelp(item, context) })
     if (player !== context.player) return name
     const moves = legalMoves.filter(isCustomMoveType<CustomMoveType, NoteMove>(CustomMoveType.MoveNote))
     const left = moves.find((move) => move.data?.type === NoteMoveType.ShiftLeft)
     const right = moves.find((move) => move.data?.type === NoteMoveType.ShiftRight)
     return createElement(Fragment, null, name, (left || right) && createElement(ShiftMenu, { left, right }))
-  }
-
-  /** A click on a small board displays that player area large (decision of 19/11/2026); on the large one, its help. */
-  displayHelp(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
-    const player = item.location.player!
-    if (player !== getDisplayedPlayer(context.rules, context.player)) return MaterialMoveBuilder.changeView(player)
-    return super.displayHelp(item, context)
   }
 }
 
@@ -434,6 +419,13 @@ class ViolinTokenDescription extends WoodenTokenDescription {
 
 const selectedGlow = css`
   filter: drop-shadow(0 0 0.15em #ffd84a) drop-shadow(0 0 0.15em #ffd84a);
+`
+
+/** Inside the card: a filter on the card itself would flatten it, and keep it under its neighbours when it grows under the pointer. */
+const selectedCardGlow = css`
+  > * {
+    filter: drop-shadow(0 0 0.15em #ffd84a) drop-shadow(0 0 0.15em #ffd84a);
+  }
 `
 
 class LutherieTokenDescription extends WoodenTokenDescription {

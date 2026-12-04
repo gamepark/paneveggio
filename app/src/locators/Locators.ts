@@ -1,4 +1,4 @@
-import { css } from '@emotion/react'
+import { css, keyframes } from '@emotion/react'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
@@ -13,7 +13,6 @@ import {
   HeritageLocator,
   PartnerApprenticesLocator,
   PartnerMusiciansLocator,
-  PlayerBoardLocator,
   PlayerHandLocator,
   ReserveLocator,
   ReturnedTokensLocator,
@@ -40,6 +39,7 @@ import {
   violinOnMusicianScale,
   cardHeight,
   cardWidth,
+  getDisplayedPlayer,
   isStacksPanelSlot,
   tablePlayers
 } from './TableLayout'
@@ -100,10 +100,29 @@ const helpPilePitch = 1.6
  * A free slot where a wood can be placed (Crafting): a round drop area. With a single wood in stock, a click on the slot
  * is enough; with several, the wood is dragged onto it.
  */
+const slotPulse = keyframes`
+  from {
+    box-shadow: 0 0 0.1em 0.05em #ffd84a;
+  }
+  to {
+    box-shadow: 0 0 0.4em 0.2em #ffd84a;
+  }
+`
+const playableSlot = css`
+  animation: ${slotPulse} 0.8s ease-in-out infinite alternate;
+`
+
 class MusicianSlotDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
   width = tokenDiameter
   height = tokenDiameter
   borderRadius = tokenDiameter / 2
+
+  /** The slots where a wood can go now glow: the default shine, white, does not show on the cards. */
+  getExtraCss(location: Location<PlayerColor, LocationType>, context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
+    const { player, rules } = context
+    if (player === undefined || !rules.isTurnToPlay(player)) return undefined
+    return rules.getLegalMoves(player).some((move) => this.canShortClick(move, location, context)) && playableSlot
+  }
 
   /**
    * A click on the slot puts the wood there: the only wood that can go, or the wood selected with a click on it (the
@@ -220,7 +239,7 @@ export const Locators: Partial<Record<LocationType, Locator<PlayerColor, Materia
   // Setup only: the starting cards and the starting musicians, in a row on the Master Luthier board.
   [LocationType.StartingCards]: new StartingCardsLocator(),
   [LocationType.StartingMusicians]: new ListLocator({ coordinates: { x: masterBoardCenter.x - 2 * cardPitch, y: masterBoardCenter.y - masterHeight / 2 + 4.5 }, gap: { x: cardPitch } }),
-  [LocationType.PlayerBoard]: new PlayerBoardLocator(),
+  [LocationType.PlayerBoard]: new Locator(),
   [LocationType.FirstPlayer]: new FirstPlayerLocator(),
   [LocationType.PlayerHand]: new PlayerHandLocator(),
   [LocationType.DraftPacket]: new DraftPacketLocator(),
@@ -240,4 +259,14 @@ export const Locators: Partial<Record<LocationType, Locator<PlayerColor, Materia
   [LocationType.OnNote]: new OnNoteLocator(),
   [LocationType.ActivityTrack]: new ActivityTrackLocator(),
   [LocationType.StradivariusContacts]: new StradivariusContactsLocator()
+}
+
+/** Every player area lies on the same spots: what belongs to a player who is not displayed is hidden, with what is placed on it. */
+for (const locator of Object.values(Locators)) {
+  if (locator.parentItemType !== MaterialType.PlayerBoard) continue
+  const hide = locator.hide.bind(locator)
+  locator.hide = (item, context) => {
+    const { player } = item.location
+    return (player !== undefined && player !== getDisplayedPlayer(context.rules, context.player)) || hide(item, context)
+  }
 }

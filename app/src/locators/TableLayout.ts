@@ -5,11 +5,11 @@ import { soloLevel, stradivarius } from '@gamepark/paneveggio/logic/Solo'
 import { MaterialItem, MaterialRules, XYCoordinates } from '@gamepark/rules-api'
 
 /**
- * The whole table, in centimetres, at the scale of the real components (decision of 19/11/2026, like D6 on BGA):
- * - one player area full size, its board centred on the origin: the area of the player who looks at the table, or
- *   the one they chose to look at by clicking a panel or a board (decision of 19/11/2026);
- * - the Master Luthier board above the partner musicians of that area, the draw pile on its right;
- * - the areas of the other players in a column on the right, smaller.
+ * The whole table, in centimetres, at the scale of the real components. One player area is displayed at a time (Game Park
+ * review, 04/12/2026: everything has to be readable on a phone): the area of the player who looks at the table, or the one
+ * they chose by clicking a panel.
+ * - its board is centred on the origin, the hand fanned out over the printed help at the bottom of the board;
+ * - the Master Luthier board is above its partner musicians, the draw pile at the end of the row of its apprentices.
  * Nothing is ever rotated: everyone reads the table the same way.
  */
 
@@ -57,11 +57,7 @@ const gap = 0.5
 /** Space between two cards side by side. */
 const cardGap = 0.4
 export const cardPitch = cardWidth + cardGap
-/** The areas of the other players are shown smaller. */
-export const opponentScale = 0.4
-/** Room always kept for this many partner musicians and apprentices, so that the table does not move at each card placed. */
-const reservedPartners = 3
-const margin = 0.5
+const margin = 0.2
 
 // ------------------------------------------------------------------ inside a player area: cm from the centre of the board, full size
 
@@ -84,34 +80,27 @@ export const partnersX = boardWidth / 2 + gap + cardWidth / 2
 export const musiciansY = -4.2
 export const apprenticesY = 5.9
 
-/** The hand under the board, the reserve of tokens on its left. */
-export const handX = -boardWidth / 2 + cardWidth / 2
-export const handY = boardHeight / 2 + gap + cardHeight / 2
-/** The hand stays within the width of the board: the cards overlap beyond 5. */
-export const handGap = (count: number) => (count <= 5 ? cardPitch : (boardWidth - cardWidth) / (count - 1))
+/**
+ * The hand, fanned out over the printed help at the bottom of the board, too small to be read there (a click on the board
+ * shows it large). The help starts at 67.5 % of the height of the board.
+ */
+export const handY = 8.65
+export const handRadius = 100
+/** The fan stays within the width of the board. */
+export const handMaxAngle = 13
+/** The lowest point of the fan: the corner of its outermost cards. */
+const handBottom = handY + cardHeight / 2 + 1
 
-const countCards = (rules: Rules, type: LocationType, player: PlayerColor) =>
-  rules.material(MaterialType.CharacterCard).location(type).player(player).length
+/** The reserve of tokens, on the left of the hand. */
+export const reserveY = 11.4
+/** The cards discarded during the turn stay above the reserve. */
+export const turnDiscardMaxGap = 4.5
+
+/** The row of Contacts of Stradivarius and the packet of the draft, within the width of the board. */
+export const rowX = -boardWidth / 2 + cardWidth / 2
 
 const deepestContacts = (rules: Rules, player: PlayerColor) =>
   Math.max(1, ...[1, 2, 3, 4].map((pile) => rules.material(MaterialType.CharacterCard).location(LocationType.Contacts).player(player).locationId(pile).length))
-
-type Rect = { left: number; right: number; top: number; bottom: number }
-
-/**
- * The rectangle covered by a player area, from the centre of its board, full size.
- * The Contacts are in steps only for their owner, when their area is the one displayed large.
- */
-export const playerArea = (rules: Rules, player: PlayerColor, viewer?: PlayerColor): Rect => {
-  const partners = Math.max(reservedPartners, countCards(rules, LocationType.PartnerMusicians, player), countCards(rules, LocationType.PartnerApprentices, player))
-  const depth = contactsInSteps(rules, player, viewer) ? deepestContacts(rules, player) - 1 : 0
-  return {
-    left: leftColumnX - cardWidth / 2,
-    right: partnersX - cardWidth / 2 + partners * cardPitch - cardGap,
-    top: contactsY - cardHeight / 2 - depth * contactStep,
-    bottom: handY + cardHeight / 2
-  }
-}
 
 // ------------------------------------------------------------------ players
 
@@ -138,22 +127,6 @@ export const playerBoardItem = (rules: Rules, player: PlayerColor): MaterialItem
 export const getDisplayedPlayer = (rules: Rules, viewer?: PlayerColor): PlayerColor =>
   (rules.game.view as PlayerColor | undefined) ?? viewer ?? rules.players[0]
 
-/** The players in the order of the table, starting with the one displayed large. */
-export const playersFromDisplayed = (rules: Rules, viewer?: PlayerColor): PlayerColor[] => {
-  const players = tablePlayers(rules)
-  const start = Math.max(0, players.indexOf(getDisplayedPlayer(rules, viewer)))
-  return [...players.slice(start), ...players.slice(0, start)]
-}
-
-/** 0 for the player displayed large, then 1, 2… for the others in the order of play. */
-export const getSeat = (rules: Rules, player: PlayerColor, viewer?: PlayerColor) => playersFromDisplayed(rules, viewer).indexOf(player)
-
-/** The owner of the Contacts sees the banner of each card under the top one, when their area is displayed large. */
-export const contactsInSteps = (rules: Rules, player: PlayerColor, viewer?: PlayerColor) =>
-  player === viewer && getSeat(rules, player, viewer) === 0
-
-export const seatScale = (seat: number) => (seat === 0 ? 1 : opponentScale)
-
 // ------------------------------------------------------------------ shared area
 
 /** The Master Luthier board, just above the partner musicians of the viewer (option 1 of Ludo, 20/11/2026: the table is shorter). */
@@ -162,52 +135,37 @@ export const masterBoardCenter: XYCoordinates = {
   y: musiciansY - cardHeight / 2 - gap - masterHeight / 2
 }
 const masterTop = masterBoardCenter.y - masterHeight / 2
+const masterRight = masterBoardCenter.x + masterWidth / 2
 
-/** The draw pile, on the right of the Master Luthier board. */
-export const deckCenter: XYCoordinates = { x: masterBoardCenter.x + masterWidth / 2 + gap + cardWidth / 2, y: masterBoardCenter.y }
+/** The draw pile, under the right edge of the Master Luthier board, at the end of the row of the apprentices. */
+export const deckCenter: XYCoordinates = { x: masterRight - cardWidth / 2, y: apprenticesY }
 
-// ------------------------------------------------------------------ boards on the table
+/** The musicians stay under the Master Luthier board, the apprentices on the left of the draw pile. */
+export const musiciansMaxGap = masterRight - cardWidth / 2 - partnersX
+export const apprenticesMaxGap = deckCenter.x - cardPitch - partnersX
 
-/** Left edge of the column of the other players: on the right of the large area and of the draw pile. */
-const othersLeft = (rules: Rules, viewer?: PlayerColor) =>
-  Math.max(playerArea(rules, getDisplayedPlayer(rules, viewer), viewer).right, deckCenter.x + cardWidth / 2) + 2 * gap
+// ------------------------------------------------------------------ the table
 
-/** Centre of the board of a player on the table: the one displayed large on the origin, the others in the column. */
-export const boardCenter = (rules: Rules, player: PlayerColor, viewer?: PlayerColor): XYCoordinates => {
-  const players = playersFromDisplayed(rules, viewer)
-  const seat = players.indexOf(player)
-  if (seat <= 0) return { x: 0, y: 0 }
-  const left = othersLeft(rules, viewer)
-  let top = Math.min(masterTop, playerArea(rules, players[0], viewer).top)
-  for (const other of players.slice(1, seat)) {
-    const area = playerArea(rules, other, viewer)
-    top += (area.bottom - area.top) * opponentScale + 2 * gap
-  }
-  const area = playerArea(rules, player, viewer)
-  return { x: left - area.left * opponentScale, y: top - area.top * opponentScale }
-}
-
-/** The table is exactly as large as what lies on it. */
+/** The table is exactly as large as what lies on it: only deep piles of Contacts, in steps for their owner, can make it grow. */
 export const tableBoundaries = (rules: Rules, viewer?: PlayerColor) => {
-  const players = playersFromDisplayed(rules, viewer)
-  const large = playerArea(rules, players[0], viewer)
-  const { left } = large
-  let { right, top, bottom } = large
-  right = Math.max(right, deckCenter.x + cardWidth / 2)
-  top = Math.min(top, masterTop)
-  for (const player of players.slice(1)) {
-    const area = playerArea(rules, player, viewer)
-    const center = boardCenter(rules, player, viewer)
-    right = Math.max(right, center.x + area.right * opponentScale)
-    bottom = Math.max(bottom, center.y + area.bottom * opponentScale)
+  const displayed = getDisplayedPlayer(rules, viewer)
+  const depth = displayed === viewer ? deepestContacts(rules, displayed) - 1 : 0
+  return {
+    xMin: leftColumnX - cardWidth / 2 - margin,
+    xMax: masterRight + margin,
+    yMin: Math.min(masterTop, contactsY - cardHeight / 2 - depth * contactStep) - margin,
+    yMax: handBottom + margin
   }
-  return { xMin: left - margin, xMax: right + margin, yMin: top - margin, yMax: bottom + margin }
 }
 
-/** What moves the boards: the number of partners and the depth of the Contacts of each player. */
-export const layoutDependencies = (rules: Rules) =>
-  tablePlayers(rules).map((player) => [
-    countCards(rules, LocationType.PartnerMusicians, player),
-    countCards(rules, LocationType.PartnerApprentices, player),
-    deepestContacts(rules, player)
-  ])
+/**
+ * Where the panel of a player is, beyond the right edge of the table: the panels are drawn over the screen
+ * (PlayerPanels), in a column from the player who looks at the table, 16 % of the height of the screen each.
+ */
+export const panelSpot = (rules: Rules, player: PlayerColor, viewer?: PlayerColor): XYCoordinates => {
+  const players = tablePlayers(rules)
+  const first = viewer === undefined ? 0 : Math.max(0, players.indexOf(viewer))
+  const seat = (players.indexOf(player) - first + players.length) % players.length
+  const { xMax, yMin, yMax } = tableBoundaries(rules, viewer)
+  return { x: xMax + cardWidth, y: yMin + (yMax - yMin) * (0.1 + seat * 0.17) }
+}

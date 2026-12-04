@@ -16,12 +16,13 @@ type Rules = MaterialRules<PlayerColor, MaterialType, LocationType>
  * (texts validated on BGA): its type and affiliated action; for a musician, its Prestige, prerequisites (p. 17), effect
  * and violin slots; for an apprentice, its condition on the sheet music (p. 16), effect and end of game scoring. Then the
  * violins crafted on it, each one as a pile seen from the side (as the tooltip of the card on BGA, Ludo 20/11/2026).
- * A face down card: the draw pile.
+ * A face down card: the draw pile, or the hand of another player.
  */
 export const CharacterCardHelp = ({ item, itemIndex }: MaterialHelpProps<PlayerColor, MaterialType, LocationType>) => {
   const { t } = useTranslation()
   const rules = useRules<Rules>()!
   const card = item.id as number | undefined
+  if (card === undefined && item.location?.type === LocationType.PlayerHand) return <HandHelp player={item.location.player!} />
   if (card === undefined) {
     const count = rules.material(MaterialType.CharacterCard).location(LocationType.Deck).length
     return (
@@ -65,6 +66,19 @@ export const CharacterCardHelp = ({ item, itemIndex }: MaterialHelpProps<PlayerC
         </>
       )}
       {itemIndex !== undefined && <ViolinStacks card={itemIndex} />}
+    </div>
+  )
+}
+
+/** A face down card of the hand of another player. */
+const HandHelp = ({ player }: { player: PlayerColor }) => {
+  const { t } = useTranslation()
+  const name = usePlayerName(player)
+  const count = useRules<Rules>()!.material(MaterialType.CharacterCard).location(LocationType.PlayerHand).player(player).length
+  return (
+    <div css={help}>
+      <h2>{t('help.hand', { player: name })}</h2>
+      <p>{t('help.hand.text', { count })}</p>
     </div>
   )
 }

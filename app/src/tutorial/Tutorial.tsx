@@ -137,7 +137,8 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     { popup: popup('welcome') },
     { popup: popup('theme') },
     {
-      popup: popup('board', top),
+      // Under the partners: the Contacts are at the top
+      popup: popup('board', { x: 34, y: 29 }),
       focus: (game) => ({ staticItems: this.board(me), materials: [this.area(game)], margin: { top: 7, bottom: 0.5, left: 0.5, right: 22 } })
     },
     {
@@ -229,10 +230,10 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
 
     // ---------------------------------------------------------------- Lionel: a Conservation
     { popup: popup('opponent') },
-    { move: { player: lionel, filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation) } },
+    { view: lionel, move: { player: lionel, filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation) } },
     { view: lionel, move: { player: lionel, filter: this.isCard(26, LocationType.PartnerApprentices) } },
-    { move: { player: lionel, filter: isCustom(CustomMoveType.Pass) } },
-    this.endTurn(lionel),
+    { view: lionel, move: { player: lionel, filter: isCustom(CustomMoveType.Pass) } },
+    { view: lionel, ...this.endTurn(lionel) },
 
     // ---------------------------------------------------------------- the player: a Conservation
     {
