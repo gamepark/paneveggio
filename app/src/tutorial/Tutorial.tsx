@@ -6,17 +6,15 @@ import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { MaterialTutorial, TutorialStep } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType, MaterialGame, MaterialMove } from '@gamepark/rules-api'
-import { Trans } from 'react-i18next'
+import { GameText } from '../material/GameText'
 import { lionel, me, TutorialSetup } from './TutorialSetup'
 
 type Step = TutorialStep<PlayerColor, MaterialType, LocationType, PlayerColor>
 type Game = MaterialGame<PlayerColor, MaterialType, LocationType>
 type Move = MaterialMove<PlayerColor, MaterialType, LocationType>
 
-const components = { bold: <strong />, italic: <em /> }
-
 const popup = (key: string, position?: { x?: number; y?: number }) => ({
-  text: () => <Trans i18nKey={`tuto.${key}`} components={components} />,
+  text: () => <GameText id={`tuto.${key}`} />,
   position
 })
 
@@ -137,7 +135,8 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     { popup: popup('welcome') },
     { popup: popup('theme') },
     {
-      popup: popup('board', top),
+      // Under the partners: the Contacts are at the top
+      popup: popup('board', { x: 34, y: 29 }),
       focus: (game) => ({ staticItems: this.board(me), materials: [this.area(game)], margin: { top: 7, bottom: 0.5, left: 0.5, right: 22 } })
     },
     {
@@ -229,10 +228,10 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
 
     // ---------------------------------------------------------------- Lionel: a Conservation
     { popup: popup('opponent') },
-    { move: { player: lionel, filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation) } },
+    { view: lionel, move: { player: lionel, filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation) } },
     { view: lionel, move: { player: lionel, filter: this.isCard(26, LocationType.PartnerApprentices) } },
-    { move: { player: lionel, filter: isCustom(CustomMoveType.Pass) } },
-    this.endTurn(lionel),
+    { view: lionel, move: { player: lionel, filter: isCustom(CustomMoveType.Pass) } },
+    { view: lionel, ...this.endTurn(lionel) },
 
     // ---------------------------------------------------------------- the player: a Conservation
     {

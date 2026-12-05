@@ -1,22 +1,25 @@
-import { css } from '@emotion/react'
+import { css, keyframes } from '@emotion/react'
 import { faEye } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { Counters, StyledPlayerPanel, usePlay, usePlayerId, usePlayers, useRules } from '@gamepark/react-game'
+import { Counters, StyledPlayerPanel, useLegalMoves, useMaterialContext, usePlay, usePlayerId, usePlayers, useRules } from '@gamepark/react-game'
 import { computeScore, currentScore, stradivariusScore } from '@gamepark/paneveggio/logic/Scoring'
 import { activityLevel, stradivarius } from '@gamepark/paneveggio/logic/Solo'
 import { Table } from '@gamepark/paneveggio/logic/Table'
-import { MaterialMoveBuilder, MaterialRules } from '@gamepark/rules-api'
+import { MaterialMove, MaterialMoveBuilder, MaterialRules } from '@gamepark/rules-api'
 import { createPortal } from 'react-dom'
 import { CardBack, Ducat, lutherieImages, Note, PanelBackground, Star, Study, violinImages, Wood } from '../images/Images'
 import { useTranslation } from 'react-i18next'
+import { targetArea } from '../locators/AreaOwner'
 import { getDisplayedPlayer } from '../locators/TableLayout'
 
 /**
  * A click on a panel displays that player area large (decision of 19/11/2026). The panel of the area displayed large
  * is outlined; the others show an eye.
+ * While the player can play in the area of another player (restore or craft a violin there, swap a Contact…), the panel of
+ * that player glows: their area is not displayed (Ludo, 04/12/2026).
  * Counters (decision D6, as on BGA): the score, then violins crafted /12, ducats, studies, woods in stock, cards in hand,
  * and the Lutherie tokens left in reserve (Ludo, 23/11/2026).
  * The score is the Prestige of the violins minus the help during the game, the final scoring once it is over.
@@ -26,6 +29,8 @@ export const PlayerPanels = () => {
   const rules = useRules<MaterialRules<PlayerColor, MaterialType, LocationType>>()
   const me = usePlayerId<PlayerColor>()
   const play = usePlay()
+  const context = useMaterialContext<PlayerColor, MaterialType, LocationType>()
+  const legalMoves = useLegalMoves<MaterialMove<PlayerColor, MaterialType, LocationType>>()
   const root = document.getElementById('root')
   if (!root || !rules) {
     return null
@@ -34,6 +39,8 @@ export const PlayerPanels = () => {
   const bot = stradivarius(rules.game)
   const table = new Table(rules)
   const over = rules.isOver()
+  const targets = new Set(legalMoves.map((move) => targetArea(move, context)))
+  const isTarget = (player: PlayerColor) => player !== me && player !== displayed && targets.has(player)
 
   return createPortal(
     <>
@@ -54,14 +61,14 @@ export const PlayerPanels = () => {
             countersPerLine={3}
             backgroundImage={PanelBackground}
             onClick={() => play(MaterialMoveBuilder.changeView(player.id), { transient: true })}
-            css={[clickable, player.id === displayed && displayedPanel]}
+            css={[clickable, player.id === displayed && displayedPanel, isTarget(player.id) && targetPanel]}
           />
           {player.id !== displayed && <FontAwesomeIcon icon={faEye} css={eye} />}
         </div>
       ))}
       {bot !== undefined && (
         <div css={panelPosition(players.length)}>
-          <StradivariusPanel bot={bot} displayed={bot === displayed} onClick={() => play(MaterialMoveBuilder.changeView(bot), { transient: true })} />
+          <StradivariusPanel bot={bot} displayed={bot === displayed} target={isTarget(bot)} onClick={() => play(MaterialMoveBuilder.changeView(bot), { transient: true })} />
           {bot !== displayed && <FontAwesomeIcon icon={faEye} css={eye} />}
         </div>
       )}
@@ -81,13 +88,13 @@ const panelPosition = (index: number) => css`
  * Solo: the panel of Stradivarius, who has no seat (no avatar, no timer): his score, his violins crafted /12, his level of
  * activity, ducats, studies, cards of his line of Contacts and Lutherie tokens left in reserve.
  */
-const StradivariusPanel = ({ bot, displayed, onClick }: { bot: PlayerColor; displayed: boolean; onClick: () => void }) => {
+const StradivariusPanel = ({ bot, displayed, target, onClick }: { bot: PlayerColor; displayed: boolean; target: boolean; onClick: () => void }) => {
   const { t } = useTranslation()
   const rules = useRules<MaterialRules<PlayerColor, MaterialType, LocationType>>()!
   const table = new Table(rules)
   const score = rules.isOver() ? stradivariusScore(rules, bot).total : currentScore(rules, bot)
   return (
-    <div css={[botPanel, clickable, displayed && displayedPanel]} onClick={onClick}>
+    <div css={[botPanel, clickable, displayed && displayedPanel, target && targetPanel]} onClick={onClick}>
       <img src={violinImages[bot]} alt="" css={botAvatar} />
       <h2 css={botName}>{t('solo.stradivarius')}</h2>
       <div css={botMain}>
@@ -153,6 +160,20 @@ const clickable = css`
 const displayedPanel = css`
   outline: 0.3em solid #f3cd4a;
   outline-offset: 0.2em;
+`
+
+const targetPulse = keyframes`
+  from {
+    outline-color: rgba(255, 216, 74, 0.15);
+  }
+  to {
+    outline-color: #ffd84a;
+  }
+`
+
+const targetPanel = css`
+  outline: 0.6em solid #ffd84a;
+  animation: ${targetPulse} 0.8s ease-in-out infinite alternate;
 `
 
 const eye = css`

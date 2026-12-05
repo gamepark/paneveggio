@@ -4,10 +4,12 @@ import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { MaterialHelpProps, usePlayerName, useRules } from '@gamepark/react-game'
 import { MaterialRules } from '@gamepark/rules-api'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apprentices, getAffiliation, musicians } from '@gamepark/paneveggio/material/CharacterCard'
 import { cardName } from '../headers/HeaderUtils'
 import { lutherieImages, violinImages } from '../images/Images'
+import { GameText } from './GameText'
 
 type Rules = MaterialRules<PlayerColor, MaterialType, LocationType>
 
@@ -16,12 +18,13 @@ type Rules = MaterialRules<PlayerColor, MaterialType, LocationType>
  * (texts validated on BGA): its type and affiliated action; for a musician, its Prestige, prerequisites (p. 17), effect
  * and violin slots; for an apprentice, its condition on the sheet music (p. 16), effect and end of game scoring. Then the
  * violins crafted on it, each one as a pile seen from the side (as the tooltip of the card on BGA, Ludo 20/11/2026).
- * A face down card: the draw pile.
+ * A face down card: the draw pile, or the hand of another player.
  */
 export const CharacterCardHelp = ({ item, itemIndex }: MaterialHelpProps<PlayerColor, MaterialType, LocationType>) => {
   const { t } = useTranslation()
   const rules = useRules<Rules>()!
   const card = item.id as number | undefined
+  if (card === undefined && item.location?.type === LocationType.PlayerHand) return <HandHelp player={item.location.player!} />
   if (card === undefined) {
     const count = rules.material(MaterialType.CharacterCard).location(LocationType.Deck).length
     return (
@@ -39,32 +42,50 @@ export const CharacterCardHelp = ({ item, itemIndex }: MaterialHelpProps<PlayerC
       <h2>{cardName(t, card)}</h2>
       {musician ? (
         <>
-          <p>{t('help.card.musician', { prestige: musician.prestige, action })}</p>
+          <p><GameText id="help.card.musician" values={{ prestige: musician.prestige, action }} /></p>
           <p>
             <b>{t('help.card.prerequisites')}</b> — <Prerequisites prerequisites={musician.prerequisites} />
           </p>
           <p>
-            <b>{musician.relation ? t('help.card.relation', { time: musician.relation }) : t('help.card.end-of-turn')}</b> — {t(`card.effect.${card}`)}
+            <b>{musician.relation ? <GameText id="help.card.relation" values={{ time: musician.relation }} /> : t('help.card.end-of-turn')}</b> — <GameText id={`card.effect.${card}`} />
           </p>
           <p>
-            <b>{t('help.card.slots')}</b> — {musician.slots.map((slot) => t(`help.slot.${slot}`)).join(', ')}
+            <b>{t('help.card.slots')}</b> — {musician.slots.map((slot, index) => (
+              <Fragment key={index}>
+                {index > 0 && ', '}
+                <GameText id={`help.slot.${slot}`} />
+              </Fragment>
+            ))}
           </p>
         </>
       ) : (
         <>
-          <p>{t('help.card.apprentice', { action })}</p>
+          <p><GameText id="help.card.apprentice" values={{ action }} /></p>
           <p>
-            <b>{t('help.card.condition')}</b> — {t('help.card.pattern', { a: apprentice.pattern[0], b: apprentice.pattern[1], c: apprentice.pattern[2] })}
+            <b>{t('help.card.condition')}</b> — <GameText id="help.card.pattern" values={{ a: apprentice.pattern[0], b: apprentice.pattern[1], c: apprentice.pattern[2] }} />
           </p>
           <p>
-            <b>{t('help.card.effect', { action })}</b> — {t(`card.effect.${card}`)}
+            <b><GameText id="help.card.effect" values={{ action }} /></b> — <GameText id={`card.effect.${card}`} />
           </p>
           <p>
-            <b>{t('help.card.end-game')}</b> — {t(`card.end-game.${card}`)}
+            <b>{t('help.card.end-game')}</b> — <GameText id={`card.end-game.${card}`} />
           </p>
         </>
       )}
       {itemIndex !== undefined && <ViolinStacks card={itemIndex} />}
+    </div>
+  )
+}
+
+/** A face down card of the hand of another player. */
+const HandHelp = ({ player }: { player: PlayerColor }) => {
+  const { t } = useTranslation()
+  const name = usePlayerName(player)
+  const count = useRules<Rules>()!.material(MaterialType.CharacterCard).location(LocationType.PlayerHand).player(player).length
+  return (
+    <div css={help}>
+      <h2>{t('help.hand', { player: name })}</h2>
+      <p>{t('help.hand.text', { count })}</p>
     </div>
   )
 }

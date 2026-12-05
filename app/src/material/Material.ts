@@ -1,7 +1,7 @@
 import { css, keyframes } from '@emotion/react'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
-import { BEATS } from '@gamepark/paneveggio/logic/SheetMusic'
-import { countSlots } from '@gamepark/paneveggio/material/CharacterCard'
+import { BEATS, SheetMusic } from '@gamepark/paneveggio/logic/SheetMusic'
+import { apprentices, countSlots } from '@gamepark/paneveggio/material/CharacterCard'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { Memory } from '@gamepark/paneveggio/material/Memory'
 import { RuleId } from '@gamepark/paneveggio/rules/RuleId'
@@ -9,15 +9,18 @@ import { Task } from '@gamepark/paneveggio/rules/Task'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { BoardDescription, CardDescription, ItemContext, MaterialContext, MaterialDescription, SoundKit, TokenDescription } from '@gamepark/react-game'
 import { CustomMoveType, NoteMove, NoteMoveType, Resource } from '@gamepark/paneveggio/material/CustomMoveType'
-import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove, MaterialMoveBuilder } from '@gamepark/rules-api'
+import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { createElement, Fragment } from 'react'
 import { bandPosition } from '../locators/MasterBoardLayout'
 import { BoardOwner } from './BoardOwner'
+import { CardButton } from './CardButton'
 import { CardMenu } from './CardMenu'
 import { CharacterCardHelp } from './CharacterCardHelp'
+import { getCardAction } from './getCardAction'
 import { HelpMenu } from './HelpMenu'
 import { FirstPlayerCardHelp, LutherieTokenHelp, MasterBoardHelp, NoteTokenHelp, PlayerBoardHelp, StartingCardHelp, ViolinTokenHelp } from './MaterialHelps'
 import { NoteMenu, ShiftMenu } from './NoteMenu'
+import { getSelected, isSelected } from './selection'
 import { WoodMenu } from './WoodMenu'
 import {
   CardBack,
@@ -35,7 +38,7 @@ import {
   startingImagesFr,
   violinImages
 } from '../images/Images'
-import { boardHoverTransform, isMusicianTarget, isOnRightOfTable } from '../locators/CardHover'
+import { isMusicianTarget, isOnRightOfTable } from '../locators/CardHover'
 import {
   boardHeight,
   boardWidth,
@@ -49,7 +52,6 @@ import {
   stacksPanelClass,
   stacksPanelLeftSlot,
   stacksPanelSlot,
-  tablePlayers,
   tokenImageSize
 } from '../locators/TableLayout'
 import { stradivarius } from '@gamepark/paneveggio/logic/Solo'
@@ -97,7 +99,7 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
           display: block;
         }
       `,
-      item.selected && selectedGlow
+      isSelected(item) && selectedCardGlow
     ]
   }
 
@@ -106,9 +108,24 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
    * Contact of an opponent): a click selects it (the framework selects an item that has a menu), then a click on a pile
    * puts it there (Ludo, 20/11/2026).
    */
-  getItemMenu(_item: MaterialItem<PlayerColor, LocationType, number>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
-    const moves = legalMoves.filter((move) => isMoveItemType(MaterialType.CharacterCard)(move) && move.itemIndex === context.index)
-    return moves.length > 1 ? createElement(CardMenu) : undefined
+  getItemMenu(item: MaterialItem<PlayerColor, LocationType, number>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
+    if (countOwnMoves(legalMoves, context.index) > 1) return createElement(CardMenu)
+    const from = item.location.type
+    const draw = legalMoves.find(isCustomMoveType(CustomMoveType.DrawCards))
+    const move = legalMoves.find((move) => getCardAction(move, context.index, from))
+    if (!move && draw && from === LocationType.Deck) {
+      const top = context.rules.material(MaterialType.CharacterCard).location(LocationType.Deck).maxBy((card) => card.location.x!).getIndex()
+      return top === context.index ? createElement(CardButton, { move: draw, action: 'draw' }) : undefined
+    }
+    if (!move) return undefined
+    const crowded = from === LocationType.PlayerHand && context.rules.material(MaterialType.CharacterCard).location(from).player(item.location.player).length > 5
+    return createElement(CardButton, { move, action: getCardAction(move, context.index, from)!, crowded, raised: crowded && item.location.x! % 2 === 1 })
+  }
+
+  /** The button of a card always shows; the label of a card with several destinations, only once it is selected. */
+  isMenuAlwaysVisible(item: MaterialItem<PlayerColor, LocationType, number>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
+    if (item.location.type !== LocationType.PlayerHand && item.location.type !== LocationType.TurnDiscard) return true
+    return !isPlayerTurn(context) || countOwnMoves(context.rules.getLegalMoves(context.player), context.index) <= 1
   }
 
   /**
@@ -123,14 +140,17 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
       // The top card of a pile of Contacts: a click on it puts there the card selected before, or the only card that can go
       // (the framework plays the click only when one move matches).
       if (!isOnTopOfPile(move, context)) return false
-      const selected = context.rules.material(MaterialType.CharacterCard).selected().getIndexes()
+      const selected = getSelected(context.rules, MaterialType.CharacterCard).getIndexes()
       return !selected.length || selected.includes(move.itemIndex)
     }
-    // Relation, Mulligan: a click on the draw pile draws, as the button of the header does (Ludo, 20/11/2026).
-    if (isCustomMoveType(CustomMoveType.DrawCards)(move)) return context.rules.material(MaterialType.CharacterCard).getItem(context.index).location.type === LocationType.Deck
+    // Mulligan: a click on the draw pile draws, as the button of the header does (Ludo, 20/11/2026). Relation: it takes the card.
+    if (isCustomMoveType(CustomMoveType.DrawCards)(move)) return context.rules.game.rule?.id === RuleId.Mulligan && context.rules.material(MaterialType.CharacterCard).getItem(context.index).location.type === LocationType.Deck
     return (isCustomMoveType(CustomMoveType.TakeBack)(move) || isCustomMoveType(CustomMoveType.ChooseCard)(move)) && move.data === context.index
   }
 }
+
+const countOwnMoves = (moves: MaterialMove[], card: number) =>
+  moves.filter((move) => isMoveItemType(MaterialType.CharacterCard)(move) && move.itemIndex === card).length
 
 /**
  * Is the card clicked the top card of the pile of Contacts where the move puts a card, or in solo the card of the line of
@@ -176,7 +196,7 @@ class FirstPlayerCardDescription extends CardDescription<PlayerColor, MaterialTy
   image = FirstPlayerCard
 }
 
-/** A player board, 29 × 21 cm: one for each player, it never moves. */
+/** A player board, 29 × 21 cm: the one of the player displayed. */
 class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType, LocationType> {
   help = PlayerBoardHelp
   width = boardWidth
@@ -186,18 +206,11 @@ class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType,
   images = soloBoardsEn
 
   getStaticItems(context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
-    return tablePlayers(context.rules).map((player) => playerBoardItem(context.rules, player))
+    return [playerBoardItem(context.rules, getDisplayedPlayer(context.rules, context.player))]
   }
 
   isMenuAlwaysVisible() {
     return true
-  }
-
-  /** The area of another player grows under the pointer, with everything placed on it (CardHover). */
-  hoverCarriesChildren = true
-
-  getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
-    return boardHoverTransform(item, context)
   }
 
   /**
@@ -218,24 +231,17 @@ class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType,
   }
 
   /**
-   * The name of the owner on every board, to know at once whose board is shown large (Ludo, 20/11/2026); on the board of
+   * The name of the owner on the board, to know at once whose board is displayed (Ludo, 20/11/2026); on the board of
    * the player, the shifts of the whole sheet music (RULES p. 9), on each side of the staff.
    */
   getItemMenu(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
     const player = item.location.player!
-    const name = createElement(BoardOwner, { player, large: player === getDisplayedPlayer(context.rules, context.player) })
+    const name = createElement(BoardOwner, { player, help: this.displayHelp(item, context) })
     if (player !== context.player) return name
     const moves = legalMoves.filter(isCustomMoveType<CustomMoveType, NoteMove>(CustomMoveType.MoveNote))
     const left = moves.find((move) => move.data?.type === NoteMoveType.ShiftLeft)
     const right = moves.find((move) => move.data?.type === NoteMoveType.ShiftRight)
     return createElement(Fragment, null, name, (left || right) && createElement(ShiftMenu, { left, right }))
-  }
-
-  /** A click on a small board displays that player area large (decision of 19/11/2026); on the large one, its help. */
-  displayHelp(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
-    const player = item.location.player!
-    if (player !== getDisplayedPlayer(context.rules, context.player)) return MaterialMoveBuilder.changeView(player)
-    return super.displayHelp(item, context)
   }
 }
 
@@ -267,14 +273,6 @@ class MasterBoardDescription extends BoardDescription<PlayerColor, MaterialType,
   }
 }
 
-/** The tokens are wooden discs drawn with their shadow (app/src/images/README.md). */
-abstract class WoodenTokenDescription<Id = PlayerColor> extends TokenDescription<PlayerColor, MaterialType, LocationType, Id> {
-  width = tokenImageSize
-  height = tokenImageSize
-  transparency = true
-  soundKit = SoundKit.Wood
-}
-
 const pulse = keyframes`
   from {
     filter: drop-shadow(0 0 0.1em #ffd84a) drop-shadow(0 0 0.1em #ffd84a);
@@ -283,9 +281,22 @@ const pulse = keyframes`
     filter: drop-shadow(0 0 0.35em #ffd84a) drop-shadow(0 0 0.2em #ffd84a);
   }
 `
-const noteGlow = css`
+const tokenGlow = css`
   animation: ${pulse} 0.8s ease-in-out infinite alternate;
 `
+
+/** The tokens are wooden discs drawn with their shadow (app/src/images/README.md). */
+abstract class WoodenTokenDescription<Id = PlayerColor> extends TokenDescription<PlayerColor, MaterialType, LocationType, Id> {
+  width = tokenImageSize
+  height = tokenImageSize
+  transparency = true
+  soundKit = SoundKit.Wood
+
+  /** A small disc hardly shows the default shine: a golden halo pulses around it. */
+  getHighlightCss(itemId: Id, image?: string) {
+    return [super.getHighlightCss(itemId, image), tokenGlow]
+  }
+}
 
 class NoteTokenDescription extends WoodenTokenDescription<undefined> {
   help = NoteTokenHelp
@@ -314,15 +325,27 @@ class NoteTokenDescription extends WoodenTokenDescription<undefined> {
    */
   highlight(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
     if (isPlayerTurn(context) && context.rules.getLegalMoves(context.player).some((move) => isStudyOnNote(move, context.index))) return true
+    if (showsApprentice(item, context)) return true
     const task = context.rules.remind<Task[] | undefined>(Memory.Tasks)?.[0]
     if (task?.rule !== RuleId.PlayAction || item.location.type !== LocationType.SheetMusic || item.location.player !== task.player) return undefined
     return task.beats?.includes(item.location.x!) || undefined
   }
+}
 
-  /** A black disc hardly shows the default shine: a golden halo pulses around it. */
-  getHighlightCss(itemId: undefined, image?: string) {
-    return [super.getHighlightCss(itemId, image), noteGlow]
-  }
+/**
+ * Tutorial: the notes that allow an apprentice of the hand to be trained shine during the Conservation (review of Romain,
+ * 04/12/2026: "il faudrait mettre en avant sur la partition pourquoi c'est le cas").
+ */
+const showsApprentice = (note: MaterialItem<PlayerColor, LocationType>, { rules, player }: ItemContext<PlayerColor, MaterialType, LocationType>) => {
+  if (!rules.game.tutorial || rules.game.rule?.id !== RuleId.Conservation || player === undefined || rules.game.rule.player !== player) return false
+  if (note.location.type !== LocationType.SheetMusic || note.location.player !== player) return false
+  const sheetMusic = new SheetMusic(rules, player)
+  return rules
+    .material(MaterialType.CharacterCard)
+    .location(LocationType.PlayerHand)
+    .player(player)
+    .getItems<number>()
+    .some(({ id }) => apprentices[id] && sheetMusic.patternBeats(apprentices[id].pattern).includes(note.location.x!))
 }
 
 const isStudyOnNote = (move: MaterialMove, note: number) =>
@@ -384,9 +407,6 @@ const isValorization = (move: MaterialMove, violin: number) =>
 const isViolinClick = (move: MaterialMove, violin: number) =>
   isRestoration(move, violin) || isBackToReserve(move, violin) || isValorization(move, violin)
 
-const isInStock =(context: TokenContext, violin: number) =>
-  context.rules.material(MaterialType.ViolinToken).getItem(violin).location.type === LocationType.WoodStock
-
 class ViolinTokenDescription extends WoodenTokenDescription {
   help = ViolinTokenHelp
   images = violinImages
@@ -408,15 +428,14 @@ class ViolinTokenDescription extends WoodenTokenDescription {
   }
 
   /**
-   * A wood without Lutherie token shows its quality, 1. A violin on a musician always shows its quality: its Lutherie
-   * tokens are small discs under it (OnViolinLocator), as on BGA. A selected wood shines.
+   * A wood or a violin without Lutherie token shows its quality, 1; with tokens, the top one shows it. A selected wood shines.
    */
   getItemExtraCss(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
-    if (item.location.type === LocationType.Reserve) return [reserveNumber(item, context), item.selected && selectedGlow]
+    if (item.location.type === LocationType.Reserve) return reserveNumber(item, context)
     const quality = woodQuality(context, context.index)
     const number =
-      (item.location.type === LocationType.WoodStock && quality === 1) || item.location.type === LocationType.MusicianSlot ? tokenNumber(quality) : undefined
-    return [number, item.selected && selectedGlow]
+      (item.location.type === LocationType.WoodStock || item.location.type === LocationType.MusicianSlot) && quality === 1 ? tokenNumber(quality) : undefined
+    return [number, isSelected(item) && selectedGlow]
   }
 
   /**
@@ -436,6 +455,13 @@ const selectedGlow = css`
   filter: drop-shadow(0 0 0.15em #ffd84a) drop-shadow(0 0 0.15em #ffd84a);
 `
 
+/** Inside the card: a filter on the card itself would flatten it, and keep it under its neighbours when it grows under the pointer. */
+const selectedCardGlow = css`
+  > * {
+    filter: drop-shadow(0 0 0.15em #ffd84a) drop-shadow(0 0 0.15em #ffd84a);
+  }
+`
+
 class LutherieTokenDescription extends WoodenTokenDescription {
   help = LutherieTokenHelp
   images = lutherieImages
@@ -450,13 +476,18 @@ class LutherieTokenDescription extends WoodenTokenDescription {
     return isBackToReserveFromPile(move, context)
   }
 
-  /** The tokens that a click puts back in the reserve shine. */
-  highlight(_item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
+  /** The tokens that a click puts back in the reserve shine, and the top of the violins that can be clicked, which it hides. */
+  highlight(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
     if (!isPlayerTurn(context)) return undefined
-    return context.rules.getLegalMoves(context.player).some((move) => isBackToReserveFromPile(move, context)) || undefined
+    const { type, parent, x } = item.location
+    const violin = type === LocationType.OnViolin && x === woodQuality(context, parent!) - 2 ? parent : undefined
+    return (
+      context.rules.getLegalMoves(context.player).some((move) => isBackToReserveFromPile(move, context) || (violin !== undefined && isViolinClick(move, violin))) ||
+      undefined
+    )
   }
 
-  /** The top token of the ducats or the studies shows their number; the top token of a wood shows its quality. */
+  /** The top token of the ducats or the studies shows their number; the top token of a wood or a violin shows its quality. */
   getItemExtraCss(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
     const { type, player, parent, x } = item.location
     const tokens = context.rules.material(MaterialType.LutherieToken)
@@ -467,7 +498,7 @@ class LutherieTokenDescription extends WoodenTokenDescription {
     if (type === LocationType.Reserve) return reserveNumber(item, context)
     if (type === LocationType.OnViolin) {
       const quality = woodQuality(context, parent!)
-      const number = isInStock(context, parent!) && x === quality - 2 ? tokenNumber(quality) : undefined
+      const number = x === quality - 2 ? tokenNumber(quality) : undefined
       return [number, !canMove(context) && clickThrough]
     }
     return undefined
