@@ -1,4 +1,4 @@
-import { CustomMove, isCustomMoveType, isMoveItemType, MaterialMove, MaterialRulesPart, PlayerTurnRule } from '@gamepark/rules-api'
+import { CustomMove, isCustomMoveType, isMoveItemType, Material, MaterialMove, MaterialRulesPart, PlayerTurnRule } from '@gamepark/rules-api'
 import { apprentices, getPrestige, isApprentice, musicians } from '../material/CharacterCard'
 import { CustomMoveType, Resource } from '../material/CustomMoveType'
 import { LocationType } from '../material/LocationType'
@@ -67,10 +67,11 @@ export abstract class PaneveggioTurnRule extends PlayerTurnRule<PlayerColor, Mat
   }
 
   /** Move a card of the hand to the partners: musicians on the right of the board, apprentices under them. */
-  placeCard(index: number): Move {
-    const card = this.table.cards.getItem<number>(index)
-    const type = isApprentice(card.id) ? LocationType.PartnerApprentices : LocationType.PartnerMusicians
-    return this.table.cards.index(index).moveItem({ type, player: card.location.player })
+  placeCards(cards: Material<PlayerColor, MaterialType, LocationType>): Move[] {
+    return cards.moveItems<number>((card) => ({
+      type: isApprentice(card.id) ? LocationType.PartnerApprentices : LocationType.PartnerMusicians,
+      player: card.location.player
+    }))
   }
 
   /** An apprentice played from the hand counts among the 6 a player can train during the game. */
@@ -86,18 +87,15 @@ export abstract class PaneveggioTurnRule extends PlayerTurnRule<PlayerColor, Mat
    * the top one first, waiting to become ducats or studies (D2). Optionally only the violins of one player.
    */
   heritageMoves(card: number, owner?: PlayerColor): Move[] {
-    const moves: Move[] = []
     const prestige = getPrestige(this.table.cardId(card))
-    for (const violin of this.table.violinsOnCard(card).getIndexes()) {
-      const color = this.table.violins.getItem<PlayerColor>(violin).id
-      if (owner !== undefined && color !== owner) continue
-      for (const token of this.table.tokensOn(violin).getIndexes().reverse()) {
-        const tokenOwner = this.table.lutheries.getItem<PlayerColor>(token).id
-        moves.push(this.table.lutheries.index(token).moveItem({ type: LocationType.ReturnedTokens, player: tokenOwner }))
-      }
-      moves.push(this.table.violins.index(violin).moveItem({ type: LocationType.Heritage, player: color, id: prestige }))
-    }
-    return moves
+    const violins = this.table.violinsOnCard(card).id<PlayerColor>((color) => owner === undefined || color === owner)
+    return [
+      ...this.table
+        .tokensOnPiles(violins)
+        .sort((item) => -item.location.x!)
+        .moveItems<PlayerColor>((item) => ({ type: LocationType.ReturnedTokens, player: item.id })),
+      ...violins.moveItems<PlayerColor>((item) => ({ type: LocationType.Heritage, player: item.id, id: prestige }))
+    ]
   }
 }
 
@@ -264,11 +262,5 @@ export const reclaimableTokens = (table: Table, player: PlayerColor, resourcesOn
   table.ducats(player).length + table.studies(player).length + (resourcesOnly ? 0 : reclaimableStacks(table, player).length)
 
 /** The tokens of a player on top of a pile (wood in stock or violin on any musician): the only ones of a pile that can be taken. */
-export const reclaimableStacks = (table: Table, player: PlayerColor): number[] => {
-  const tokens: number[] = []
-  for (const violin of table.violins.location((l) => l.type === LocationType.WoodStock || l.type === LocationType.MusicianSlot).getIndexes()) {
-    const top = table.topToken(violin)
-    if (top.length && top.getItem()!.id === player) tokens.push(top.getIndex())
-  }
-  return tokens
-}
+export const reclaimableStacks = (table: Table, player: PlayerColor) =>
+  table.topTokens(table.violins.location((l) => l.type === LocationType.WoodStock || l.type === LocationType.MusicianSlot)).id(player)

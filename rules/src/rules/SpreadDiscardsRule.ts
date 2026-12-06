@@ -39,16 +39,12 @@ export class SpreadDiscardsRule extends TaskRule {
    */
   wear(): Move[] {
     const player = this.player
-    const moves: Move[] = []
-    for (const violin of this.table.violins.id(player).location(LocationType.MusicianSlot).getIndexes()) {
-      const top = this.table.topToken(violin)
-      if (!top.length) {
-        moves.push(this.table.violins.index(violin).moveItem({ type: LocationType.Reserve, player }))
-        continue
-      }
-      const owner = top.getItem<PlayerColor>()!.id
-      moves.push(top.moveItem(owner === player ? { type: LocationType.Reserve, player } : { type: LocationType.ReturnedTokens, player: owner }))
-    }
-    return moves
+    const violins = this.table.violinsOnCards.id(player)
+    return [
+      ...this.table
+        .topTokens(violins)
+        .moveItems<PlayerColor>((token) => (token.id === player ? { type: LocationType.Reserve, player } : { type: LocationType.ReturnedTokens, player: token.id })),
+      ...violins.filter((_, violin) => !this.table.tokensOn(violin).length).moveItems({ type: LocationType.Reserve, player })
+    ]
   }
 }

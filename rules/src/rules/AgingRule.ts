@@ -27,12 +27,9 @@ export class AgingRule extends TaskRule {
       }
     }
     if (missing <= 0) {
-      const tokens = this.table.reserve(this.player).getIndexes()
-      return [
-        // One token of the reserve on each wood: the two lists are paired.
-        ...woods.getIndexes().map((wood, i) => this.table.lutheries.index(tokens[i]).moveItem({ type: LocationType.OnViolin, parent: wood })),
-        ...this.next()
-      ]
+      // One token of the reserve on each wood: the bank hands out a different token each time.
+      const bank = this.bank()
+      return [...woods.getIndexes().flatMap((wood) => bank.stack(wood, this.table.quality(wood))), ...this.next()]
     }
     this.updateTask({ count: reserve, used: [] })
     return reserve ? [] : this.next()

@@ -16,11 +16,7 @@ import { Move, TaskRule } from './TaskRule'
 export class ConservationRule extends TaskRule {
   getChoices(): Move[] {
     const player = this.player
-    const place = this.table
-      .hand(player)
-      .getIndexes()
-      .filter((card) => this.canPlace(this.table.cardId(card)))
-      .map((card) => this.placeCard(card))
+    const place = this.placeCards(this.table.hand(player).filter<number>((card) => this.canPlace(card.id)))
     const takeBack = [...this.table.partnerApprentices(player).moveItems({ type: LocationType.PlayerHand, player }), ...this.table.partnerMusicians(player).moveItems({ type: LocationType.PlayerHand, player })]
     return [...place, ...takeBack]
   }

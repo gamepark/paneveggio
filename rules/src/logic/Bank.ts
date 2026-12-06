@@ -48,7 +48,7 @@ export class Bank {
     const tokens = source.splice(0, Math.min(n, source.length))
     this.pools.get(to)!.push(...tokens)
     const location = to === LocationType.HelpArea ? { type: to } : { type: to, player: this.player }
-    return tokens.map((index) => this.game.material(MaterialType.LutherieToken).index(index).moveItem(location))
+    return this.table.lutheries.index(tokens).moveItems(location)
   }
 
   /** Gain n ducats or n studies, at most what the reserve holds. */

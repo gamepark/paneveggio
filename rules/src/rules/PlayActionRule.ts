@@ -166,12 +166,8 @@ export class PlayActionRule extends TaskRule {
     }
   }
 
-  /** The woods of the stock of quality 2 or more: their quality can be lowered (n°45, n°60). */
   get woodsToLower() {
-    return this.table
-      .woods(this.player)
-      .getIndexes()
-      .filter((wood) => this.table.quality(wood) >= 2)
+    return this.table.woodsToLower(this.player)
   }
 
   /** The ways to use an apprentice "at any time": [undefined] if it can be used, x for each amount, [] if not. */

@@ -212,15 +212,15 @@ export class StradivariusConservationRule extends StradivariusRule {
     }
 
     const tokensTo = this.level === SoloLevel.Fortissimo ? LocationType.Studies : LocationType.Ducats
-    for (const violin of this.table.violins.id(bot).location(LocationType.MusicianSlot).getIndexes()) {
-      for (const token of this.table.tokensOn(violin).getIndexes().reverse()) {
-        const owner = this.table.lutheries.getItem<PlayerColor>(token).id
-        moves.push(this.table.lutheries.index(token).moveItem(owner === bot ? { type: tokensTo, player: bot } : { type: LocationType.ReturnedTokens, player: owner }))
-      }
-      const level = this.table.prestige(violin)
-      moves.push(this.table.violins.index(violin).moveItem({ type: LocationType.Heritage, player: bot, id: level }))
-      heritage.push({ index: violin, level })
-    }
+    const violins = this.table.violinsOnCards.id(bot)
+    moves.push(
+      ...this.table
+        .tokensOnPiles(violins)
+        .sort((item) => -item.location.x!)
+        .moveItems<PlayerColor>((token) => (token.id === bot ? { type: tokensTo, player: bot } : { type: LocationType.ReturnedTokens, player: token.id })),
+      ...violins.moveItems((_, violin) => ({ type: LocationType.Heritage, player: bot, id: this.table.prestige(violin) }))
+    )
+    heritage.push(...violins.getIndexes().map((index) => ({ index, level: this.table.prestige(index) })))
     heritage.sort((a, b) => a.index - b.index)
 
     if (this.level >= SoloLevel.Piano) {

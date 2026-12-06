@@ -10,11 +10,7 @@ import { Move, TaskRule } from './TaskRule'
  */
 export class LowerWoodRule extends TaskRule {
   getChoices(): Move[] {
-    return this.table
-      .woods(this.player)
-      .getIndexes()
-      .filter((wood) => this.table.quality(wood) >= 2)
-      .map((wood) => this.table.topToken(wood).moveItem({ type: LocationType.Reserve, player: this.player }))
+    return this.table.topTokens(this.table.woodsToLower(this.player)).moveItems({ type: LocationType.Reserve, player: this.player })
   }
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {

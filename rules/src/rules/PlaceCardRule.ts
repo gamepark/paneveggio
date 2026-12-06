@@ -14,15 +14,12 @@ export class PlaceCardRule extends TaskRule {
   getChoices(): Move[] {
     const player = this.player
     if (this.table.studies(player).length < (this.task.studies ?? 0)) return []
-    return this.table
-      .hand(player)
-      .getIndexes()
-      .filter((index) => {
-        const card = this.table.cardId(index)
-        if (this.task.apprenticeOnly && !isApprentice(card)) return false
-        return this.canPlace(card, player, this.task.ignorePrerequisites)
+    return this.placeCards(
+      this.table.hand(player).filter<number>((card) => {
+        if (this.task.apprenticeOnly && !isApprentice(card.id)) return false
+        return this.canPlace(card.id, player, this.task.ignorePrerequisites)
       })
-      .map((index) => this.placeCard(index))
+    )
   }
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {

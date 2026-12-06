@@ -55,6 +55,17 @@ export class Table {
     return this.lutheries.location(LocationType.OnViolin).parent(violin).maxBy((item) => item.location.x!)
   }
 
+  /** The Lutherie tokens on some piles (woods or violins). */
+  tokensOnPiles(piles: Material<PlayerColor, MaterialType, LocationType>) {
+    const indexes = piles.getIndexes()
+    return this.lutheries.location(LocationType.OnViolin).parent((parent) => parent !== undefined && indexes.includes(parent))
+  }
+
+  /** The top Lutherie token of each of some piles: the only token of a pile that can be taken or worn. */
+  topTokens(piles: Material<PlayerColor, MaterialType, LocationType>) {
+    return this.tokensOnPiles(piles).filter((item, index) => this.topToken(item.location.parent!).getIndex() === index)
+  }
+
   // ------------------------------------------------------------------ Violin tokens: woods and violins
 
   get violins() {
@@ -72,6 +83,11 @@ export class Table {
   /** Quality of a pile: the Violin token and its Lutherie tokens (4 at most). */
   quality(violin: number) {
     return 1 + this.lutheries.location(LocationType.OnViolin).parent(violin).length
+  }
+
+  /** The woods in stock of a player whose quality can be lowered: quality 2 or more, the Violin token stays (n°45, n°60). */
+  woodsToLower(player: PlayerColor) {
+    return this.woods(player).filter((_, index) => this.quality(index) >= 2)
   }
 
   /** The woods in stock of a player that can still age: quality below 4 (RULES p. 14 and 19). */
@@ -156,7 +172,7 @@ export class Table {
 
   /** Crafting (RULES p. 11): the woods of the stock, any quality; with n°45 the quality is lowered by 1, so not quality 1 [H17]. */
   craftingWoods(player: PlayerColor, qualityMinus = false) {
-    return this.woods(player).filter((_, index) => !qualityMinus || this.quality(index) >= 2)
+    return qualityMinus ? this.woodsToLower(player) : this.woods(player)
   }
 
   /**

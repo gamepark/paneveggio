@@ -21,7 +21,7 @@ export class ReclaimTokensRule extends TaskRule {
       .filter((token) => token.length)
       .map((token) => token.moveItem(reserve))
     if (!this.task.resourcesOnly) {
-      moves.push(...reclaimableStacks(this.table, player).map((token) => this.table.lutheries.index(token).moveItem(reserve)))
+      moves.push(...reclaimableStacks(this.table, player).moveItems(reserve))
     }
     return moves
   }

@@ -31,11 +31,7 @@ export class FinalSheetMusicRule extends NoteMovesRule {
  */
 export class FinalApprenticesRule extends TaskRule {
   getChoices(): Move[] {
-    return this.table
-      .hand(this.player)
-      .getIndexes()
-      .filter((card) => isApprentice(this.table.cardId(card)) && this.canPlace(this.table.cardId(card)))
-      .map((card) => this.placeCard(card))
+    return this.placeCards(this.table.hand(this.player).filter<number>((card) => this.canPlace(card.id) && isApprentice(card.id)))
   }
 
   onRuleStart(): Move[] {
