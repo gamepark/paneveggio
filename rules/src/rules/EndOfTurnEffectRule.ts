@@ -1,7 +1,5 @@
 import { CustomMove, isCustomMoveType } from '@gamepark/rules-api'
-import { musicians } from '../material/CharacterCard'
 import { CustomMoveType } from '../material/CustomMoveType'
-import { LocationType } from '../material/LocationType'
 import { effectTask, EffectType } from './Task'
 import { Move, TaskRule } from './TaskRule'
 
@@ -11,19 +9,9 @@ import { Move, TaskRule } from './TaskRule'
  */
 export class EndOfTurnEffectRule extends TaskRule {
   getChoices(): Move[] {
-    const cards = new Set(
-      this.table.violins
-        .id(this.player)
-        .location(LocationType.MusicianSlot)
-        .getItems()
-        .map((violin) => violin.location.parent!)
-    )
-    return [...cards]
-      .filter((card) => {
-        const musician = musicians[this.table.cardId(card)]
-        return musician !== undefined && musician.relation === undefined
-      })
-      .sort((a, b) => a - b)
+    return this.table
+      .endOfTurnMusicians(this.player)
+      .getIndexes()
       .map((card) => this.customMove(CustomMoveType.ChooseCard, card))
   }
 

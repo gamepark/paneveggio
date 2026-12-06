@@ -2,7 +2,7 @@ import { isMoveItemType, ItemMove } from '@gamepark/rules-api'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PlayerColor } from '../PlayerColor'
-import { restorableViolins, restoreMoves } from './RestorationRule'
+import { restoreMoves } from './RestorationRule'
 import { effectTask, EffectType } from './Task'
 import { Move, TaskRule } from './TaskRule'
 
@@ -17,7 +17,7 @@ export class DallAbacoRule extends TaskRule {
   getChoices(): Move[] {
     return restoreMoves(
       this,
-      restorableViolins(this).filter((violin) => this.table.cardId(this.table.violins.getItem(violin).location.parent!) !== DALL_ABACO)
+      this.table.restorableViolins.filter((violin) => this.table.cardId(violin.location.parent!) !== DALL_ABACO)
     )
   }
 

@@ -1,13 +1,16 @@
-import { CustomMove, isCustomMoveType } from '@gamepark/rules-api'
-import { CustomMoveType } from '../material/CustomMoveType'
+import { isMoveItemType, ItemMove, MaterialMove, MoveItem } from '@gamepark/rules-api'
+import { GameMaterial } from '../logic/Table'
 import { LocationType } from '../material/LocationType'
+import { MaterialType } from '../material/MaterialType'
+import { PlayerColor } from '../PlayerColor'
 import { Move, TaskRule } from './TaskRule'
 
-/** Take a partner card back into hand: the violins on a musician go to the Heritage of their owners (RULES p. 17). */
-export const takeBackMoves = (rule: TaskRule, card: number): Move[] => [
-  ...rule.heritageMoves(card),
-  rule.table.cards.index(card).moveItem({ type: LocationType.PlayerHand, player: rule.player })
-]
+/** Is it a partner card taken back into hand (Conservation, Somis n°10)? To read before the move, while it is a partner. */
+export const isTakeBack = (game: GameMaterial, move: MaterialMove<PlayerColor, MaterialType, LocationType>): move is MoveItem<PlayerColor, MaterialType, LocationType> => {
+  if (!isMoveItemType(MaterialType.CharacterCard)(move) || move.location.type !== LocationType.PlayerHand) return false
+  const from = game.material(MaterialType.CharacterCard).getItem(move.itemIndex).location.type
+  return from === LocationType.PartnerMusicians || from === LocationType.PartnerApprentices
+}
 
 /**
  * Somis n°10 (RULES p. 20): "Ciblez un de vos musiciens Partenaires et suivez les règles habituelles de Conservation :
@@ -18,14 +21,15 @@ export const takeBackMoves = (rule: TaskRule, card: number): Move[] => [
  */
 export class SomisRule extends TaskRule {
   getChoices(): Move[] {
-    return this.table
-      .partnerMusicians(this.player)
-      .getIndexes()
-      .map((card) => this.customMove(CustomMoveType.TakeBack, card))
+    return this.table.partnerMusicians(this.player).moveItems({ type: LocationType.PlayerHand, player: this.player })
   }
 
-  onCustomMove(move: CustomMove): Move[] {
-    if (isCustomMoveType(CustomMoveType.TakeBack)(move)) return [...takeBackMoves(this, move.data as number), ...this.next()]
-    return super.onCustomMove(move)
+  beforeItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
+    return isTakeBack(this, move) ? this.heritageMoves(move.itemIndex) : []
+  }
+
+  afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
+    if (!isMoveItemType(MaterialType.CharacterCard)(move) || move.location.type !== LocationType.PlayerHand) return []
+    return this.next()
   }
 }

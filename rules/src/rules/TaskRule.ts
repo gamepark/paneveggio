@@ -6,7 +6,7 @@ import { MaterialType } from '../material/MaterialType'
 import { Memory } from '../material/Memory'
 import { Bank } from '../logic/Bank'
 import { SheetMusic } from '../logic/SheetMusic'
-import { MAX_APPRENTICES, MAX_QUALITY, Table } from '../logic/Table'
+import { HAND_LIMIT, MAX_APPRENTICES, MAX_QUALITY, Table } from '../logic/Table'
 import { PlayerColor } from '../PlayerColor'
 import { RuleId } from './RuleId'
 import { EffectType, Task, task } from './Task'
@@ -131,8 +131,10 @@ export abstract class TaskRule extends PaneveggioTurnRule {
    * A step without choice is passed with a move rather than by going to the next task at once: the choices can depend on
    * cards a browser does not see (the hand of another player), and the browser must not change the queue of the turn on
    * its own. The "pass" move comes from the server, and every browser plays it (view consistency, 20/11/2026).
+   * A step that every browser knows to be empty is skipped without a move (see isIdle).
    */
   onRuleStart(): Move[] {
+    if (isIdle(this.table, this.task)) return this.skip()
     const choices = this.getChoices()
     if (!choices.length) return [this.customMove(CustomMoveType.Pass)]
     if (choices.length === 1 && (this.task.mandatory || this.autoSingle)) return [choices[0]]
@@ -156,7 +158,7 @@ export abstract class TaskRule extends PaneveggioTurnRule {
   }
 
   onCustomMove(move: CustomMove): Move[] {
-    if (isCustomMoveType(CustomMoveType.Pass)(move)) return this.next()
+    if (isCustomMoveType(CustomMoveType.Pass)(move)) return this.skip()
     if (isCustomMoveType(CustomMoveType.AskForHelp)(move)) return this.bank().askForHelp(move.data as Resource)
     return []
   }
@@ -166,6 +168,14 @@ export abstract class TaskRule extends PaneveggioTurnRule {
     return goToTask(this, [...inserted, ...this.tasks.slice(1)])
   }
 
+  /**
+   * The current task is over and nothing is played before the next one: the empty steps that follow are skipped too
+   * (see goToTask).
+   */
+  skip(): Move[] {
+    return goToTask(this, this.tasks.slice(1), true)
+  }
+
   /** Replace the current task by new tasks (it is not over: it comes back after them). */
   before(...inserted: Task[]): Move[] {
     return goToTask(this, [...inserted, ...this.tasks])
@@ -173,14 +183,17 @@ export abstract class TaskRule extends PaneveggioTurnRule {
 }
 
 /**
- * Start the first task of the queue. Lack of tokens (RULES p. 7, decided by Ludo on 10/11/2026): when the task would
- * take more tokens than the reserve holds, and the player has some to take back, a step to take them back comes first,
+ * Start the first task of the queue. Lack of tokens (RULES p. 7, decided by Ludo on 10/11/2026): when the task would take
+ * more tokens than the reserve holds, and the player has some to take back, a step to take them back comes first,
  * offered once.
+ * skipIdle: the empty tasks at the head of the queue are left out (see isIdle), only when the state is up to date. The
+ * queue is built before the moves returned with it are played (a payment, tokens given back…): they could fill a step.
  */
-export const goToTask = (rule: AnyRule, tasks: Task[]): Move[] => {
-  let [head, ...rest] = tasks
-  if (!head) throw new Error('The queue of the turn is empty')
+export const goToTask = (rule: AnyRule, tasks: Task[], skipIdle = false): Move[] => {
   const table = new Table(rule)
+  const start = skipIdle ? tasks.findIndex((task) => !isIdle(table, task)) : 0
+  if (start < 0) throw new Error('The queue of the turn is empty')
+  let [head, ...rest] = tasks.slice(start)
   if (!head.reclaimOffered) {
     const missing = tokensNeeded(table, head) - table.reserve(head.player).length
     if (missing > 0 && reclaimableTokens(table, head.player) > 0) {
@@ -191,6 +204,31 @@ export const goToTask = (rule: AnyRule, tasks: Task[]): Move[] => {
   rule.memorize(Memory.Tasks, [head, ...rest])
   if (head.player !== rule.game.rule?.player) return [rule.startPlayerTurn(head.rule, head.player)]
   return [rule.startRule(head.rule)]
+}
+
+/**
+ * A step with nothing to do, as every browser sees it (public material only: tokens, woods, violins, cards in play, the
+ * size of a hand): it is skipped without a "pass" move, and the empty steps right after it are not even started. These
+ * are the steps of most turns (tokens given back, end-of-turn effect, aging, hand limit) and the actions without a
+ * target. The other steps pass with a move when they have no choice (TaskRule.onRuleStart).
+ */
+const isIdle = (table: Table, task: Task): boolean => {
+  switch (task.rule) {
+    case RuleId.SpreadReturnedTokens:
+      return !table.returnedTokens(task.player).length
+    case RuleId.EndOfTurnEffect:
+      return !table.endOfTurnMusicians(task.player).length
+    case RuleId.Aging:
+      return !table.woodsToAge(task.player).length
+    case RuleId.HandLimit:
+      return table.hand(task.player).length <= HAND_LIMIT
+    case RuleId.Restoration:
+      return !table.restorableViolins.length
+    case RuleId.Crafting:
+      return !table.craftingWoods(task.player, task.qualityMinus).length || !table.craftingMusicians(task.player, task.time!, task.onlyCard).length
+    default:
+      return false
+  }
 }
 
 /** How many tokens of the reserve a task would take at most, if it were played now. */
@@ -209,9 +247,9 @@ const tokensNeeded = (table: Table, task: Task): number => {
           return 0
       }
     case RuleId.Age:
-      return table.woods(task.player).getIndexes().some((wood) => table.quality(wood) < MAX_QUALITY) ? 1 : 0
+      return table.woodsToAge(task.player).length ? 1 : 0
     case RuleId.Restoration:
-      return table.violinsOnCards.getIndexes().some((violin) => table.quality(violin) < MAX_QUALITY) ? (task.count ?? 1) : 0
+      return table.restorableViolins.length ? (task.count ?? 1) : 0
     case RuleId.GainChoice:
       return task.n ?? 1
     case RuleId.RepeatGain:

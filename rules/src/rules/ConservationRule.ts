@@ -1,9 +1,8 @@
-import { CustomMove, isCustomMoveType, ItemMove } from '@gamepark/rules-api'
-import { CustomMoveType } from '../material/CustomMoveType'
+import { ItemMove } from '@gamepark/rules-api'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PlayerColor } from '../PlayerColor'
-import { takeBackMoves } from './SomisRule'
+import { isTakeBack } from './SomisRule'
 import { Move, TaskRule } from './TaskRule'
 
 /**
@@ -22,19 +21,16 @@ export class ConservationRule extends TaskRule {
       .getIndexes()
       .filter((card) => this.canPlace(this.table.cardId(card)))
       .map((card) => this.placeCard(card))
-    const takeBack = [...this.table.partnerApprentices(player).getIndexes(), ...this.table.partnerMusicians(player).getIndexes()].map((card) =>
-      this.customMove(CustomMoveType.TakeBack, card)
-    )
+    const takeBack = [...this.table.partnerApprentices(player).moveItems({ type: LocationType.PlayerHand, player }), ...this.table.partnerMusicians(player).moveItems({ type: LocationType.PlayerHand, player })]
     return [...place, ...takeBack]
+  }
+
+  beforeItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
+    return isTakeBack(this, move) ? this.heritageMoves(move.itemIndex) : []
   }
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
     this.countTrainedApprentice(move)
     return []
-  }
-
-  onCustomMove(move: CustomMove): Move[] {
-    if (isCustomMoveType(CustomMoveType.TakeBack)(move)) return takeBackMoves(this, move.data as number)
-    return super.onCustomMove(move)
   }
 }

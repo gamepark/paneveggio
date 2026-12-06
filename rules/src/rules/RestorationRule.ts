@@ -1,19 +1,14 @@
-import { isMoveItemType, ItemMove } from '@gamepark/rules-api'
+import { isMoveItemType, ItemMove, Material } from '@gamepark/rules-api'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
-import { MAX_QUALITY } from '../logic/Table'
 import { PlayerColor } from '../PlayerColor'
 import { Move, TaskRule } from './TaskRule'
 
-/** The violins on musicians that can be restored: any of them, opponents' included [H6], of quality < 4. */
-export const restorableViolins = (rule: TaskRule) =>
-  rule.table.violinsOnCards.getIndexes().filter((violin) => rule.table.quality(violin) < MAX_QUALITY)
-
 /** Put a token of the reserve on top of a violin. */
-export const restoreMoves = (rule: TaskRule, violins: number[]): Move[] => {
+export const restoreMoves = (rule: TaskRule, violins: Material): Move[] => {
   const token = rule.table.reserve(rule.player).limit(1)
   if (!token.length) return []
-  return violins.map((violin) => token.moveItem({ type: LocationType.OnViolin, parent: violin }))
+  return violins.getIndexes().map((violin) => token.moveItem({ type: LocationType.OnViolin, parent: violin }))
 }
 
 /**
@@ -24,7 +19,7 @@ export const restoreMoves = (rule: TaskRule, violins: number[]): Move[] => {
  */
 export class RestorationRule extends TaskRule {
   getChoices(): Move[] {
-    return restoreMoves(this, restorableViolins(this))
+    return restoreMoves(this, this.table.restorableViolins)
   }
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {

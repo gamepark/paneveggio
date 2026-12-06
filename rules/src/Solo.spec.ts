@@ -6,13 +6,14 @@ import { Table } from './logic/Table'
 import { getPrestige } from './material/CharacterCard'
 import { CustomMoveType } from './material/CustomMoveType'
 import { LocationType } from './material/LocationType'
-import { Memory } from './material/Memory'
 import { MaterialType } from './material/MaterialType'
 import { DeckDistribution, PaneveggioOptions, SetupMode, SoloLevel } from './PaneveggioOptions'
 import { PaneveggioRules } from './PaneveggioRules'
 import { LUTHERIE_TOKENS, PaneveggioSetup, VIOLIN_TOKENS } from './PaneveggioSetup'
 import { PlayerColor } from './PlayerColor'
 import { RuleId } from './rules/RuleId'
+import { isTakeBack } from './rules/SomisRule'
+import { isEndTriggered } from './rules/StartTurn'
 
 type Game = MaterialGame<PlayerColor, MaterialType, LocationType, RuleId>
 type Move = MaterialMove<PlayerColor, MaterialType, LocationType, RuleId>
@@ -22,8 +23,9 @@ type Move = MaterialMove<PlayerColor, MaterialType, LocationType, RuleId>
  * reaches its end, the material of both stays where it belongs, and Stradivarius keeps his 3 musicians.
  */
 const MOVES_PER_GAME = 10000
-const rare = [CustomMoveType.Pass, CustomMoveType.TakeBack, CustomMoveType.MoveNote, CustomMoveType.AskForHelp]
-const weight = (move: Move, rule: RuleId) => {
+const rare = [CustomMoveType.Pass, CustomMoveType.MoveNote, CustomMoveType.AskForHelp]
+const weight = (rules: PaneveggioRules, move: Move, rule: RuleId) => {
+  if (isTakeBack(rules, move)) return 10
   if (!isCustomMove(move)) return 200
   if (move.type === CustomMoveType.Pass && rule === RuleId.Conservation) return 200
   return rare.includes(move.type as CustomMoveType) ? 10 : 200
@@ -42,9 +44,9 @@ const playSolo = (seed: number, options: Partial<PaneveggioOptions>) => {
     expect(active, `Stradivarius waits on rule ${RuleId[game.rule.id]}`).not.toBe(bot)
     const legal = rules.getLegalMoves(active)
     expect(legal, `no legal move on rule ${RuleId[game.rule.id]} (move ${moves})`).not.toHaveLength(0)
-    const total = legal.reduce((sum, move) => sum + weight(move, game.rule!.id), 0)
+    const total = legal.reduce((sum, move) => sum + weight(rules, move, game.rule!.id), 0)
     let pick = next() % total
-    const move = legal.find((move) => (pick -= weight(move, game.rule!.id)) < 0)!
+    const move = legal.find((move) => (pick -= weight(rules, move, game.rule!.id)) < 0)!
     applyAutomaticMoves(rules, [move])
     moves++
     check(game, bot)
@@ -83,8 +85,8 @@ describe('Solo against Stradivarius', () => {
         const { game, bot } = playSolo(seed, { level })
         if (game.rule) continue
         ended++
-        expect(game.memory[Memory.EndTriggeredBy]).toBeDefined()
         const rules = new PaneveggioRules(game)
+        expect(isEndTriggered(rules)).toBe(true)
         expect(Number.isInteger(rules.getScore(game.players[0]))).toBe(true)
         expect(Number.isInteger(stradivariusScore(rules, bot).total)).toBe(true)
       }

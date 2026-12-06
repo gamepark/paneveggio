@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { MAX_QUALITY, Table } from './logic/Table'
 import { CustomMoveType } from './material/CustomMoveType'
 import { LocationType } from './material/LocationType'
-import { Memory } from './material/Memory'
 import { MaterialType } from './material/MaterialType'
 import { DeckDistribution, PaneveggioOptions, SetupMode } from './PaneveggioOptions'
 import { PaneveggioRules } from './PaneveggioRules'
 import { LUTHERIE_TOKENS, PaneveggioSetup, VIOLIN_TOKENS } from './PaneveggioSetup'
 import { PlayerColor } from './PlayerColor'
 import { RuleId } from './rules/RuleId'
+import { isTakeBack } from './rules/SomisRule'
+import { isEndTriggered } from './rules/StartTurn'
 
 type Game = MaterialGame<PlayerColor, MaterialType, LocationType, RuleId>
 type Move = MaterialMove<PlayerColor, MaterialType, LocationType, RuleId>
@@ -29,8 +30,9 @@ const colors = [PlayerColor.Blue, PlayerColor.Red, PlayerColor.Green, PlayerColo
 const newGame = (players: number, options: Partial<PaneveggioOptions> = {}): Game =>
   new PaneveggioSetup().setup({ players: colors.slice(0, players).map((id) => ({ id })), ...options })
 
-const rare = [CustomMoveType.Pass, CustomMoveType.TakeBack, CustomMoveType.MoveNote]
-const weight = (move: Move, rule: RuleId, broke: boolean) => {
+const rare = [CustomMoveType.Pass, CustomMoveType.MoveNote]
+const weight = (rules: PaneveggioRules, move: Move, rule: RuleId, broke: boolean) => {
+  if (isTakeBack(rules, move)) return 10
   if (!isCustomMove(move)) return 200
   // The help of the Master Luthier blocks a token for good: only when the player has neither ducat nor study.
   if (move.type === CustomMoveType.AskForHelp) return broke ? 200 : 0
@@ -51,9 +53,9 @@ const playRandomGame = (players: number, seed: number, options: Partial<Panevegg
     expect(legal, `no legal move for player ${active} on rule ${RuleId[game.rule.id]} (move ${moves})`).not.toHaveLength(0)
     const table = new Table(rules)
     const broke = table.ducats(active).length + table.studies(active).length === 0
-    const total = legal.reduce((sum, move) => sum + weight(move, game.rule!.id, broke), 0)
+    const total = legal.reduce((sum, move) => sum + weight(rules, move, game.rule!.id, broke), 0)
     let pick = next() % total
-    const move = legal.find((move) => (pick -= weight(move, game.rule!.id, broke)) < 0)!
+    const move = legal.find((move) => (pick -= weight(rules, move, game.rule!.id, broke)) < 0)!
     applyAutomaticMoves(rules, [move])
     moves++
     check(game)
@@ -121,7 +123,7 @@ describe('A game played at random', () => {
         ended++
         const rules = new PaneveggioRules(game)
         // [H4] the end is triggered by a player with 12 violins in Heritage or on musicians at the end of their turn.
-        expect(game.memory[Memory.EndTriggeredBy]).toBeDefined()
+        expect(isEndTriggered(rules)).toBe(true)
         for (const player of game.players) expect(Number.isInteger(rules.getScore(player))).toBe(true)
       }
       expect(ended).toBeGreaterThanOrEqual(GAMES_PER_TABLE / 2)

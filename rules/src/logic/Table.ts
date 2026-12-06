@@ -74,9 +74,19 @@ export class Table {
     return 1 + this.lutheries.location(LocationType.OnViolin).parent(violin).length
   }
 
+  /** The woods in stock of a player that can still age: quality below 4 (RULES p. 14 and 19). */
+  woodsToAge(player: PlayerColor) {
+    return this.woods(player).filter((_, index) => this.quality(index) < MAX_QUALITY)
+  }
+
   /** The violins crafted on musicians, of any player. */
   get violinsOnCards() {
     return this.violins.location(LocationType.MusicianSlot)
+  }
+
+  /** The violins on musicians that can be restored: any of them, opponents' included [H6], of quality below 4 (RULES p. 13). */
+  get restorableViolins() {
+    return this.violinsOnCards.filter((_, index) => this.quality(index) < MAX_QUALITY)
   }
 
   violinsOnCard(card: number) {
@@ -125,6 +135,12 @@ export class Table {
     return this.cards.location(LocationType.PlayerHand).player(player)
   }
 
+  /** The musicians with an end-of-turn effect that hold a violin of the player: no Relation effect (RULES p. 14). */
+  endOfTurnMusicians(player: PlayerColor) {
+    const parents = this.violinsOnCards.id(player).getItems().map((violin) => violin.location.parent!)
+    return this.cards.filter<number>((item, index) => parents.includes(index) && musicians[item.id] !== undefined && musicians[item.id].relation === undefined)
+  }
+
   partnerMusicians(player: PlayerColor) {
     return this.cards.location(LocationType.PartnerMusicians).player(player)
   }
@@ -136,6 +152,31 @@ export class Table {
   /** The musicians violins can be crafted on: the partners of every player and the 4 of the Master Luthier. */
   get musiciansInPlay() {
     return this.cards.location((location) => location.type === LocationType.PartnerMusicians || location.type === LocationType.MasterMusician)
+  }
+
+  /** Crafting (RULES p. 11): the woods of the stock, any quality; with n°45 the quality is lowered by 1, so not quality 1 [H17]. */
+  craftingWoods(player: PlayerColor, qualityMinus = false) {
+    return this.woods(player).filter((_, index) => !qualityMinus || this.quality(index) >= 2)
+  }
+
+  /**
+   * Crafting (RULES p. 11): the musicians with a free slot, of Prestige up to the time of the action. A partner, a musician
+   * of an opponent where the player has a token, or a musician of the Master Luthier for as many studies as its Prestige.
+   * Veracini n°38 allows only one card.
+   */
+  craftingMusicians(player: PlayerColor, time: number, onlyCard?: number) {
+    const studies = this.studies(player).length
+    return this.musiciansInPlay.filter<number>((item, card) => {
+      if (onlyCard !== undefined && card !== onlyCard) return false
+      const prestige = getPrestige(item.id)
+      if (prestige > time) return false
+      if (item.location.type === LocationType.MasterMusician) {
+        if (studies < prestige) return false
+      } else if (item.location.player !== player && !this.hasTokenOnCard(player, card)) {
+        return false
+      }
+      return this.freeSlots(card).length > 0
+    })
   }
 
   cardId(index: number): number {

@@ -2,7 +2,7 @@ import { isMoveItemType, ItemMove } from '@gamepark/rules-api'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PlayerColor } from '../PlayerColor'
-import { ageMoves, woodsToAge } from './AgeRule'
+import { ageMoves } from './AgeRule'
 import { RuleId } from './RuleId'
 import { task } from './Task'
 import { Move, TaskRule } from './TaskRule'
@@ -15,8 +15,8 @@ import { Move, TaskRule } from './TaskRule'
  */
 export class AgingRule extends TaskRule {
   onRuleStart(): Move[] {
-    const woods = woodsToAge(this)
-    if (!woods.length) return this.next()
+    const woods = this.table.woodsToAge(this.player)
+    if (!woods.length) return this.skip()
     const reserve = this.table.reserve(this.player).length
     const missing = woods.length - reserve
     if (missing > 0 && !this.task.reclaimOffered) {
@@ -29,7 +29,8 @@ export class AgingRule extends TaskRule {
     if (missing <= 0) {
       const tokens = this.table.reserve(this.player).getIndexes()
       return [
-        ...woods.map((wood, i) => this.table.lutheries.index(tokens[i]).moveItem({ type: LocationType.OnViolin, parent: wood })),
+        // One token of the reserve on each wood: the two lists are paired.
+        ...woods.getIndexes().map((wood, i) => this.table.lutheries.index(tokens[i]).moveItem({ type: LocationType.OnViolin, parent: wood })),
         ...this.next()
       ]
     }
@@ -39,7 +40,7 @@ export class AgingRule extends TaskRule {
 
   getChoices(): Move[] {
     if (!this.task.count) return []
-    return ageMoves(this, woodsToAge(this).filter((wood) => !this.task.used!.includes(wood)))
+    return ageMoves(this, this.table.woodsToAge(this.player).filter((_, wood) => !this.task.used!.includes(wood)))
   }
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {

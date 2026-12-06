@@ -145,7 +145,7 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
     }
     // Mulligan: a click on the draw pile draws, as the button of the header does (Ludo, 20/11/2026). Relation: it takes the card.
     if (isCustomMoveType(CustomMoveType.DrawCards)(move)) return context.rules.game.rule?.id === RuleId.Mulligan && context.rules.material(MaterialType.CharacterCard).getItem(context.index).location.type === LocationType.Deck
-    return (isCustomMoveType(CustomMoveType.TakeBack)(move) || isCustomMoveType(CustomMoveType.ChooseCard)(move)) && move.data === context.index
+    return isCustomMoveType(CustomMoveType.ChooseCard)(move) && move.data === context.index
   }
 }
 

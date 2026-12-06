@@ -2,8 +2,7 @@ import { getEnumValues, MaterialGame, MaterialMove, MaterialRulesPart } from '@g
 import { isMusician } from '../material/CharacterCard'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
-import { Memory } from '../material/Memory'
-import { SoloLevel } from '../PaneveggioOptions'
+import { PaneveggioOptions, SoloLevel } from '../PaneveggioOptions'
 import { PlayerColor } from '../PlayerColor'
 import { RuleId } from '../rules/RuleId'
 import { GameMaterial } from './Table'
@@ -27,13 +26,14 @@ export const stradivarius = (game: Pick<MaterialGame, 'players'>): PlayerColor |
 
 export const isSolo = (game: Pick<MaterialGame, 'players'>) => game.players.length === 1
 
-export const soloLevel = (rules: Pick<Rules, 'remind'>): SoloLevel => rules.remind<SoloLevel | undefined>(Memory.SoloLevel) ?? SoloLevel.Pianissimo
+/** The level of Stradivarius: an option of the game, that rules-api keeps in game.options. */
+export const soloLevel = (rules: Pick<Rules, 'game'>): SoloLevel => (rules.game.options as PaneveggioOptions | undefined)?.level ?? SoloLevel.Pianissimo
 
 /** "Stradivarius joue en premier", except at the Fortissimo: "Vous commencez la partie" (RULES p. 21 and 24). */
-export const stradivariusFirst = (rules: Pick<Rules, 'remind'>) => soloLevel(rules) !== SoloLevel.Fortissimo
+export const stradivariusFirst = (rules: Pick<Rules, 'game'>) => soloLevel(rules) !== SoloLevel.Fortissimo
 
 /** The order of play: the players, or in solo Stradivarius and the player. */
-export const turnOrder = (rules: Pick<Rules, 'game' | 'remind'>): PlayerColor[] => {
+export const turnOrder = (rules: Pick<Rules, 'game'>): PlayerColor[] => {
   const bot = stradivarius(rules.game)
   if (bot === undefined) return rules.game.players
   return stradivariusFirst(rules) ? [bot, rules.game.players[0]] : [rules.game.players[0], bot]

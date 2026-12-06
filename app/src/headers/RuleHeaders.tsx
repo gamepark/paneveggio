@@ -9,7 +9,7 @@ import { PlayMoveButton, useLegalMove, useLegalMoves, usePlayerId, useRules } fr
 import { isCustomMoveType, isMoveItemType } from '@gamepark/rules-api'
 import { useTranslation } from 'react-i18next'
 import { CardPreview } from './CardPreview'
-import { CardButtons, MoveButtons, PlayerHeader, SimultaneousHeader } from './HeaderTools'
+import { CardButtons, MoveButtons, PlayerHeader, SimultaneousHeader, TakeBackButtons } from './HeaderTools'
 import { cardName, isCustom, Move, usePass, useTask } from './HeaderUtils'
 
 const useActive = () => useRules<PaneveggioRules>()!.getActivePlayer()!
@@ -205,7 +205,7 @@ export const SomisHeader = () => (
     after={
       <>
         {' '}
-        <CardButtons type={CustomMoveType.TakeBack} />
+        <TakeBackButtons />
       </>
     }
   />

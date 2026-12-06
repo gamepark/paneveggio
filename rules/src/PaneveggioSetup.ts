@@ -31,7 +31,7 @@ export class PaneveggioSetup extends MaterialGameSetup<PlayerColor, MaterialType
     for (const player of this.players) this.setupTokens(player)
     const bot = stradivarius(this.game)
     const level = options.level ?? SoloLevel.Pianissimo
-    if (bot !== undefined) this.setupStradivarius(bot, level)
+    if (bot !== undefined) this.setupStradivarius(bot)
     // "Stradivarius joue en premier. Il prend donc la carte Premier Joueur", except at the Fortissimo (RULES p. 21, 24).
     const first = bot !== undefined && level !== SoloLevel.Fortissimo ? bot : this.players[0]
     this.material(MaterialType.FirstPlayerCard).createItem({ location: { type: LocationType.FirstPlayer, player: first } })
@@ -67,8 +67,7 @@ export class PaneveggioSetup extends MaterialGameSetup<PlayerColor, MaterialType
    * Violon d'une couleur. Placez 1 jeton Note au niveau d'activité 1 de son plateau personnel." All his tokens are in
    * his reserve (BGA). His cards come at the end of the setup of the player (SetupStradivarius).
    */
-  setupStradivarius(bot: PlayerColor, level: SoloLevel) {
-    this.memorize(Memory.SoloLevel, level)
+  setupStradivarius(bot: PlayerColor) {
     this.material(MaterialType.ViolinToken).createItems(range(VIOLIN_TOKENS).map(() => ({ id: bot, location: { type: LocationType.Reserve, player: bot } })))
     this.material(MaterialType.LutherieToken).createItems(range(LUTHERIE_TOKENS).map(() => ({ id: bot, location: { type: LocationType.Reserve, player: bot } })))
     this.material(MaterialType.NoteToken).createItem({ location: { type: LocationType.ActivityTrack, player: bot, x: 1 } })
@@ -99,7 +98,8 @@ export class PaneveggioSetup extends MaterialGameSetup<PlayerColor, MaterialType
     const bot = stradivarius(this.game)
     if (bot !== undefined) return this.startPlayerTurn(RuleId.SetupStradivarius, bot)
     const first = this.players[0]
-    this.memorize(Memory.Tasks, [task(RuleId.SpreadReturnedTokens, first, {}, true), task(RuleId.SheetMusic, first, {}, true)])
-    this.startPlayerTurn(RuleId.SpreadReturnedTokens, first)
+    // No token was given back yet: the turn starts with the sheet music (see isIdle in TaskRule).
+    this.memorize(Memory.Tasks, [task(RuleId.SheetMusic, first, {}, true)])
+    this.startPlayerTurn(RuleId.SheetMusic, first)
   }
 }

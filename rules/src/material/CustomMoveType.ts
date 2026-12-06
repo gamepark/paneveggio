@@ -15,8 +15,6 @@ export enum CustomMoveType {
   DrawCards,
   /** Choose a musician card for an effect (Relation, end of turn, copy). data: the card number */
   ChooseCard,
-  /** Take a partner card back into hand (Conservation, Somis n°10). data: the card number */
-  TakeBack,
   /** Troubadour n°52: draw, or gain 1 study, or gain 1 ducat. data: Pick */
   Pick,
   /** Confirm the end of the turn. */

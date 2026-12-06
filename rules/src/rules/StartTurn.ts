@@ -1,6 +1,5 @@
 import { stradivarius, turnOrder } from '../logic/Solo'
 import { Table } from '../logic/Table'
-import { Memory } from '../material/Memory'
 import { PlayerColor } from '../PlayerColor'
 import { RuleId } from './RuleId'
 import { task } from './Task'
@@ -46,11 +45,20 @@ export const startFinalTurn = (rule: AnyRule, player: PlayerColor): Move[] => {
  * In solo, Stradivarius triggers the end as a player (RULES p. 23).
  */
 export const endTurn = (rule: AnyRule, player: PlayerColor): Move[] => {
-  if (rule.remind(Memory.EndTriggeredBy) === undefined && new Table(rule).madeViolins(player).length >= VIOLINS_TO_END) {
-    rule.memorize<PlayerColor>(Memory.EndTriggeredBy, player)
-  }
   const order = turnOrder(rule)
   const next = order[(order.indexOf(player) + 1) % order.length]
-  if (rule.remind(Memory.EndTriggeredBy) !== undefined && next === order[0]) return startFinalTurn(rule, next)
+  if (next === order[0] && isEndTriggered(rule)) return startFinalTurn(rule, next)
   return startTurn(rule, next)
+}
+
+/**
+ * Has a player, at the end of one of their turns, their 12 violins in Heritage or on musicians [H4]? Computed, not
+ * memorised: a violin leaves the Heritage or a musician only in the turn of its owner (wear, Collectors n°33 and n°36),
+ * and the one who triggers the end plays no turn after it. So a player who has 12 of them now had them at the end of
+ * their last turn, and keeps them until the end of the game. The journal leaves out the player whose turn ends, to know
+ * whether that turn triggers the end.
+ */
+export const isEndTriggered = (rules: Pick<AnyRule, 'game' | 'material'>, except?: PlayerColor): boolean => {
+  const table = new Table(rules)
+  return turnOrder(rules).some((player) => player !== except && table.madeViolins(player).length >= VIOLINS_TO_END)
 }

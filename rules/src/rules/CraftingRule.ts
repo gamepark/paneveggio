@@ -22,31 +22,13 @@ export class CraftingRule extends TaskRule {
   }
 
   getChoices(): Move[] {
-    const player = this.player
     const table = this.table
-    const woods = table
-      .woods(player)
-      .filter((_, index) => !this.task.qualityMinus || table.quality(index) >= 2)
-      .getIndexes()
+    const woods = table.craftingWoods(this.player, this.task.qualityMinus)
     if (!woods.length) return []
-    const studies = table.studies(player).length
-    const moves: Move[] = []
-    for (const card of table.musiciansInPlay.getIndexes()) {
-      const item = table.cards.getItem<number>(card)
-      if (this.task.onlyCard !== undefined && card !== this.task.onlyCard) continue
-      if (getPrestige(item.id) > this.task.time!) continue
-      if (item.location.type === LocationType.MasterMusician) {
-        if (studies < getPrestige(item.id)) continue
-      } else if (item.location.player !== player && !table.hasTokenOnCard(player, card)) {
-        continue
-      }
-      for (const slot of table.freeSlots(card)) {
-        for (const wood of woods) {
-          moves.push(table.violins.index(wood).moveItem({ type: LocationType.MusicianSlot, parent: card, id: slot }))
-        }
-      }
-    }
-    return moves
+    return table
+      .craftingMusicians(this.player, this.task.time!, this.task.onlyCard)
+      .getIndexes()
+      .flatMap((card) => table.freeSlots(card).flatMap((slot) => woods.moveItems({ type: LocationType.MusicianSlot, parent: card, id: slot })))
   }
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {

@@ -16,10 +16,10 @@ export const getCardAction = (move: Move, card: number, from: LocationType): str
       case LocationType.PartnerApprentices:
         return 'place'
       case LocationType.PlayerHand:
+        if (from === LocationType.PartnerMusicians || from === LocationType.PartnerApprentices) return 'take-back'
         return from === LocationType.Deck ? 'draw' : 'take'
     }
   }
-  if (isCustomMoveType(CustomMoveType.TakeBack)(move) && move.data === card) return 'take-back'
   if (isCustomMoveType(CustomMoveType.ChooseCard)(move) && move.data === card) return 'activate'
   return undefined
 }

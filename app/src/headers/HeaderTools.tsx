@@ -1,9 +1,11 @@
 import { CustomMoveType } from '@gamepark/paneveggio/material/CustomMoveType'
+import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PaneveggioRules } from '@gamepark/paneveggio/PaneveggioRules'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
+import { isTakeBack } from '@gamepark/paneveggio/rules/SomisRule'
 import { PlayMoveButton, useLegalMoves, usePlayerId, usePlayerName, useRules } from '@gamepark/react-game'
-import { isCustomMoveType } from '@gamepark/rules-api'
+import { isCustomMoveType, MoveItem } from '@gamepark/rules-api'
 import { ReactElement, ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { CardPreview } from './CardPreview'
@@ -32,6 +34,25 @@ export const CardButtons = ({ type }: { type: CustomMoveType }) => {
     return <CardPreview card={card}>{cardName(t, card)}</CardPreview>
   }
   return <MoveButtons type={type} label={label} />
+}
+
+/** Buttons to take a partner back into hand (Somis n°10), labelled with the name of the card, which shows under the pointer. */
+export const TakeBackButtons = () => {
+  const { t } = useTranslation()
+  const rules = useRules<PaneveggioRules>()!
+  const moves = useLegalMoves<Move>().filter((move): move is MoveItem<PlayerColor, MaterialType, LocationType> => isTakeBack(rules, move))
+  return (
+    <>
+      {moves.map((move) => {
+        const card = rules.material(MaterialType.CharacterCard).getItem<number>(move.itemIndex).id
+        return (
+          <PlayMoveButton key={move.itemIndex} move={move}>
+            <CardPreview card={card}>{cardName(t, card)}</CardPreview>
+          </PlayMoveButton>
+        )
+      })}
+    </>
+  )
 }
 
 type HeaderProps = {

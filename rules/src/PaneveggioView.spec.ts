@@ -7,6 +7,7 @@ import { PaneveggioRules } from './PaneveggioRules'
 import { PaneveggioSetup } from './PaneveggioSetup'
 import { PlayerColor } from './PlayerColor'
 import { RuleId } from './rules/RuleId'
+import { isTakeBack } from './rules/SomisRule'
 
 type Game = MaterialGame<PlayerColor, MaterialType, LocationType, RuleId>
 type Move = MaterialMove<PlayerColor, MaterialType, LocationType, RuleId>
@@ -19,7 +20,7 @@ type Move = MaterialMove<PlayerColor, MaterialType, LocationType, RuleId>
  */
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 const players = [PlayerColor.Blue, PlayerColor.Red]
-const rare = [CustomMoveType.Pass, CustomMoveType.TakeBack, CustomMoveType.MoveNote, CustomMoveType.AskForHelp]
+const rare = [CustomMoveType.Pass, CustomMoveType.MoveNote, CustomMoveType.AskForHelp]
 
 const checkGame = (seed: number, maxMoves: number) => {
   const game: Game = new PaneveggioSetup().setup({ players: players.map((id) => ({ id })) })
@@ -30,7 +31,7 @@ const checkGame = (seed: number, maxMoves: number) => {
   for (let moves = 0; moves < maxMoves && game.rule; moves++) {
     const active = game.rule.player ?? game.rule.players![next() % game.rule.players!.length]
     const legal = rules.getLegalMoves(active)
-    const common = legal.filter((move) => !isCustomMove(move) || !rare.includes(move.type as CustomMoveType))
+    const common = legal.filter((move) => !isTakeBack(rules, move) && (!isCustomMove(move) || !rare.includes(move.type as CustomMoveType)))
     const choices = common.length ? common : legal
     const move = choices[next() % choices.length]
     const context = { player: active }

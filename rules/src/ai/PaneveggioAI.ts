@@ -6,6 +6,7 @@ import { MaterialType } from '../material/MaterialType'
 import { PaneveggioRules } from '../PaneveggioRules'
 import { PlayerColor } from '../PlayerColor'
 import { RuleId } from '../rules/RuleId'
+import { isTakeBack } from '../rules/SomisRule'
 import { evaluate, evaluationSettings } from './Evaluation'
 import { isDeckDraw, PaneveggioGame, PaneveggioMove, simulate } from './Simulation'
 
@@ -158,14 +159,15 @@ class TurnSearch {
  * on the help area: asked more often, the bot runs short of Lutherie tokens and crafts less, as measured).
  */
 const candidateMoves = (game: PaneveggioGame, player: PlayerColor, moves: PaneveggioMove[]): PaneveggioMove[] => {
-  const table = new Table(new PaneveggioRules(game))
+  const rules = new PaneveggioRules(game)
+  const table = new Table(rules)
   const broke = table.ducats(player).length + table.studies(player).length === 0
   const seen = new Set<string>()
   const result: PaneveggioMove[] = []
   for (const move of moves) {
     if (!broke && isCustomMoveType(CustomMoveType.AskForHelp)(move)) continue
     // In a Conservation, a partner is never taken back: placed and taken back again, the bot would turn in circles.
-    if (game.rule?.id === RuleId.Conservation && isCustomMoveType(CustomMoveType.TakeBack)(move)) continue
+    if (game.rule?.id === RuleId.Conservation && isTakeBack(rules, move)) continue
     if (isShortcut(game, move)) continue
     if (isDeckDraw(game, move) && result.some((other) => isDeckDraw(game, other))) continue
     const key = moveKey(game, move)

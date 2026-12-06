@@ -7,7 +7,7 @@ import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PaneveggioRules } from '@gamepark/paneveggio/PaneveggioRules'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { RuleId } from '@gamepark/paneveggio/rules/RuleId'
-import { VIOLINS_TO_END } from '@gamepark/paneveggio/rules/StartTurn'
+import { isEndTriggered, VIOLINS_TO_END } from '@gamepark/paneveggio/rules/StartTurn'
 import { Task } from '@gamepark/paneveggio/rules/Task'
 import { MoveComponentContext } from '@gamepark/react-game'
 import { isCustomMove, isMoveItem, isStartRule, MaterialGame, MaterialMove, MoveItem } from '@gamepark/rules-api'
@@ -69,11 +69,8 @@ export const describeMove = (move: Move, context: LogContext): MoveDescription |
         return rule?.id === RuleId.Relation ? { code: 'log.draw-cards', components: who, depth: 1 } : undefined
       case CustomMoveType.ChooseCard:
         return { code: rule?.id === RuleId.EndOfTurnEffect ? 'log.end-of-turn-effect' : 'log.relation-effect', components: { ...who, card: card(rules, move.data as number) }, depth: 1 }
-      case CustomMoveType.TakeBack:
-        return { code: 'log.take-back', components: { ...who, card: card(rules, move.data as number) }, depth: 1 }
       case CustomMoveType.EndTurn:
-        if (player === undefined || rules.remind(Memory.EndTriggeredBy) !== undefined) return undefined
-        if (new Table(rules).madeViolins(player).length < VIOLINS_TO_END) return undefined
+        if (player === undefined || !triggersTheEnd(rules, player)) return undefined
         return { code: 'log.end-triggered', components: who, depth: 0, player }
       default:
         return undefined
@@ -95,6 +92,10 @@ export const describeMove = (move: Move, context: LogContext): MoveDescription |
       return undefined
   }
 }
+
+/** The player ends their turn with their 12 violins made, and nobody had triggered the end before [H4]. */
+const triggersTheEnd = (rules: PaneveggioRules, player: PlayerColor) =>
+  new Table(rules).madeViolins(player).length >= VIOLINS_TO_END && !isEndTriggered(rules, player)
 
 const card = (rules: PaneveggioRules, index: number) => <CardText card={rules.material(MaterialType.CharacterCard).getItem<number>(index).id} />
 
@@ -124,6 +125,9 @@ const cardMove = (move: MoveItem<PlayerColor, MaterialType, LocationType>, rules
       return { code: rule === RuleId.PlayAction ? 'log.boost' : 'log.discard', components: { player: owner(to.player), card: name }, depth: 1 }
     case LocationType.PlayerHand:
       if (from.type === LocationType.Deck) return { code: 'log.draw-deck', components: { player: owner(to.player) }, depth: 1 }
+      if (from.type === LocationType.PartnerMusicians || from.type === LocationType.PartnerApprentices) {
+        return { code: 'log.take-back', components: { player: owner(to.player), card: name }, depth: 1 }
+      }
       if ((from.type === LocationType.Contacts || from.type === LocationType.StradivariusContacts) && from.player !== to.player) {
         return { code: 'log.swap-take', components: { player: owner(to.player), card: name, owner: owner(from.player) }, depth: 1 }
       }
