@@ -3,7 +3,6 @@ import { SheetMusic } from '../logic/SheetMusic'
 import { MAX_APPRENTICES, Table } from '../logic/Table'
 import { apprentices, getPrestige, isApprentice, musicians } from '../material/CharacterCard'
 import { LocationType } from '../material/LocationType'
-import { Memory } from '../material/Memory'
 import { PaneveggioRules } from '../PaneveggioRules'
 import { PlayerColor } from '../PlayerColor'
 import { prerequisitesMet } from '../rules/TaskRule'
@@ -106,12 +105,12 @@ export const evaluate = (game: PaneveggioGame, player: PlayerColor): number => {
 
   const made = table.madeViolinsByPrestige(player)
   const sheetMusic = new SheetMusic(rules, player)
-  const trained = (rules.remind<number | undefined>(Memory.ApprenticesTrained, player) ?? 0) < MAX_APPRENTICES
+  const canTrain = table.partnerApprentices(player).length < MAX_APPRENTICES
   let hand = 0
   for (const card of table.hand(player).getItems<number>()) {
     hand += settings.card
     if (isApprentice(card.id)) {
-      if (trained && sheetMusic.hasPattern(apprentices[card.id].pattern)) hand += settings.playableApprentice
+      if (canTrain && sheetMusic.hasPattern(apprentices[card.id].pattern)) hand += settings.playableApprentice
     } else if (musicians[card.id] && prerequisitesMet(made, musicians[card.id].prerequisites)) {
       hand += settings.playableMusician * getPrestige(card.id)
     }

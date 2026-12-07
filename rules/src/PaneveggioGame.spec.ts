@@ -101,7 +101,7 @@ const check = (game: Game) => {
   // Two violins never share a slot of a musician.
   const slots = table.violinsOnCards.getItems().map((violin) => `${violin.location.parent}/${violin.location.id}`)
   expect(new Set(slots).size).toBe(slots.length)
-  // At most 6 apprentices trained by each player.
+  // At most 6 partner apprentices for each player.
   for (const player of game.players) expect(table.partnerApprentices(player).length).toBeLessThanOrEqual(6)
 }
 

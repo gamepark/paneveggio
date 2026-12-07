@@ -3,7 +3,6 @@ import { getAffiliation, getPrestige, isApprentice, isMusician, musicians } from
 import { Resource } from '../material/CustomMoveType'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
-import { Memory } from '../material/Memory'
 import { activityLevel, APPRENTICE_COST, DeckDraw, MAX_ACTIVITY, soloLevel, STRADIVARIUS_MUSICIANS, turnOrder } from '../logic/Solo'
 import { MAX_APPRENTICES, MAX_QUALITY } from '../logic/Table'
 import { SoloLevel } from '../PaneveggioOptions'
@@ -265,7 +264,7 @@ export class StradivariusConservationRule extends StradivariusRule {
  * The violins of the player on the musician discarded go to the Heritage of the player [S8]. His discards stay in a pile
  * of their own, never spread over his Contacts (BGA).
  * Forte: "ajoutez 1 apprenti : il doit être présent dans la ligne de Contacts de Stradivarius qui doit alors dépenser 2
- * études": the leftmost one [C11], if he has 2 studies [S5] and has trained less than 6 apprentices.
+ * études": the leftmost one [C11], if he has 2 studies [S5] and has less than 6 apprentices.
  */
 export class StradivariusActivityRule extends StradivariusRule {
   onRuleStart(): Move[] {
@@ -311,12 +310,11 @@ export class StradivariusActivityRule extends StradivariusRule {
       })
     }
 
-    if (this.level >= SoloLevel.Forte && bank.count(LocationType.Studies) >= APPRENTICE_COST && this.apprenticesTrained() < MAX_APPRENTICES) {
+    if (this.level >= SoloLevel.Forte && bank.count(LocationType.Studies) >= APPRENTICE_COST && this.apprentices.length < MAX_APPRENTICES) {
       const apprentice = this.contacts.find((card) => isApprentice(this.table.cardId(card)))
       if (apprentice !== undefined) {
         moves.push(...bank.pay(Resource.Study, APPRENTICE_COST))
         moves.push(this.table.cards.index(apprentice).moveItem({ type: LocationType.PartnerApprentices, player: bot }))
-        this.memorize<number>(Memory.ApprenticesTrained, (count = 0) => count + 1, bot)
       }
     }
     return [...moves, ...endTurn(this, bot)]

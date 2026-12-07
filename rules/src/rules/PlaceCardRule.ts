@@ -24,7 +24,6 @@ export class PlaceCardRule extends TaskRule {
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
     if (!isMoveItemType(MaterialType.CharacterCard)(move)) return []
-    this.countTrainedApprentice(move)
     return [...this.bank().pay(Resource.Study, this.task.studies ?? 0), ...this.next()]
   }
 }

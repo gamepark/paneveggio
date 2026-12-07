@@ -23,10 +23,4 @@ export class ConservationRule extends TaskRule {
 
   beforeItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
     return isTakeBack(this, move) ? this.heritageMoves(move.itemIndex) : []
-  }
-
-  afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
-    this.countTrainedApprentice(move)
-    return []
-  }
-}
+  }}

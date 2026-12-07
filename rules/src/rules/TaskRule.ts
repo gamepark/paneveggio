@@ -1,4 +1,4 @@
-import { CustomMove, isCustomMoveType, isMoveItemType, Material, MaterialMove, MaterialRulesPart, PlayerTurnRule } from '@gamepark/rules-api'
+import { CustomMove, isCustomMoveType, Material, MaterialMove, MaterialRulesPart, PlayerTurnRule } from '@gamepark/rules-api'
 import { apprentices, getPrestige, isApprentice, musicians } from '../material/CharacterCard'
 import { CustomMoveType, Resource } from '../material/CustomMoveType'
 import { LocationType } from '../material/LocationType'
@@ -48,20 +48,16 @@ export abstract class PaneveggioTurnRule extends PlayerTurnRule<PlayerColor, Mat
     return new SheetMusic(this, player)
   }
 
-  apprenticesTrained(player = this.player): number {
-    return this.remind<number | undefined>(Memory.ApprenticesTrained, player) ?? 0
-  }
-
   /**
    * Can this card of the hand be played now: a musician whose prerequisites are met, an apprentice whose actions the
-   * sheet music shows, within 6 apprentices trained during the game (RULES p. 16 and 17)?
+   * sheet music shows, within 6 partner apprentices at the same time (RULES p. 16 and 17)?
    * Chapel Master n°21 ignores the prerequisites of the apprentice (RULES p. 20).
    */
   canPlace(card: number | undefined, player = this.player, ignorePrerequisites = false) {
     // A card of another player, hidden in a browser: never offered there.
     if (card === undefined) return false
     if (isApprentice(card)) {
-      return this.apprenticesTrained(player) < MAX_APPRENTICES && (ignorePrerequisites || this.sheetMusic(player).hasPattern(apprentices[card].pattern))
+      return this.table.partnerApprentices(player).length < MAX_APPRENTICES && (ignorePrerequisites || this.sheetMusic(player).hasPattern(apprentices[card].pattern))
     }
     return ignorePrerequisites || prerequisitesMet(this.table.madeViolinsByPrestige(player), musicians[card].prerequisites)
   }
@@ -72,13 +68,6 @@ export abstract class PaneveggioTurnRule extends PlayerTurnRule<PlayerColor, Mat
       type: isApprentice(card.id) ? LocationType.PartnerApprentices : LocationType.PartnerMusicians,
       player: card.location.player
     }))
-  }
-
-  /** An apprentice played from the hand counts among the 6 a player can train during the game. */
-  countTrainedApprentice(move: Move) {
-    if (isMoveItemType(MaterialType.CharacterCard)(move) && move.location.type === LocationType.PartnerApprentices) {
-      this.memorize<number>(Memory.ApprenticesTrained, (count = 0) => count + 1, move.location.player)
-    }
   }
 
   /**

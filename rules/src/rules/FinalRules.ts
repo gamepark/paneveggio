@@ -1,9 +1,6 @@
-import { CustomMove, isCustomMoveType, ItemMove } from '@gamepark/rules-api'
+import { CustomMove, isCustomMoveType } from '@gamepark/rules-api'
 import { isApprentice } from '../material/CharacterCard'
 import { CustomMoveType, NoteMove } from '../material/CustomMoveType'
-import { LocationType } from '../material/LocationType'
-import { MaterialType } from '../material/MaterialType'
-import { PlayerColor } from '../PlayerColor'
 import { NoteMovesRule } from './SheetMusicRule'
 import { startFinalTurn } from './StartTurn'
 import { Move, TaskRule } from './TaskRule'
@@ -35,11 +32,6 @@ export class FinalApprenticesRule extends TaskRule {
   }
 
   onRuleStart(): Move[] {
-    return []
-  }
-
-  afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
-    this.countTrainedApprentice(move)
     return []
   }
 
