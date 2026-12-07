@@ -101,6 +101,14 @@ export class ContactsLocator extends Locator<PlayerColor, MaterialType, Location
     return { x: contactX(location.id), y: contactsY }
   }
 
+  /**
+   * The cards of a pile move up when a card is put on it, and down when its top card is taken: with the size of the pile
+   * as a dependency, the framework moves them during the animation of that card, not once it is over.
+   */
+  getPositionDependencies(location: Loc, context: Context) {
+    return context.rules.material(MaterialType.CharacterCard).location(LocationType.Contacts).player(location.player).locationId(location.id).length
+  }
+
   getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
     const { x = 0, y = 0 } = this.getCoordinates(item.location)
     const depth = item.location.x ?? 0
