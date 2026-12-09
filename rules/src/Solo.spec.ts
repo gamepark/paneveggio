@@ -7,7 +7,7 @@ import { getPrestige } from './material/CharacterCard'
 import { CustomMoveType } from './material/CustomMoveType'
 import { LocationType } from './material/LocationType'
 import { MaterialType } from './material/MaterialType'
-import { DeckDistribution, PaneveggioOptions, SetupMode, SoloLevel } from './PaneveggioOptions'
+import { PaneveggioOptions, SetupMode, SoloLevel } from './PaneveggioOptions'
 import { PaneveggioRules } from './PaneveggioRules'
 import { LUTHERIE_TOKENS, PaneveggioSetup, VIOLIN_TOKENS } from './PaneveggioSetup'
 import { PlayerColor } from './PlayerColor'
@@ -95,7 +95,7 @@ describe('Solo against Stradivarius', () => {
   }
 
   for (const [name, options] of [
-    ['Players choose', { setup: SetupMode.StartingDecks, decks: DeckDistribution.PlayersChoose }],
+    ['Players choose', { setup: SetupMode.ChooseStartingDeck }],
     ['Mulligan', { setup: SetupMode.Mulligan }]
   ] as const) {
     it(`goes through the setup ${name}`, { timeout: 600_000 }, () => {

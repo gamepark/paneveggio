@@ -8,7 +8,7 @@ import { MaterialType } from './material/MaterialType'
 import { Memory } from './material/Memory'
 import { startingDecks } from './material/StartingDeck'
 import { stradivarius } from './logic/Solo'
-import { DeckDistribution, PaneveggioOptions, SetupMode, SoloLevel } from './PaneveggioOptions'
+import { PaneveggioOptions, SetupMode, SoloLevel } from './PaneveggioOptions'
 import { PaneveggioRules } from './PaneveggioRules'
 import { PlayerColor } from './PlayerColor'
 import { RuleId } from './rules/RuleId'
@@ -35,14 +35,15 @@ export class PaneveggioSetup extends MaterialGameSetup<PlayerColor, MaterialType
     // "Stradivarius joue en premier. Il prend donc la carte Premier Joueur", except at the Fortissimo (RULES p. 21, 24).
     const first = bot !== undefined && level !== SoloLevel.Fortissimo ? bot : this.players[0]
     this.material(MaterialType.FirstPlayerCard).createItem({ location: { type: LocationType.FirstPlayer, player: first } })
-    const mode = options.setup ?? SetupMode.StartingDecks
-    if (mode === SetupMode.StartingDecks) {
+    const mode = options.setup ?? SetupMode.RandomStartingDecks
+    if (mode === SetupMode.RandomStartingDecks) {
       this.setupDeck(characterCards)
-      if (options.decks === DeckDistribution.PlayersChoose) {
-        this.material(MaterialType.StartingCard).createItems(actions.map((id) => ({ id, location: { type: LocationType.StartingCards } })))
-      } else {
-        this.setupRandomDecks()
-      }
+      this.setupRandomDecks()
+      return
+    }
+    if (mode === SetupMode.ChooseStartingDeck) {
+      this.setupDeck(characterCards)
+      this.material(MaterialType.StartingCard).createItems(actions.map((id) => ({ id, location: { type: LocationType.StartingCards } })))
       return
     }
     // "Placez, à proximité du plateau Maître Luthier, les 5 musiciens de départ" (RULES p. 5)
@@ -88,10 +89,10 @@ export class PaneveggioSetup extends MaterialGameSetup<PlayerColor, MaterialType
 
   /** "Le premier joueur est désigné au hasard": on Game Park, the seats are random, so the first seat starts. */
   start(options: PaneveggioOptions) {
-    const mode = options.setup ?? SetupMode.StartingDecks
+    const mode = options.setup ?? SetupMode.RandomStartingDecks
     if (mode === SetupMode.Mulligan) return this.startSimultaneousRule(RuleId.Mulligan)
     if (mode === SetupMode.Draft) return this.startSimultaneousRule(RuleId.Draft)
-    if (options.decks === DeckDistribution.PlayersChoose) {
+    if (mode === SetupMode.ChooseStartingDeck) {
       // [H19] counterclockwise from the last player: the first player chooses last.
       return this.startPlayerTurn(RuleId.ChooseStartingDeck, this.players[this.players.length - 1])
     }
