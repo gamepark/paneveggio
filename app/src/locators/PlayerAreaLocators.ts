@@ -2,9 +2,8 @@ import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
-import { isMoveItemType, Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
-import { getSelected } from '../material/selection'
+import { HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { Location, MaterialItem } from '@gamepark/rules-api'
 import {
   apprenticesMaxGap,
   apprenticesY,
@@ -31,6 +30,7 @@ import {
   turnDiscardMaxGap
 } from './TableLayout'
 import { cardHoverTransform } from './CardHover'
+import { DropOnlyArea } from './DropOnlyArea'
 
 type Context = MaterialContext<PlayerColor, MaterialType, LocationType>
 type ItemCtx = ItemContext<PlayerColor, MaterialType, LocationType>
@@ -43,7 +43,7 @@ const isOwner = (location: Loc, context: Context) => location.player === context
  * Where a card dropped in a row or a column goes: the size of a card, not the whole board (the default for what is placed
  * on a board), as the hand lies on the board.
  */
-const cardDropArea = () => new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: cardWidth, height: cardHeight, borderRadius: cardRadius })
+const cardDropArea = () => new DropOnlyArea({ width: cardWidth, height: cardHeight, borderRadius: cardRadius })
 
 /** A list of cards next to the board: a card is dropped where it will lie, after the last one. */
 class CardListLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
@@ -75,27 +75,14 @@ export class FirstPlayerLocator extends Locator<PlayerColor, MaterialType, Locat
   }
 }
 
-/** The 4 piles of Contacts. Their owner sees them in steps (the banner of each card under the top one), the others a pile. */
 /**
- * A pile of Contacts, where a discard is spread or a card of the hand swapped: dropped there, or put there with a click
- * once selected (a click on the top card of the pile does the same, see CharacterCardDescription).
+ * The 4 piles of Contacts. Their owner sees them in steps (the banner of each card under the top one), the others a pile.
+ * A discard is spread there or a card of the hand swapped: dropped, or put with the button of the pile (PlayerBoardDescription).
  */
-class ContactPileDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
-  width = cardWidth
-  height = cardHeight
-  borderRadius = cardRadius
-
-  canShortClick(move: MaterialMove, location: Location<PlayerColor, LocationType>, context: Context) {
-    if (!this.isMoveToLocation(move, location, context) || !isMoveItemType(MaterialType.CharacterCard)(move)) return false
-    const selected = getSelected(context.rules, MaterialType.CharacterCard).getIndexes()
-    return !selected.length || selected.includes(move.itemIndex)
-  }
-}
-
 export class ContactsLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  locationDescription = new ContactPileDescription()
+  locationDescription = cardDropArea()
 
   getCoordinates(location: Loc) {
     return { x: contactX(location.id), y: contactsY }
@@ -175,7 +162,7 @@ export class PlayerHandLocator extends HandLocator<PlayerColor, MaterialType, Lo
   coordinates = { x: 0, y: handY, z: 1 }
   radius = handRadius
   maxAngle = handMaxAngle
-  locationDescription = new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: boardWidth, height: cardHeight, borderRadius: cardRadius })
+  locationDescription = new DropOnlyArea({ width: boardWidth, height: cardHeight, borderRadius: cardRadius })
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
     const hover = cardHoverTransform(item, context)
@@ -288,7 +275,7 @@ const heritageY: Record<number, number> = { 4: 21.5, 3: 34.6, 2: 48.0, 1: 61.1 }
  * A cut-out of the Heritage, where a violin can be dropped to valorize it (Ludo, 23/11/2026: a violin could not be
  * valorized, the Heritage had no drop area). The cut-outs are 2.7 cm apart.
  */
-class HeritageDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
+class HeritageDescription extends DropOnlyArea {
   width = 2.4
   height = 2.4
   borderRadius = 0.4

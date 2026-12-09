@@ -1,11 +1,10 @@
-import { css, keyframes } from '@emotion/react'
+import { css } from '@emotion/react'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { countSlots } from '@gamepark/paneveggio/material/CharacterCard'
-import { DeckLocator, DropAreaDescription, ItemContext, ListLocator, LocationDescription, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
-import { isMoveItemType, Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
-import { getSelected } from '../material/selection'
+import { DeckLocator, ItemContext, ListLocator, LocationDescription, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { Location, MaterialItem } from '@gamepark/rules-api'
 import {
   ContactsLocator,
   DraftPacketLocator,
@@ -25,8 +24,8 @@ import {
   TurnDiscardLocator,
   WoodStockLocator
 } from './PlayerAreaLocators'
-import { SlotChoice } from './SlotChoice'
 import { cardHoverTransform } from './CardHover'
+import { DropOnlyArea } from './DropOnlyArea'
 import { bandPosition, helpTokensX } from './MasterBoardLayout'
 import { MasterBandDescription, MasterCostDescription } from './MasterBoardTexts'
 import {
@@ -40,6 +39,8 @@ import {
   cardHeight,
   cardWidth,
   getDisplayedPlayer,
+  getSlotY,
+  slotX,
   isStacksPanelSlot,
   tablePlayers
 } from './TableLayout'
@@ -93,49 +94,16 @@ class HelpAreaLocator extends PileLocator<PlayerColor, MaterialType, LocationTyp
 const helpPilePitch = 1.6
 
 /**
- * A violin on a musician card, on the circle of its slot: the slots are on the right edge of the card, the last one
- * centred at 88.65 % of its height, then every 17.56 % upwards (BGA measures, Game.slotTop).
+ * A free slot where a wood can be dropped (Crafting): a round drop area, that only shows while a wood is dragged. The
+ * button of the slot is next to it, on the card (CharacterCardDescription).
  */
-const slotPulse = keyframes`
-  from {
-    box-shadow: 0 0 0.1em 0.05em #ffd84a;
-  }
-  to {
-    box-shadow: 0 0 0.4em 0.2em #ffd84a;
-  }
-`
-const playableSlot = css`
-  animation: ${slotPulse} 0.8s ease-in-out infinite alternate;
-`
-
-/**
- * A free slot where a wood can be placed (Crafting): a round drop area. With a single wood in stock, a click on the slot
- * is enough; with several, the click asks which one (SlotChoice).
- */
-class MusicianSlotDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
+class MusicianSlotDescription extends DropOnlyArea {
   width = tokenDiameter
   height = tokenDiameter
   borderRadius = tokenDiameter / 2
-  content = SlotChoice
-
-  /** The slots where a wood can go now glow: the default shine, white, does not show on the cards. */
-  getExtraCss(location: Location<PlayerColor, LocationType>, context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
-    const { player, rules } = context
-    if (player === undefined || !rules.isTurnToPlay(player)) return undefined
-    return rules.getLegalMoves(player).some((move) => this.canShortClick(move, location, context)) && playableSlot
-  }
-
-  /**
-   * A click on the slot puts the wood there: the only wood that can go, or the wood selected with a click on it (the
-   * player chooses which wood they send, Ludo 20/11/2026). The framework plays the click only when one move matches.
-   */
-  canShortClick(move: MaterialMove, location: Location<PlayerColor, LocationType>, context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
-    if (!this.isMoveToLocation(move, location, context) || !isMoveItemType(MaterialType.ViolinToken)(move)) return false
-    const selected = getSelected(context.rules, MaterialType.ViolinToken).getIndexes()
-    return !selected.length || selected.includes(move.itemIndex)
-  }
 }
 
+/** A violin on a musician card is on the circle of its slot (slotX and getSlotY in TableLayout). */
 class MusicianSlotLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.CharacterCard
   locationDescription = new MusicianSlotDescription()
@@ -143,7 +111,7 @@ class MusicianSlotLocator extends Locator<PlayerColor, MaterialType, LocationTyp
   getPositionOnParent(location: Location<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
     if (isStacksPanelSlot(location.id)) return { x: 50, y: 50 }
     const total = countSlots(context.rules.material(MaterialType.CharacterCard).getItem<number>(location.parent!).id)
-    return { x: 84.6, y: 88.65 - (total - 1 - (location.id as number)) * 17.56 }
+    return { x: slotX, y: getSlotY(location.id as number, total) }
   }
 
   /** A violin on a musician is drawn smaller than its slot (TableLayout); its tokens, placed on it, shrink with it. */
@@ -173,12 +141,10 @@ class ViolinDrawingDescription extends LocationDescription<PlayerColor, Material
 
 const violinDrawingDescription = new ViolinDrawingDescription()
 
-class OnViolinDropDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
+class OnViolinDropDescription extends DropOnlyArea {
   width = tokenDiameter
   height = tokenDiameter
   borderRadius = tokenDiameter / 2
-  /** It lies on the violin: a click on it puts the token, as a click on the violin would. */
-  placeOnShortClick = true
 }
 
 class StacksPanelDescription extends LocationDescription<PlayerColor, MaterialType, LocationType> {
@@ -201,7 +167,7 @@ class OnNoteLocator extends Locator<PlayerColor, MaterialType, LocationType> {
 /** A Lutherie token on a Violin token: each one a little higher, so that the pile shows its height. */
 class OnViolinLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.ViolinToken
-  /** A violin on a musician is a drop area for a token of the reserve (Restoration); a click on the violin works too. */
+  /** A violin on a musician is a drop area for a token of the reserve (Restoration); the violin has a button too. */
   locationDescription = new OnViolinDropDescription()
 
   getLocations(context: ItemContext<PlayerColor, MaterialType, LocationType>) {

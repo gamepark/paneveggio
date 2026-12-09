@@ -20,6 +20,8 @@ export const cardHeight = 8.7
 export const cardRadius = 0.3
 export const boardWidth = 29
 export const boardHeight = 21
+/** The top band of the board, above the sheet music (cm from the centre of the board). */
+export const topBandY = -boardHeight / 2 + 1.05
 /**
  * The Master Luthier board is drawn larger than the real one (25 cm), so that its 4 musicians, 21.45 % of its width
  * apart, do not overlap: 28.5 cm leaves the usual 0.4 cm between two cards (Ludo: "il faudrait les espacer", 19/11/2026).
@@ -37,6 +39,13 @@ export const tokenImageSize = (tokenDiameter * 204) / 150
  * 5 slots, the violins would touch and hide their tokens (Ludo, 20/11/2026).
  */
 export const violinOnMusicianScale = 0.8
+/**
+ * The slots of a musician are on the right edge of the card, the last one centred at 88.65 % of its height, then every
+ * 17.56 % upwards (BGA measures, Game.slotTop).
+ */
+export const slotX = 84.6
+export const getSlotY = (slot: number, total: number) => 88.65 - (total - 1 - slot) * 17.56
+
 /** A wood or a violin is a pile: each Lutherie token is this much above the one under it, so that its colour shows. */
 export const tokenPileStep = 0.18
 /** The slot id of the panel of the violins of a musician, shown next to it under the pointer (StacksPanel). */

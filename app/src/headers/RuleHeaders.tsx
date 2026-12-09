@@ -277,7 +277,7 @@ export const HandLimitHeader = () => {
   return <PlayerHeader name="hand-limit" values={{ n }} />
 }
 
-/** The cards are placed and taken back with a click on them (CharacterCardDescription.canShortClick). */
+/** The cards are placed and taken back with their button (CharacterCardDescription.getItemMenu). */
 export const ConservationHeader = () => <PlayerHeader name="conservation" components={{ done: <PlayMoveButton move={usePass()} /> }} />
 
 /** The turn ends by itself after 10 seconds: until then, the player can still undo (game-park skill). */

@@ -4,10 +4,11 @@ import Background from './images/workshop.webp'
 /** The colours of the printed material: the parchment and the wood of the boards. */
 export const parchment = '#f3e6cc'
 export const ink = '#3b2412'
-const wood = '#6b3d1e'
-const woodLight = '#85502b'
-const woodDark = '#4a2812'
-const gold = '#c79a3e'
+export const wood = '#6b3d1e'
+export const woodLight = '#85502b'
+export const woodDark = '#4a2812'
+export const gold = '#c79a3e'
+export const goldLight = '#f0d48a'
 
 /**
  * The windows are sheets of parchment in a wooden frame, over the workshop of the luthier, without text nor logo (review of
