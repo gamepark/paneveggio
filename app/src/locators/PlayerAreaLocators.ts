@@ -2,7 +2,7 @@ import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import {
   apprenticesMaxGap,
@@ -30,7 +30,6 @@ import {
   turnDiscardMaxGap
 } from './TableLayout'
 import { cardHoverTransform } from './CardHover'
-import { DropOnlyArea } from './DropOnlyArea'
 
 type Context = MaterialContext<PlayerColor, MaterialType, LocationType>
 type ItemCtx = ItemContext<PlayerColor, MaterialType, LocationType>
@@ -43,7 +42,7 @@ const isOwner = (location: Loc, context: Context) => location.player === context
  * Where a card dropped in a row or a column goes: the size of a card, not the whole board (the default for what is placed
  * on a board), as the hand lies on the board.
  */
-const cardDropArea = () => new DropOnlyArea({ width: cardWidth, height: cardHeight, borderRadius: cardRadius })
+const cardDropArea = () => new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: cardWidth, height: cardHeight, borderRadius: cardRadius })
 
 /** A list of cards next to the board: a card is dropped where it will lie, after the last one. */
 class CardListLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
@@ -162,7 +161,7 @@ export class PlayerHandLocator extends HandLocator<PlayerColor, MaterialType, Lo
   coordinates = { x: 0, y: handY, z: 1 }
   radius = handRadius
   maxAngle = handMaxAngle
-  locationDescription = new DropOnlyArea({ width: boardWidth, height: cardHeight, borderRadius: cardRadius })
+  locationDescription = new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: boardWidth, height: cardHeight, borderRadius: cardRadius })
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
     const hover = cardHoverTransform(item, context)
@@ -275,7 +274,7 @@ const heritageY: Record<number, number> = { 4: 21.5, 3: 34.6, 2: 48.0, 1: 61.1 }
  * A cut-out of the Heritage, where a violin can be dropped to valorize it (Ludo, 23/11/2026: a violin could not be
  * valorized, the Heritage had no drop area). The cut-outs are 2.7 cm apart.
  */
-class HeritageDescription extends DropOnlyArea {
+class HeritageDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
   width = 2.4
   height = 2.4
   borderRadius = 0.4

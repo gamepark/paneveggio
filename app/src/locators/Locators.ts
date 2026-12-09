@@ -3,7 +3,7 @@ import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { countSlots } from '@gamepark/paneveggio/material/CharacterCard'
-import { DeckLocator, ItemContext, ListLocator, LocationDescription, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { DropAreaDescription, DeckLocator, ItemContext, ListLocator, LocationDescription, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import {
   ContactsLocator,
@@ -25,7 +25,6 @@ import {
   WoodStockLocator
 } from './PlayerAreaLocators'
 import { cardHoverTransform } from './CardHover'
-import { DropOnlyArea } from './DropOnlyArea'
 import { bandPosition, helpTokensX } from './MasterBoardLayout'
 import { MasterBandDescription, MasterCostDescription } from './MasterBoardTexts'
 import {
@@ -94,10 +93,10 @@ class HelpAreaLocator extends PileLocator<PlayerColor, MaterialType, LocationTyp
 const helpPilePitch = 1.6
 
 /**
- * A free slot where a wood can be dropped (Crafting): a round drop area, that only shows while a wood is dragged. The
- * button of the slot is next to it, on the card (CharacterCardDescription).
+ * A free slot where a wood can be dropped (Crafting): a round drop area, shown by the framework while a wood that can go
+ * there is dragged (the card does not declare it). The button of the slot is next to it, on the card (CharacterCardDescription).
  */
-class MusicianSlotDescription extends DropOnlyArea {
+class MusicianSlotDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
   width = tokenDiameter
   height = tokenDiameter
   borderRadius = tokenDiameter / 2
@@ -141,7 +140,7 @@ class ViolinDrawingDescription extends LocationDescription<PlayerColor, Material
 
 const violinDrawingDescription = new ViolinDrawingDescription()
 
-class OnViolinDropDescription extends DropOnlyArea {
+class OnViolinDropDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
   width = tokenDiameter
   height = tokenDiameter
   borderRadius = tokenDiameter / 2
