@@ -41,11 +41,14 @@ const icons: Record<string, IconDefinition> = {
 
 /** Between two buttons of a card, side by side. */
 const step = 1.9
+/** Between the buttons of two cards next to each other in a crowded hand, one above the other. */
+const shift = 1.9
 
 /**
  * The buttons of a card that has something to do now: discard it, play it, take it back… (review of Romain, 04/12/2026: "un
- * bouton Défausser sur chaque carte en main"), at the bottom of the card. In a crowded hand, they are on the left part of
- * the card, the one that shows, and every other card has them higher: they would overlap.
+ * bouton Défausser sur chaque carte en main"), at the bottom of the card; the button that discards it is astride its top
+ * edge (review of Romain, 10/12/2026). In a crowded hand, they are on the left part of the card, the one that shows, and
+ * every other card has them further inside the card: they would overlap.
  */
 export const CardMenu = ({ actions, crowded, raised }: { actions: CardAction[]; crowded?: boolean; raised?: boolean }) => {
   const play = usePlay()
@@ -67,21 +70,27 @@ export const CardMenu = ({ actions, crowded, raised }: { actions: CardAction[]; 
       play(move!)
     }
   }
+  const isOnTop = (action: CardAction) => action.action === 'discard'
   return (
     <>
-      {actions.map((action, index) => (
-        <MenuButton
-          key={action.action}
-          move={action.move}
-          onClick={getOnClick(action)}
-          icon={icons[action.action]}
-          label={`card.action.${action.action}`}
-          highlight={action.selected}
-          x={(crowded ? -1.8 : 0) + (index - (actions.length - 1) / 2) * step}
-          y={cardHeight / 2 - (raised ? 3.2 : 1.3)}
-          css={overOwnCard}
-        />
-      ))}
+      {actions.map((action) => {
+        const top = isOnTop(action)
+        const row = actions.filter((other) => isOnTop(other) === top)
+        const y = top ? -cardHeight / 2 + (raised ? shift : 0) : cardHeight / 2 - 1.3 - (raised ? shift : 0)
+        return (
+          <MenuButton
+            key={action.action}
+            move={action.move}
+            onClick={getOnClick(action)}
+            icon={icons[action.action]}
+            label={`card.action.${action.action}`}
+            highlight={action.selected}
+            x={(crowded ? -1.8 : 0) + (row.indexOf(action) - (row.length - 1) / 2) * step}
+            y={y}
+            css={overOwnCard}
+          />
+        )
+      })}
     </>
   )
 }
