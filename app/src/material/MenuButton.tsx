@@ -11,7 +11,7 @@ type Props = Omit<ItemButtonProps, 'label'> &
     /** A Font Awesome glyph, the image of what the action is about, or a short text (a number). */
     icon: IconDefinition | string
     text?: boolean
-    /** The image is shown as a white glyph, its shape only, rather than in its colours. */
+    /** The image is shown as a glyph, its shape only in the colour of the Font Awesome icons, rather than in its colours. */
     glyph?: boolean
     /** What the button does, a translation key: it comes up beside the button under the pointer. */
     label: string
@@ -53,7 +53,15 @@ export const MenuButton = ({ icon, text, glyph, label, values, x = 0, y = 0, siz
       style={{ fontSize: `${fontSize}em`, '--label-size': `${(labelVisible ? (labelSize * size) / defaultSize : labelSize) / fontSize}em` } as CSSProperties}
       {...props}
     >
-      {typeof icon !== 'string' ? <FontAwesomeIcon icon={icon} /> : text ? <b>{icon}</b> : <img src={icon} alt="" className={glyph ? 'glyph' : undefined} />}
+      {typeof icon !== 'string' ? (
+        <FontAwesomeIcon icon={icon} />
+      ) : text ? (
+        <b>{icon}</b>
+      ) : glyph ? (
+        <i style={{ maskImage: `url("${icon}")`, WebkitMaskImage: `url("${icon}")` }} />
+      ) : (
+        <img src={icon} alt="" />
+      )}
     </ItemMenuButton>
   )
 }
@@ -104,8 +112,16 @@ const button = css`
     filter: drop-shadow(0 0.05em 0.1em rgba(0, 0, 0, 0.8));
   }
 
-  > img.glyph {
-    filter: brightness(0) invert(1) drop-shadow(0 0.05em 0.1em rgba(0, 0, 0, 0.8));
+  /* The shape of an image, filled with the colour of the text as a Font Awesome icon is. */
+  > i {
+    display: inline-block;
+    vertical-align: middle;
+    width: 1.4em;
+    height: 1.4em;
+    background: currentColor;
+    mask: center / contain no-repeat;
+    -webkit-mask: center / contain no-repeat;
+    filter: drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.8));
   }
 
   > b {
@@ -149,7 +165,8 @@ const highlighted = css`
   border-color: ${goldLight};
   color: ${ink};
 
-  > svg {
+  > svg,
+  > i {
     filter: none;
   }
 `
