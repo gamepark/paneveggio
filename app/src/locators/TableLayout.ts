@@ -9,7 +9,7 @@ import { MaterialItem, MaterialRules, XYCoordinates } from '@gamepark/rules-api'
  * review, 04/12/2026: everything has to be readable on a phone): the area of the player who looks at the table, or the one
  * they chose by clicking a panel.
  * - its board is centred on the origin, the hand fanned out over the printed help at the bottom of the board;
- * - the Master Luthier board is above its partner musicians, the draw pile at the end of the row of its apprentices.
+ * - the Master Luthier board is above its partner musicians, the draw pile at the top of the column on the left of the board.
  * Nothing is ever rotated: everyone reads the table the same way.
  */
 
@@ -52,7 +52,7 @@ export const tokenPileStep = 0.18
 export const stacksPanelSlot = -1
 /**
  * The same panel on the left of the musician: a musician in the right half of the table shows it there, as on its right
- * it would go under the player panels (Ludo, 23/11/2026).
+ * it would go out of the screen.
  */
 export const stacksPanelLeftSlot = -2
 export const isStacksPanelSlot = (id: unknown) => id === stacksPanelSlot || id === stacksPanelLeftSlot
@@ -65,49 +65,74 @@ const gap = 0.5
 const cardGap = 0.4
 export const cardPitch = cardWidth + cardGap
 const margin = 0.2
+/** The table is cut by this much at the top and at the bottom: what lies there has room to spare (review of Romain, 10/12/2026). */
+const yTrim = 0.5
 
 // ------------------------------------------------------------------ inside a player area: cm from the centre of the board, full size
 
-/** Contacts: the 4 piles above the board, each one centred on a tab of its top edge (BGA measures, % of the board width). */
-const contactTabs = [13.7, 37.7, 62, 86.3]
-export const contactX = (pile: number) => boardWidth * (contactTabs[pile - 1] / 100 - 0.5)
-export const contactsY = -boardHeight / 2 - 0.3 - cardHeight / 2
+/**
+ * The notches printed on the edges of the board, where the cards next to it go: one on the left for the discard of the
+ * turn, 4 at the top for the Contacts, two on the right for the partner musicians and apprentices. Each is a frame 0.5 cm
+ * deep (measured on the image), and the card overlaps it (review of Romain, 10/12/2026).
+ */
+const notchDepth = 0.5
+
+/** Contacts: the 4 piles above the board, each one centred on its notch of the top edge, every 7 cm (measured on the image). */
+export const contactX = (pile: number) => (pile - 2.5) * 7
+export const contactsY = -boardHeight / 2 + notchDepth - cardHeight / 2
 /** The owner sees the banner of each card under the top one, like on BGA (decision D8). */
 export const contactStep = 1.3
 
-/** The first player card and the cards discarded during the turn, in a column on the left of the board. */
+/** The draw pile, the first player card and the reserve of tokens, in a column on the left of the board. */
 export const leftColumnX = -boardWidth / 2 - gap - cardWidth / 2
+/**
+ * The first player card is in landscape: its right edge stays that of the column, as far from the Contacts, and it goes
+ * out of the table on the left (review of Romain, 10/12/2026).
+ */
+export const firstPlayerX = leftColumnX + cardWidth / 2 - cardHeight / 2
+/** The cards discarded during the turn, a pile over its notch of the left edge of the board. */
+export const turnDiscardX = -boardWidth / 2 + notchDepth - cardWidth / 2
 
 /**
- * Partner musicians on the right of the board, apprentices under them: each row in front of its label printed on the
- * right edge of the board, "Musiciens Partenaires" on the top half, "Apprentis Partenaires" on the bottom half.
+ * Partner musicians on the right of the board, apprentices under them: each row starts over its notch of the right edge of
+ * the board, "Musiciens Partenaires" on the top half, "Apprentis Partenaires" on the bottom half.
  */
-export const partnersX = boardWidth / 2 + gap + cardWidth / 2
+export const partnersX = boardWidth / 2 - notchDepth + cardWidth / 2
 /** Measured on the board: the centres of the two printed labels (Ludo: "encore descendre", 19/11/2026). */
 export const musiciansY = -4.2
 export const apprenticesY = 5.9
 
+/** The first player card lies just above the cards discarded during the turn, under the draw pile (review of Romain, 10/12/2026). */
+export const firstPlayerY = musiciansY - cardHeight / 2 - 0.7 - cardWidth / 2
+
 /**
  * The hand, fanned out over the printed help at the bottom of the board, too small to be read there (a click on the board
  * shows it large). The help starts at 67.5 % of the height of the board.
+ * It also uses the room on the left of the board, under the left column, and stops on the right before the buttons
+ * "Atelier" and "Conservation" (SequenceButtons). A large radius: the cards are hardly turned (review of Romain, 10/12/2026).
  */
 export const handY = 8.65
-export const handRadius = 100
-/** The fan stays within the width of the board. */
-export const handMaxAngle = 13
+export const handRadius = 200
+/** The buttons that choose the sequence of the turn, at the end of the lines of the help printed on the board (91.8 % of its width). */
+export const sequenceButtonX = boardWidth * (0.918 - 0.5)
+const handLeft = leftColumnX - cardWidth / 2
+const handRight = sequenceButtonX - 1.5
+export const handWidth = handRight - handLeft
+export const handX = (handLeft + handRight) / 2
+/** The fan stays within that width: the angle between its two outermost cards, in degrees. */
+const handHalfAngle = Math.asin((handWidth - cardWidth) / 2 / handRadius)
+export const handMaxAngle = (2 * handHalfAngle * 180) / Math.PI
 /** The lowest point of the fan: the corner of its outermost cards. */
-const handBottom = handY + cardHeight / 2 + 1
+const handBottom = handY + handRadius * (1 - Math.cos(handHalfAngle)) + (cardHeight / 2) * Math.cos(handHalfAngle) + (cardWidth / 2) * Math.sin(handHalfAngle)
 
-/** The reserve of tokens, on the left of the hand. */
-export const reserveY = 11.4
-/** The cards discarded during the turn stay above the reserve. */
-export const turnDiscardMaxGap = 4.5
+/**
+ * The reserve of tokens, in the left column, level with the row of the ducats, the woods and the studies of the board
+ * (59.7 % of its height; review of Romain, 10/12/2026).
+ */
+export const reserveY = (boardHeight * (59.7 - 50)) / 100
 
 /** The row of Contacts of Stradivarius and the packet of the draft, within the width of the board. */
 export const rowX = -boardWidth / 2 + cardWidth / 2
-
-const deepestContacts = (rules: Rules, player: PlayerColor) =>
-  Math.max(1, ...[1, 2, 3, 4].map((pile) => rules.material(MaterialType.CharacterCard).location(LocationType.Contacts).player(player).locationId(pile).length))
 
 // ------------------------------------------------------------------ players
 
@@ -144,35 +169,34 @@ export const masterBoardCenter: XYCoordinates = {
 const masterTop = masterBoardCenter.y - masterHeight / 2
 const masterRight = masterBoardCenter.x + masterWidth / 2
 
-/** The draw pile, under the right edge of the Master Luthier board, at the end of the row of the apprentices. */
-export const deckCenter: XYCoordinates = { x: masterRight - cardWidth / 2, y: apprenticesY }
+/** The draw pile, at the top of the left column, just above the first player card. */
+export const deckCenter: XYCoordinates = { x: leftColumnX, y: firstPlayerY - cardWidth / 2 - cardGap - cardHeight / 2 }
 
-/** The musicians stay under the Master Luthier board, the apprentices on the left of the draw pile. */
-export const musiciansMaxGap = masterRight - cardWidth / 2 - partnersX
-export const apprenticesMaxGap = deckCenter.x - cardPitch - partnersX
+/** The musicians and the apprentices stay under the Master Luthier board. */
+export const partnersMaxGap = masterRight - cardWidth / 2 - partnersX
 
 // ------------------------------------------------------------------ the table
 
-/** The table is exactly as large as what lies on it: only deep piles of Contacts, in steps for their owner, can make it grow. */
-export const tableBoundaries = (rules: Rules, viewer?: PlayerColor) => {
-  const displayed = getDisplayedPlayer(rules, viewer)
-  const depth = displayed === viewer ? deepestContacts(rules, displayed) - 1 : 0
-  return {
-    xMin: leftColumnX - cardWidth / 2 - margin,
-    xMax: masterRight + margin,
-    yMin: Math.min(masterTop, contactsY - cardHeight / 2 - depth * contactStep) - margin,
-    yMax: handBottom + margin
-  }
+/** The table never changes size: deep piles of Contacts are squeezed instead (contactsMaxGap; review of Romain, 10/12/2026). */
+export const tableBoundaries = {
+  // 1 cm more on the left, for the first player card that goes out of the column (review of Romain, 10/12/2026)
+  xMin: leftColumnX - cardWidth / 2 - margin - 1,
+  xMax: masterRight + margin,
+  yMin: masterTop - margin + yTrim,
+  yMax: handBottom + margin - yTrim
 }
 
+/** How far the steps of a pile of Contacts can go up: its last card stays on the table. */
+export const contactsMaxGap = contactsY - cardHeight / 2 - tableBoundaries.yMin
+
 /**
- * Where the panel of a player is, beyond the right edge of the table: the panels are drawn over the screen
- * (PlayerPanels), in a column from the player who looks at the table, 16 % of the height of the screen each.
+ * Where the panel of a player is, beyond the left edge of the table: the panels are drawn over the screen
+ * (PlayerPanels), in a column from the player who looks at the table, 20 % of the height of the screen each.
  */
 export const panelSpot = (rules: Rules, player: PlayerColor, viewer?: PlayerColor): XYCoordinates => {
   const players = tablePlayers(rules)
   const first = viewer === undefined ? 0 : Math.max(0, players.indexOf(viewer))
   const seat = (players.indexOf(player) - first + players.length) % players.length
-  const { xMax, yMin, yMax } = tableBoundaries(rules, viewer)
-  return { x: xMax + cardWidth, y: yMin + (yMax - yMin) * (0.1 + seat * 0.17) }
+  const { xMin, yMin, yMax } = tableBoundaries
+  return { x: xMin - cardWidth, y: yMin + (yMax - yMin) * (0.1 + seat * 0.215) }
 }

@@ -22,11 +22,11 @@ const popup = (key: string, position?: { x?: number; y?: number }) => ({
 const top = { y: -25 }
 
 /**
- * Every focus keeps a wide view, unless it says otherwise: room at the top of the screen for its popup, and on the right
+ * Every focus keeps a wide view, unless it says otherwise: room at the top of the screen for its popup, and on the left
  * for the player panels, which stand over the table; and a zoom moderate enough to see what is around (Ludo, 23/11/2026:
  * "le tutoriel est trop grossi et je ne vois pas tout et la carte musicien partenaire est cachée par les encadrés").
  */
-const focusMargin = { top: 10, bottom: 6, left: 10, right: 26 }
+const focusMargin = { top: 10, bottom: 6, left: 26, right: 10 }
 
 const roomForPopup = (steps: Step[]): Step[] =>
   steps.map((step) => {
@@ -137,7 +137,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     {
       // Under the partners: the Contacts are at the top
       popup: popup('board', { x: 34, y: 29 }),
-      focus: (game) => ({ staticItems: this.board(me), materials: [this.area(game)], margin: { top: 7, bottom: 0.5, left: 0.5, right: 22 } })
+      focus: (game) => ({ staticItems: this.board(me), materials: [this.area(game)], margin: { top: 7, bottom: 0.5, left: 22, right: 0.5 } })
     },
     {
       popup: popup('sheet-music', top),

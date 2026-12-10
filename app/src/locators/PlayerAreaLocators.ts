@@ -2,32 +2,36 @@ import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { DeckLocator, DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import {
-  apprenticesMaxGap,
   apprenticesY,
   boardWidth,
   cardHeight,
   cardPitch,
   cardRadius,
   cardWidth,
+  contactsMaxGap,
   contactStep,
   contactsY,
   contactX,
   handMaxAngle,
+  handWidth,
+  handX,
   handRadius,
   handY,
+  firstPlayerX,
+  firstPlayerY,
   leftColumnX,
   masterBoardCenter,
   masterHeight,
-  musiciansMaxGap,
+  partnersMaxGap,
   musiciansY,
   partnersX,
   playerBoardItem,
   reserveY,
   rowX,
-  turnDiscardMaxGap
+  turnDiscardX
 } from './TableLayout'
 import { cardHoverTransform } from './CardHover'
 
@@ -67,10 +71,10 @@ export const playerBoard = (location: Loc, context: Context): MaterialItem<Playe
 export class FirstPlayerLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  coordinates = { x: leftColumnX, y: contactsY }
+  coordinates = { x: firstPlayerX, y: firstPlayerY }
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
-    return cardHoverTransform(item, context)
+    return cardHoverTransform(item, context, { width: cardHeight, height: cardWidth })
   }
 }
 
@@ -78,13 +82,25 @@ export class FirstPlayerLocator extends Locator<PlayerColor, MaterialType, Locat
  * The 4 piles of Contacts. Their owner sees them in steps (the banner of each card under the top one), the others a pile.
  * A discard is spread there or a card of the hand swapped: dropped, or put with the button of the pile (PlayerBoardDescription).
  */
-export class ContactsLocator extends Locator<PlayerColor, MaterialType, LocationType> {
+export class ContactsLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
   locationDescription = cardDropArea()
+  /** A deep pile is squeezed: its steps never go out of the table. */
+  maxGap = { y: -contactsMaxGap }
 
   getCoordinates(location: Loc) {
-    return { x: contactX(location.id), y: contactsY }
+    return { x: contactX(location.id), y: contactsY, z: 0.6 }
+  }
+
+  /** The top card (x = 0) is the lowest and the highest one: each card under it is a step up. */
+  getGap(location: Loc, context: Context) {
+    return { y: isOwner(location, context) ? -contactStep : -0.05, z: -0.05 }
+  }
+
+  /** A card is dropped on the pile, not in the middle of its steps. */
+  getLocationCoordinates(location: Loc, context: Context, index = this.getLocationIndex(location, context)) {
+    return index === undefined ? this.getCoordinates(location) : super.getLocationCoordinates(location, context, index)
   }
 
   /**
@@ -95,35 +111,34 @@ export class ContactsLocator extends Locator<PlayerColor, MaterialType, Location
     return context.rules.material(MaterialType.CharacterCard).location(LocationType.Contacts).player(location.player).locationId(location.id).length
   }
 
-  getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
-    const { x = 0, y = 0 } = this.getCoordinates(item.location)
-    const depth = item.location.x ?? 0
-    const step = isOwner(item.location, context) ? contactStep : 0.05
-    return { x, y: y - depth * step, z: (10 - depth) * 0.05 }
+  getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
+    return cardHoverTransform(item, context)
   }
+}
+
+/** The cards discarded during the turn: a tidy pile over its notch of the board, above it (review of Romain, 10/12/2026). */
+export class TurnDiscardLocator extends DeckLocator<PlayerColor, MaterialType, LocationType> {
+  parentItemType = MaterialType.PlayerBoard
+  getParentItem = playerBoard
+  coordinates = { x: turnDiscardX, y: musiciansY, z: 0.1 }
+  locationDescription = cardDropArea()
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
     return cardHoverTransform(item, context)
   }
 }
 
-export class TurnDiscardLocator extends CardListLocator {
-  coordinates = { x: leftColumnX, y: musiciansY }
-  gap = { y: 1.5 }
-  maxGap = { y: turnDiscardMaxGap }
-}
-
 /** Beyond 5 musicians they overlap, each one over the next: their violins are on their right edge. */
 export class PartnerMusiciansLocator extends CardListLocator {
   coordinates = { x: partnersX, y: musiciansY, z: 1 }
   gap = { x: cardPitch, z: -0.05 }
-  maxGap = { x: musiciansMaxGap }
+  maxGap = { x: partnersMaxGap }
 }
 
 export class PartnerApprenticesLocator extends CardListLocator {
-  coordinates = { x: partnersX, y: apprenticesY }
+  coordinates = { x: partnersX, y: apprenticesY, z: 0.1 }
   gap = { x: cardPitch }
-  maxGap = { x: apprenticesMaxGap }
+  maxGap = { x: partnersMaxGap }
 }
 
 /**
@@ -154,14 +169,14 @@ export class ActivityTrackLocator extends Locator<PlayerColor, MaterialType, Loc
   }
 }
 
-/** The hand of the player displayed, fanned out over the printed help of the board: face down for the others. */
+/** The hand of the player displayed, fanned out over the printed help of the board and the room on its left: face down for the others. */
 export class PlayerHandLocator extends HandLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  coordinates = { x: 0, y: handY, z: 1 }
+  coordinates = { x: handX, y: handY, z: 1 }
   radius = handRadius
   maxAngle = handMaxAngle
-  locationDescription = new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: boardWidth, height: cardHeight, borderRadius: cardRadius })
+  locationDescription = new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: handWidth, height: cardHeight, borderRadius: cardRadius })
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
     const hover = cardHoverTransform(item, context)
@@ -193,7 +208,7 @@ export class StartingCardsLocator extends ListLocator<PlayerColor, MaterialType,
   }
 
   getCoordinates(location: Loc) {
-    if (location.player !== undefined) return { x: leftColumnX, y: musiciansY }
+    if (location.player !== undefined) return { x: turnDiscardX, y: musiciansY }
     return { x: masterBoardCenter.x - 2 * cardPitch, y: masterBoardCenter.y - masterHeight / 2 + 4.5 }
   }
 }
@@ -207,14 +222,19 @@ export class ReturnedTokensLocator extends PileLocator<PlayerColor, MaterialType
 }
 
 /**
- * The tokens not used yet, on the left of the hand: the Violin tokens above, the Lutherie tokens under them, each in a
+ * The tokens not used yet, on the left of the board: the Violin tokens on the left, the Lutherie tokens on their right, each in a
  * tidy pile with the number left written on its top token (Ludo, 23/11/2026; see reserveNumber in Material).
  */
 export class ReserveLocator extends PileLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
   coordinates = { x: leftColumnX, y: reserveY }
-  radius = 0.15
+  radius = 0.6
+  /**
+   * No limit: the framework counts the tokens of both piles together, and beyond its default limit of 20 it stopped
+   * drawing them all, as none has an x (the piles disappeared once a help dialog had been opened, 10/12/2026).
+   */
+  limit = undefined
   /** Not turned: the number written on the top token stays straight. */
   maxAngle = 0
 
@@ -224,12 +244,12 @@ export class ReserveLocator extends PileLocator<PlayerColor, MaterialType, Locat
 
   getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
     const { x = 0, y = 0, z = 0 } = super.getItemCoordinates(item, context)
-    return { x, y: y + (context.type === MaterialType.ViolinToken ? -1 : 1) * reserveGap, z }
+    return { x: x + (context.type === MaterialType.ViolinToken ? -1 : 1) * reserveGap, y, z }
   }
 }
 
-/** Half the distance between the pile of Violin tokens and the pile of Lutherie tokens of the reserve, close together (Ludo, 23/11/2026). */
-const reserveGap = 1.1
+/** Half the distance between the pile of Violin tokens and the pile of Lutherie tokens of the reserve: apart and spread, within the width of the column (review of Romain, 10/12/2026). */
+const reserveGap = 1.6
 
 // ------------------------------------------------------------------ on the board (% of the board, measured on BGA)
 

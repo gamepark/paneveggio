@@ -9,15 +9,18 @@ import { computeScore, currentScore, stradivariusScore } from '@gamepark/paneveg
 import { activityLevel, stradivarius } from '@gamepark/paneveggio/logic/Solo'
 import { Table } from '@gamepark/paneveggio/logic/Table'
 import { MaterialMove, MaterialMoveBuilder, MaterialRules } from '@gamepark/rules-api'
+import { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { CardBack, Ducat, lutherieImages, Note, PanelBackground, Star, Study, violinImages, Wood } from '../images/Images'
 import { useTranslation } from 'react-i18next'
 import { targetArea } from '../locators/AreaOwner'
 import { getDisplayedPlayer } from '../locators/TableLayout'
+import { ink, parchment } from '../theme'
 
 /**
+ * The panels are in a column on the left of the screen (review of Romain, 10/12/2026).
  * A click on a panel displays that player area large (decision of 19/11/2026). The panel of the area displayed large
- * is outlined; the others show an eye.
+ * is outlined; an eye button sticks out from under each of the others.
  * While the player can play in the area of another player (restore or craft a violin there, swap a Contact…), the panel of
  * that player glows: their area is not displayed (Ludo, 04/12/2026).
  * Counters (decision D6, as on BGA): the score, then violins crafted /12, ducats, studies, woods in stock, cards in hand,
@@ -41,11 +44,12 @@ export const PlayerPanels = () => {
   const over = rules.isOver()
   const targets = new Set(legalMoves.map((move) => targetArea(move, context)))
   const isTarget = (player: PlayerColor) => player !== me && player !== displayed && targets.has(player)
+  const display = (player: PlayerColor) => play(MaterialMoveBuilder.changeView(player), { transient: true })
 
   return createPortal(
     <>
       {players.map((player, index) => (
-        <div key={player.id} css={panelPosition(index)}>
+        <PanelSlot key={player.id} index={index} onView={player.id !== displayed ? () => display(player.id) : undefined}>
           <StyledPlayerPanel
             player={player}
             activeRing
@@ -60,28 +64,40 @@ export const PlayerPanels = () => {
             ]}
             countersPerLine={3}
             backgroundImage={PanelBackground}
-            onClick={() => play(MaterialMoveBuilder.changeView(player.id), { transient: true })}
+            onClick={() => display(player.id)}
             css={[clickable, player.id === displayed && displayedPanel, isTarget(player.id) && targetPanel]}
           />
-          {player.id !== displayed && <FontAwesomeIcon icon={faEye} css={eye} />}
-        </div>
+        </PanelSlot>
       ))}
       {bot !== undefined && (
-        <div css={panelPosition(players.length)}>
-          <StradivariusPanel bot={bot} displayed={bot === displayed} target={isTarget(bot)} onClick={() => play(MaterialMoveBuilder.changeView(bot), { transient: true })} />
-          {bot !== displayed && <FontAwesomeIcon icon={faEye} css={eye} />}
-        </div>
+        <PanelSlot index={players.length} onView={bot !== displayed ? () => display(bot) : undefined}>
+          <StradivariusPanel bot={bot} displayed={bot === displayed} target={isTarget(bot)} onClick={() => display(bot)} />
+        </PanelSlot>
       )}
     </>,
     root
   )
 }
 
+/** The place of a panel in the column, and the eye button under it when its area is not the one displayed. */
+const PanelSlot = ({ index, onView, children }: { index: number; onView?: () => void; children: ReactNode }) => (
+  <div css={panelPosition(index)}>
+    {children}
+    {onView && (
+      <button css={eye} onClick={onView}>
+        <FontAwesomeIcon icon={faEye} />
+      </button>
+    )}
+  </div>
+)
+
+/** The panels are far enough apart for the eye button of each one (TableLayout.panelSpot follows the same column). */
 const panelPosition = (index: number) => css`
   position: absolute;
-  right: 1em;
-  top: ${8.5 + index * 16}em;
+  left: 1em;
+  top: ${8.5 + index * 20}em;
   width: 28em;
+  isolation: isolate;
 `
 
 /**
@@ -176,12 +192,23 @@ const targetPanel = css`
   animation: ${targetPulse} 0.8s ease-in-out infinite alternate;
 `
 
+/** A tab behind the panel: only its bottom, with the eye, sticks out. */
 const eye = css`
   position: absolute;
-  left: -2.2em;
-  top: 50%;
-  transform: translateY(-50%);
+  z-index: -1;
+  right: 1em;
+  top: calc(100% - 1.5em);
+  width: 3em;
+  padding: 1.6em 0 0.2em;
   font-size: 1.6em;
-  color: white;
-  pointer-events: none;
+  line-height: 1;
+  color: ${ink};
+  background: ${parchment};
+  border: none;
+  border-radius: 0 0 0.6em 0.6em;
+  box-shadow: 0 0 0.3em black;
+  cursor: pointer;
+  &:hover {
+    padding-bottom: 0.4em;
+  }
 `

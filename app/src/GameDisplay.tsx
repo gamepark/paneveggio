@@ -2,26 +2,57 @@ import { css } from '@emotion/react'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { DevToolsHub, GameTable, GameTableNavigation, usePlayerId, useRules } from '@gamepark/react-game'
+import { DevToolsHub, GameTable, GameTableNavigation, useRules } from '@gamepark/react-game'
 import { MaterialRules } from '@gamepark/rules-api'
 import { tableBoundaries } from './locators/TableLayout'
+import { gold, ink, parchment, wood, woodDark } from './theme'
 import { PlayerPanels } from './panels/PlayerPanels'
 
 export function GameDisplay() {
   const rules = useRules<MaterialRules<PlayerColor, MaterialType, LocationType>>()
-  const player = usePlayerId<PlayerColor>()
   if (!rules) return null
-  const margin = { top: 7, left: 0, right: 30, bottom: 0 }
+  const margin = { top: 7, left: 30, right: 0, bottom: 0 }
   return (
     <>
-      <GameTable {...tableBoundaries(rules, player)} margin={margin} css={process.env.NODE_ENV === 'development' && tableBorder}>
-        <GameTableNavigation />
+      <GameTable {...tableBoundaries} margin={margin} css={process.env.NODE_ENV === 'development' && tableBorder}>
+        <GameTableNavigation css={navigation} />
         <PlayerPanels />
         {process.env.NODE_ENV === 'development' && <DevToolsHub fabBottom="calc(5em)" />}
       </GameTable>
     </>
   )
 }
+
+/**
+ * The zoom buttons, at the bottom right of the screen: parchment discs in a wooden frame, as the
+ * dialogs. The selector is doubled to win over the style of the framework.
+ */
+const navigation = css`
+  && {
+    top: auto;
+    left: auto;
+    bottom: 1em;
+    right: 1em;
+    gap: 0.8em;
+  }
+  && button {
+    color: ${ink};
+    background: ${parchment};
+    border: 0.08em solid ${wood};
+    box-shadow:
+      0 0 0 0.04em ${gold},
+      0 0.08em 0.2em ${woodDark};
+    filter: none;
+    &:disabled {
+      color: #85735c;
+      border-color: #85735c;
+      background: #d9c293;
+    }
+    &:not(:disabled):active {
+      background: #e6d3ad;
+    }
+  }
+`
 
 const tableBorder = css`
   border: 1px solid white;

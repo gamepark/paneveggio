@@ -54,8 +54,7 @@ export const isMusicianTarget = (context: ItemCtx) => {
 
 /** The card is in the right half of the table. */
 export const isOnRightOfTable = (item: Item, context: ItemCtx) => {
-  const table = tableBoundaries(context.rules, context.player)
-  return cardOnTable(item, context).x > (table.xMin + table.xMax) / 2
+  return cardOnTable(item, context).x > (tableBoundaries.xMin + tableBoundaries.xMax) / 2
 }
 
 /** How far a span has to move along one axis to lie between `min` and `max`: nothing when it already does. */
@@ -65,13 +64,13 @@ const pushInside = (center: number, half: number, min: number, max: number): num
  * The transform of a hovered card. A card near the edge of the table is pushed back inside it. A face-down card is not
  * enlarged: it would only show a bigger back.
  */
-export const cardHoverTransform = (item: Item, context: ItemCtx): string[] => {
+export const cardHoverTransform = (item: Item, context: ItemCtx, { width, height } = { width: cardWidth, height: cardHeight }): string[] => {
   if (context.type === MaterialType.CharacterCard && item.id === undefined) return []
   if (isMusicianTarget(context)) return []
   const { x, y } = cardOnTable(item, context)
-  const table = tableBoundaries(context.rules, context.player)
-  const dx = pushInside(x, (cardWidth * hoverScale) / 2, table.xMin, table.xMax)
-  const dy = pushInside(y, (cardHeight * hoverScale) / 2, table.yMin, table.yMax)
+  const table = tableBoundaries
+  const dx = pushInside(x, (width * hoverScale) / 2, table.xMin, table.xMax)
+  const dy = pushInside(y, (height * hoverScale) / 2, table.yMin, table.yMax)
   return [`translate3d(${dx}em, ${dy}em, ${hoverHeight}em)`, `scale(${hoverScale})`]
 }
 

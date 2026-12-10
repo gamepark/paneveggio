@@ -39,7 +39,7 @@ node scripts/prepare-images.mjs <publisher folder>/misc/sources/elements
 |---------------|---------|
 | `cards/characters/{fr,en}/<nn>.webp` | 75 character cards, `nn` = printed number 01–75: per affiliation, 10 musicians then 5 apprentices (Wood 01–15, Study 16–30, Crafting 31–45, Relation 46–60, Restoration 61–75) |
 | `cards/starters/{fr,en}/<deck>.webp` | 5 starting cards: `study` (file 76), `wood` (77), `relation` (78), `crafting` (79), `restoration` (80) |
-| `cards/first-player.webp` | First player card |
+| `cards/first-player.webp` | First player card, turned a quarter to the right (landscape, its title upright) |
 | `cards/back.webp` | Card back (draw pile) |
 | `boards/player-{fr,en}.webp` | Player board |
 | `boards/solo/<level>-{fr,en}.webp` | Stradivarius boards: `pianissimo`, `piano`, `forte`, `fortissimo` |

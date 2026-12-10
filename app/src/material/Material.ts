@@ -190,10 +190,11 @@ class FrenchStartingCardDescription extends StartingCardDescription {
   images = startingImagesFr
 }
 
+/** The first player card lies in landscape, the way its title reads. */
 class FirstPlayerCardDescription extends CardDescription<PlayerColor, MaterialType, LocationType> {
   help = FirstPlayerCardHelp
-  width = cardWidth
-  height = cardHeight
+  width = cardHeight
+  height = cardWidth
   borderRadius = cardRadius
   image = FirstPlayerCard
 }

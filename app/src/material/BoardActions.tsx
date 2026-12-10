@@ -6,7 +6,7 @@ import { isCustomMoveType, MaterialMove, MaterialRules } from '@gamepark/rules-a
 import { useTranslation } from 'react-i18next'
 import { faMusic } from '@fortawesome/free-solid-svg-icons'
 import { ActionCrafting } from '../images/Images'
-import { boardHeight, boardWidth } from '../locators/TableLayout'
+import { boardHeight, sequenceButtonX } from '../locators/TableLayout'
 import { MenuButton } from './MenuButton'
 import { gold, goldLight, wood, woodDark, woodLight } from '../theme'
 
@@ -54,7 +54,7 @@ export const SequenceButtons = ({ moves }: { moves: MaterialMove[] }) => (
           labelVisible
           size={2.2}
           label={`board.action.${workshop ? 'workshop' : 'conservation'}`}
-          x={boardWidth * (0.918 - 0.5)}
+          x={sequenceButtonX}
           y={boardHeight * ((workshop ? 0.758 : 0.901) - 0.5)}
         />
       )
