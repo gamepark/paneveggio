@@ -4,14 +4,15 @@ import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PlayerColor } from '../PlayerColor'
 import { RuleId } from '../rules/RuleId'
-import { GameMaterial, MAX_QUALITY, Table } from './Table'
+import { GameMaterial, MAX_QUALITY, moveTogether, Table } from './Table'
 
 type Move = MaterialMove<PlayerColor, MaterialType, LocationType, RuleId>
 
 export const resourceLocation = (resource: Resource) => (resource === Resource.Ducat ? LocationType.Ducats : LocationType.Studies)
 
 /**
- * Plans the moves of the Lutherie tokens of a player, several at a time. The moves are only played after they are all
+ * Plans the moves of the Lutherie tokens of a player, several at a time: the tokens that go together from a place to
+ * another move at once. The moves are only played after they are all
  * computed: the bank remembers which token went where, so that a token is never used twice, and a token that has just
  * been paid back into the reserve can be used again.
  *
@@ -23,7 +24,7 @@ export class Bank {
   private readonly pools: Map<LocationType, number[]>
 
   constructor(
-    private readonly game: GameMaterial,
+    game: GameMaterial,
     readonly player: PlayerColor
   ) {
     this.table = new Table(game)
@@ -48,7 +49,7 @@ export class Bank {
     const tokens = source.splice(0, Math.min(n, source.length))
     this.pools.get(to)!.push(...tokens)
     const location = to === LocationType.HelpArea ? { type: to } : { type: to, player: this.player }
-    return this.table.lutheries.index(tokens).moveItems(location)
+    return moveTogether(this.table.lutheries.index(tokens), location)
   }
 
   /** Gain n ducats or n studies, at most what the reserve holds. */
@@ -93,12 +94,9 @@ export class Bank {
     return this.count(LocationType.Ducats) ? this.pay(Resource.Ducat, 1) : this.pay(Resource.Study, 1)
   }
 
-  /** Put a token of the reserve on top of a pile (wood or violin). */
-  stack(violin: number, quality: number): Move[] {
-    if (quality >= MAX_QUALITY) return []
-    const source = this.pools.get(LocationType.Reserve)!
-    const token = source.shift()
-    if (token === undefined) return []
-    return [this.game.material(MaterialType.LutherieToken).index(token).moveItem({ type: LocationType.OnViolin, parent: violin })]
+  /** Put n tokens of the reserve on top of a pile (wood or violin) of this quality, at most up to the quality 4. */
+  stack(violin: number, quality: number, n = 1): Move[] {
+    const tokens = this.pools.get(LocationType.Reserve)!.splice(0, Math.max(0, Math.min(n, MAX_QUALITY - quality)))
+    return moveTogether(this.table.lutheries.index(tokens), { type: LocationType.OnViolin, parent: violin })
   }
 }

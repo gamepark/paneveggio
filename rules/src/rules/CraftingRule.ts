@@ -4,7 +4,6 @@ import { Resource } from '../material/CustomMoveType'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { SlotBonus } from '../material/SlotBonus'
-import { MAX_QUALITY } from '../logic/Table'
 import { PlayerColor } from '../PlayerColor'
 import { RuleId } from './RuleId'
 import { effectTask, EffectType, task, Task } from './Task'
@@ -45,10 +44,7 @@ export class CraftingRule extends TaskRule {
       moves.push(this.table.topToken(violin).moveItem({ type: LocationType.Reserve, player }))
       quality--
     }
-    for (let i = 0; i < (this.task.qualityPlus ?? 0); i++) {
-      moves.push(...bank.stack(violin, quality))
-      quality = Math.min(quality + 1, MAX_QUALITY)
-    }
+    moves.push(...bank.stack(violin, quality, this.task.qualityPlus ?? 0))
     return [...moves, ...this.next(...this.slotBonus(musicians[card.id].slots[move.location.id as number], violin))]
   }
 

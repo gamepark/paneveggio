@@ -1,4 +1,5 @@
 import { isMoveItemType, ItemMove } from '@gamepark/rules-api'
+import { moveTogether } from '../logic/Table'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PlayerColor } from '../PlayerColor'
@@ -36,15 +37,16 @@ export class SpreadDiscardsRule extends TaskRule {
    * "Procédez à l'usure de tous vos violons" (RULES p. 14): the top Lutherie token of each violin of the player on a
    * musician is removed. Theirs goes back to their reserve; the one of an opponent goes back to its owner, who will make
    * it a ducat or a study (D2). A violin without any Lutherie token is broken: the Violin token goes back to the reserve.
+   * The tokens that go to the same place move at once.
    */
   wear(): Move[] {
     const player = this.player
     const violins = this.table.violinsOnCards.id(player)
     return [
-      ...this.table
-        .topTokens(violins)
-        .moveItems<PlayerColor>((token) => (token.id === player ? { type: LocationType.Reserve, player } : { type: LocationType.ReturnedTokens, player: token.id })),
-      ...violins.filter((_, violin) => !this.table.tokensOn(violin).length).moveItems({ type: LocationType.Reserve, player })
+      ...moveTogether<PlayerColor>(this.table.topTokens(violins), (token) =>
+        token.id === player ? { type: LocationType.Reserve, player } : { type: LocationType.ReturnedTokens, player: token.id }
+      ),
+      ...moveTogether(violins.filter((_, violin) => !this.table.tokensOn(violin).length), { type: LocationType.Reserve, player })
     ]
   }
 }

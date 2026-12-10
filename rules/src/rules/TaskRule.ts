@@ -6,7 +6,7 @@ import { MaterialType } from '../material/MaterialType'
 import { Memory } from '../material/Memory'
 import { Bank } from '../logic/Bank'
 import { SheetMusic } from '../logic/SheetMusic'
-import { HAND_LIMIT, MAX_APPRENTICES, MAX_QUALITY, Table } from '../logic/Table'
+import { HAND_LIMIT, MAX_APPRENTICES, MAX_QUALITY, moveTogether, Table } from '../logic/Table'
 import { PlayerColor } from '../PlayerColor'
 import { RuleId } from './RuleId'
 import { EffectType, Task, task } from './Task'
@@ -74,16 +74,14 @@ export abstract class PaneveggioTurnRule extends PlayerTurnRule<PlayerColor, Mat
    * Heritage of the violins on a musician (Conservation, musician taken back, Somis n°10): each violin goes to the
    * Heritage of its owner, on the space of the Prestige of the musician; its Lutherie tokens go back to their owners,
    * the top one first, waiting to become ducats or studies (D2). Optionally only the violins of one player.
+   * The tokens, then the violins, of a same player move at once.
    */
   heritageMoves(card: number, owner?: PlayerColor): Move[] {
     const prestige = getPrestige(this.table.cardId(card))
     const violins = this.table.violinsOnCard(card).id<PlayerColor>((color) => owner === undefined || color === owner)
     return [
-      ...this.table
-        .tokensOnPiles(violins)
-        .sort((item) => -item.location.x!)
-        .moveItems<PlayerColor>((item) => ({ type: LocationType.ReturnedTokens, player: item.id })),
-      ...violins.moveItems<PlayerColor>((item) => ({ type: LocationType.Heritage, player: item.id, id: prestige }))
+      ...moveTogether<PlayerColor>(this.table.tokensOnPiles(violins).sort((item) => -item.location.x!), (item) => ({ type: LocationType.ReturnedTokens, player: item.id })),
+      ...moveTogether<PlayerColor>(violins, (item) => ({ type: LocationType.Heritage, player: item.id, id: prestige }))
     ]
   }
 }

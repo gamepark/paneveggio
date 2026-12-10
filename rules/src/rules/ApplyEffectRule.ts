@@ -1,6 +1,5 @@
 import { Resource } from '../material/CustomMoveType'
 import { LocationType } from '../material/LocationType'
-import { MAX_QUALITY } from '../logic/Table'
 import { actionTasks, endOfTurnEffect, relationEffect } from './CardEffects'
 import { Effect, EffectType } from './Task'
 import { Move, TaskRule } from './TaskRule'
@@ -62,11 +61,6 @@ export class ApplyEffectRule extends TaskRule {
     const violin = this.table.violinReserve(player).limit(1)
     if (effect.quality < 1 || !money.length || !violin.length) return []
     const bank = this.bank()
-    const moves: Move[] = [...bank.pay(price, 1), violin.moveItem({ type: LocationType.WoodStock, player })]
-    const index = violin.getIndex()
-    for (let quality = 1; quality < Math.min(effect.quality, MAX_QUALITY); quality++) {
-      moves.push(...bank.stack(index, quality))
-    }
-    return moves
+    return [...bank.pay(price, 1), violin.moveItem({ type: LocationType.WoodStock, player }), ...bank.stack(violin.getIndex(), 1, effect.quality - 1)]
   }
 }

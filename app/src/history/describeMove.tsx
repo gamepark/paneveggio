@@ -10,7 +10,7 @@ import { RuleId } from '@gamepark/paneveggio/rules/RuleId'
 import { isEndTriggered, VIOLINS_TO_END } from '@gamepark/paneveggio/rules/StartTurn'
 import { Task } from '@gamepark/paneveggio/rules/Task'
 import { MoveComponentContext } from '@gamepark/react-game'
-import { isCustomMove, isMoveItem, isStartRule, MaterialGame, MaterialMove, MoveItem } from '@gamepark/rules-api'
+import { isCustomMove, isMoveItem, isMoveItemsAtOnce, isStartRule, ItemMoveType, MaterialGame, MaterialMove, MoveItem, MoveKind } from '@gamepark/rules-api'
 import { ReactElement } from 'react'
 import { CardText, PlayerText } from './LogParts'
 
@@ -77,21 +77,31 @@ export const describeMove = (move: Move, context: LogContext): MoveDescription |
     }
   }
 
-  if (!isMoveItem(move)) return undefined
-  switch (move.itemType) {
+  // Items moved at once (tokens gained or paid, violins that go to the Heritage together): written down once, as the
+  // move of the first one, with their number.
+  const moved = singleMoves(move)
+  const first = moved[0]
+  if (!isMoveItem(first)) return undefined
+  switch (first.itemType) {
     case MaterialType.CharacterCard:
-      return cardMove(move, rules, context)
+      return cardMove(first, rules, context)
     case MaterialType.ViolinToken:
-      return violinMove(move, rules, context)
+      return violinMove(first, moved.length, rules, context)
     case MaterialType.LutherieToken:
-      return lutherieMove(move, rules, context)
+      return lutherieMove(first, rules, context)
     case MaterialType.NoteToken:
-      if (move.location.type !== LocationType.ActivityTrack) return undefined
-      return { code: 'log.stradivarius.activity', values: { level: move.location.x }, depth: 1, player: bot }
+      if (first.location.type !== LocationType.ActivityTrack) return undefined
+      return { code: 'log.stradivarius.activity', values: { level: first.location.x }, depth: 1, player: bot }
     default:
       return undefined
   }
 }
+
+/** The moves of one item a move stands for: one for each item moved at once. */
+const singleMoves = (move: Move): Move[] =>
+  isMoveItemsAtOnce(move)
+    ? move.indexes.map((itemIndex) => ({ kind: MoveKind.ItemMove, type: ItemMoveType.Move, itemType: move.itemType, itemIndex, location: move.location }))
+    : [move]
 
 /** The player ends their turn with their 12 violins made, and nobody had triggered the end before [H4]. */
 const triggersTheEnd = (rules: PaneveggioRules, player: PlayerColor) =>
@@ -148,7 +158,7 @@ const cardMove = (move: MoveItem<PlayerColor, MaterialType, LocationType>, rules
   }
 }
 
-const violinMove = (move: MoveItem<PlayerColor, MaterialType, LocationType>, rules: PaneveggioRules, context: LogContext): MoveDescription | undefined => {
+const violinMove = (move: MoveItem<PlayerColor, MaterialType, LocationType>, n: number, rules: PaneveggioRules, context: LogContext): MoveDescription | undefined => {
   const violin = rules.material(MaterialType.ViolinToken).getItem<PlayerColor>(move.itemIndex)
   const owner = <PlayerText player={violin.id} />
   const from = violin.location.type
@@ -162,11 +172,11 @@ const violinMove = (move: MoveItem<PlayerColor, MaterialType, LocationType>, rul
       return { code: 'log.craft', values: { quality }, components: { player: owner, card: card(rules, to.parent!) }, depth: 1 }
     }
     case LocationType.Heritage:
-      if (from === LocationType.MusicianSlot) return { code: 'log.heritage', values: { level: to.id }, components: { player: owner }, depth: 1 }
+      if (from === LocationType.MusicianSlot) return { code: 'log.heritage', values: { n, level: to.id }, components: { player: owner }, depth: 1 }
       if (from === LocationType.Heritage) return { code: 'log.valorize', values: { level: to.id }, components: { player: owner }, depth: 1 }
       return { code: 'log.heritage-new', values: { level: to.id }, components: { player: owner }, depth: 1 }
     case LocationType.Reserve:
-      if (from === LocationType.MusicianSlot) return { code: 'log.broken', components: { player: owner }, depth: 1 }
+      if (from === LocationType.MusicianSlot) return { code: 'log.broken', values: { n }, components: { player: owner }, depth: 1 }
       if (from === LocationType.Heritage) return { code: 'log.recycle', components: { player: owner }, depth: 1 }
       return undefined
     default:
@@ -218,17 +228,18 @@ const lutherieMove = (move: MoveItem<PlayerColor, MaterialType, LocationType>, r
   return undefined
 }
 
-/** The moves of the action, from this one on. */
+/** The moves of the action, from this one on, item by item (see singleMoves). */
 const movesFromHere = (context: LogContext): Move[] => {
   const index = context.consequenceIndex
-  return index === undefined ? [context.action.move, ...context.action.consequences] : context.action.consequences.slice(index)
+  const moves = index === undefined ? [context.action.move, ...context.action.consequences] : context.action.consequences.slice(index)
+  return moves.flatMap(singleMoves)
 }
 
 const isFirstOfRow = (context: LogContext, belongs: (move: Move) => boolean) => {
   const index = context.consequenceIndex
   if (index === undefined) return true
   const previous = index === 0 ? context.action.move : context.action.consequences[index - 1]
-  return !belongs(previous)
+  return !singleMoves(previous).some(belongs)
 }
 
 const rowLength = (context: LogContext, belongs: (move: Move) => boolean) => {
@@ -243,6 +254,7 @@ const rowLength = (context: LogContext, belongs: (move: Move) => boolean) => {
 /** The Lutherie tokens put on a Violin token right after it moves: the quality it gets (a wood bought, a free violin). */
 const tokensStacked = (violin: number, context: LogContext) => {
   let n = 0
+  // The move of the Violin token is the first one from here: the tokens come after it.
   for (const next of movesFromHere(context).slice(1)) {
     if (isMoveItem(next) && next.itemType === MaterialType.LutherieToken && next.location.type === LocationType.OnViolin && next.location.parent === violin) n++
     else if (n > 0 || !(isMoveItem(next) && next.itemType === MaterialType.LutherieToken)) break

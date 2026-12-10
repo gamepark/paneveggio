@@ -1,4 +1,5 @@
-import { Material, MaterialItem } from '@gamepark/rules-api'
+import { ItemMove, Location, Material, MaterialItem } from '@gamepark/rules-api'
+import { isEqual, uniqWith } from 'es-toolkit'
 import { getPrestige, isApprentice, isMusician, musicians } from '../material/CharacterCard'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
@@ -218,6 +219,22 @@ export class Table {
   get deck() {
     return this.cards.location(LocationType.Deck)
   }
+}
+
+type Items = Material<PlayerColor, MaterialType, LocationType>
+type Place = Location<PlayerColor, LocationType>
+
+/**
+ * Items moved together: a single move for all those that go to the same place, in the order of the items, instead of a
+ * move for each item. `to` is the place of every item, or gives the place of each one.
+ */
+export const moveTogether = <Id = any>(items: Items, to: Place | ((item: MaterialItem<PlayerColor, LocationType, Id>, index: number) => Place)): ItemMove<PlayerColor, MaterialType, LocationType>[] => {
+  const placeOf = (item: MaterialItem<PlayerColor, LocationType>, index: number) => (typeof to === 'function' ? to(item as MaterialItem<PlayerColor, LocationType, Id>, index) : to)
+  const places = uniqWith(items.entries.map(([index, item]) => placeOf(item, index)), isEqual)
+  return places.map((place) => {
+    const group = items.filter((item, index) => isEqual(placeOf(item, index), place))
+    return group.length > 1 ? group.moveItemsAtOnce(place) : group.moveItem(place)
+  })
 }
 
 export const isMusicianItem = (item: MaterialItem<PlayerColor, LocationType, number>) => isMusician(item.id)

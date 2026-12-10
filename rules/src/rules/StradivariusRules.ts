@@ -4,7 +4,7 @@ import { Resource } from '../material/CustomMoveType'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { activityLevel, APPRENTICE_COST, DeckDraw, MAX_ACTIVITY, soloLevel, STRADIVARIUS_MUSICIANS, turnOrder } from '../logic/Solo'
-import { MAX_APPRENTICES, MAX_QUALITY } from '../logic/Table'
+import { MAX_APPRENTICES, MAX_QUALITY, moveTogether } from '../logic/Table'
 import { SoloLevel } from '../PaneveggioOptions'
 import { PlayerColor } from '../PlayerColor'
 import { RuleId } from './RuleId'
@@ -174,10 +174,7 @@ export class SetupStradivariusRule extends StradivariusRule {
 export class StradivariusTurnRule extends StradivariusRule {
   onRuleStart(): Move[] {
     const bot = this.player
-    const moves: Move[] = this.table
-      .returnedTokens(bot)
-      .getIndexes()
-      .map((token) => this.table.lutheries.index(token).moveItem({ type: LocationType.Studies, player: bot }))
+    const moves: Move[] = moveTogether(this.table.returnedTokens(bot), { type: LocationType.Studies, player: bot })
     const conservation = this.reachableMusician(this.activity + 1) !== undefined || this.bareViolins.length > 0 || !this.makingTarget()
     moves.push(this.startRule(conservation ? RuleId.StradivariusConservation : RuleId.StradivariusWorkshop))
     return moves
@@ -213,11 +210,10 @@ export class StradivariusConservationRule extends StradivariusRule {
     const tokensTo = this.level === SoloLevel.Fortissimo ? LocationType.Studies : LocationType.Ducats
     const violins = this.table.violinsOnCards.id(bot)
     moves.push(
-      ...this.table
-        .tokensOnPiles(violins)
-        .sort((item) => -item.location.x!)
-        .moveItems<PlayerColor>((token) => (token.id === bot ? { type: tokensTo, player: bot } : { type: LocationType.ReturnedTokens, player: token.id })),
-      ...violins.moveItems((_, violin) => ({ type: LocationType.Heritage, player: bot, id: this.table.prestige(violin) }))
+      ...moveTogether<PlayerColor>(this.table.tokensOnPiles(violins).sort((item) => -item.location.x!), (token) =>
+        token.id === bot ? { type: tokensTo, player: bot } : { type: LocationType.ReturnedTokens, player: token.id }
+      ),
+      ...moveTogether(violins, (_, violin) => ({ type: LocationType.Heritage, player: bot, id: this.table.prestige(violin) }))
     )
     heritage.push(...violins.getIndexes().map((index) => ({ index, level: this.table.prestige(index) })))
     heritage.sort((a, b) => a.index - b.index)
@@ -402,16 +398,20 @@ export class StradivariusEndOfTurnRule extends StradivariusRule {
       }
     })
 
+    // The wear, as for a player (SpreadDiscardsRule): the tokens that go to the same place move at once.
+    const reserve = { type: LocationType.Reserve, player: bot }
+    const worn = this.table.violinsOnCards.id(bot)
+    moves.push(
+      ...moveTogether<PlayerColor>(this.table.topTokens(worn), (token) => (token.id === bot ? reserve : { type: LocationType.ReturnedTokens, player: token.id })),
+      ...moveTogether(worn.filter((_, violin) => !this.table.tokensOn(violin).length), reserve)
+    )
     for (const violin of violins.filter((violin) => violin.owner === bot)) {
       const top = this.table.topToken(violin.index)
       if (!top.length) {
-        moves.push(this.table.violins.index(violin.index).moveItem({ type: LocationType.Reserve, player: bot }))
         violin.broken = true
         continue
       }
-      const owner = top.getItem<PlayerColor>()!.id
-      moves.push(top.moveItem(owner === bot ? { type: LocationType.Reserve, player: bot } : { type: LocationType.ReturnedTokens, player: owner }))
-      if (owner === bot) bank.deposit(LocationType.Reserve, top.getIndex())
+      if (top.getItem<PlayerColor>()!.id === bot) bank.deposit(LocationType.Reserve, top.getIndex())
       violin.tokens--
     }
 
