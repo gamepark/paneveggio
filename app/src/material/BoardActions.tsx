@@ -66,15 +66,13 @@ const getAction = (move: MaterialMove, rule?: RuleId): string | undefined => {
   if (isCustomMoveType(CustomMoveType.EndTurn)(move)) return 'end-turn'
   if (isCustomMoveType(CustomMoveType.Pass)(move)) {
     switch (rule) {
-      // Skipping an action stays in the header.
-      case RuleId.PlayAction:
-        return undefined
       case RuleId.Conservation:
       case RuleId.FinalSheetMusic:
       case RuleId.FinalApprentices:
         return 'done'
+      // Passing or skipping an action stays in the header.
       default:
-        return 'pass'
+        return undefined
     }
   }
   return undefined

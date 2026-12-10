@@ -17,7 +17,7 @@ import { createElement, Fragment } from 'react'
 import { bandPosition } from '../locators/MasterBoardLayout'
 import { SequenceButtons } from './BoardActions'
 import { BoardCorner } from './BoardCorner'
-import { CardAction, CardMenu, PlaceButton, SlotButton } from './CardMenu'
+import { CardAction, CardMenu, PlaceButton, SlotButton, slotButtonReach, slotButtonSize } from './CardMenu'
 import { CharacterCardHelp } from './CharacterCardHelp'
 import { getCardAction } from './getCardAction'
 import { HelpMenu } from './HelpMenu'
@@ -26,6 +26,7 @@ import { FirstPlayerCardHelp, LutherieTokenHelp, MasterBoardHelp, NoteTokenHelp,
 import { NoteMenu, ShiftMenu } from './NoteMenu'
 import { getCurrentPlacements, getPlacements, isSelected, needsSelection } from './selection'
 import {
+  ActionRestoration,
   CardBack,
   characterImagesEn,
   characterImagesFr,
@@ -51,6 +52,7 @@ import {
   contactsY,
   getSlotY,
   slotX,
+  tokenDiameter,
   contactX,
   getDisplayedPlayer,
   masterHeight,
@@ -435,8 +437,8 @@ class ViolinTokenDescription extends WoodenTokenDescription {
   menuAlwaysVisible = true
 
   /**
-   * The buttons of a violin, on its left: on a musician, a token of the reserve put on it (Restoration, RULES p. 13); in the
-   * Heritage, the violin put back in the reserve (Collectors n°33 and n°36; Ludo, 23/11/2026: the reserve is no drop area)
+   * The buttons of a violin: on a musician, a token of the reserve put on it (Restoration, RULES p. 13), on its right; in
+   * the Heritage, on its left, the violin put back in the reserve (Collectors n°33 and n°36; Ludo, 23/11/2026: the reserve is no drop area)
    * or valorized, with a button per level it can reach (Geminiani n°70). The violins of a level of the Heritage are all the
    * same: only one of them has the buttons.
    */
@@ -452,8 +454,15 @@ class ViolinTokenDescription extends WoodenTokenDescription {
     const restore = moves.find((move) => isRestoration(move, index))
     const back = moves.find((move) => isBackToReserve(move, index))
     const levels = moves.filter(isMoveItemType(MaterialType.ViolinToken)).filter((move) => isValorization(move, index))
+    // As the button that crafts a violin (SlotButton), on the right of the slot: only the drawing differs.
+    if (restore && item.location.type === LocationType.MusicianSlot) {
+      return createElement(MenuButton, { move: restore, icon: ActionRestoration, glyph: true, label: 'violin.restore', size: slotButtonSize, x: slotButtonReach, y: 0 })
+    }
+    // Ageing a wood of the stock: above it, the woods being side by side, 1.5 cm apart.
+    if (restore) {
+      return createElement(MenuButton, { move: restore, icon: faPlus, label: 'violin.age', size: tokenDiameter, x: 0, y: -tokenDiameter })
+    }
     const buttons = [
-      restore && { key: 'restore', move: restore, icon: faPlus, label: 'violin.restore' },
       back && { key: 'back', move: back, icon: faRotateLeft, label: 'violin.back' },
       ...levels.map((move) => {
         const level: number = move.location.id
@@ -465,8 +474,12 @@ class ViolinTokenDescription extends WoodenTokenDescription {
     return createElement(Fragment, null, buttons.map((button, i) => createElement(MenuButton, { ...button, size: tokenButtonSize, x: -(i + 1) * tokenButtonReach, y: 0 })))
   }
 
-  /** The violins that have a button now shine. */
-  highlight(_item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
+  /**
+   * The violins that have a button now shine, but those on the musicians: the button of the Restoration is enough (review
+   * of Romain, 10/12/2026).
+   */
+  highlight(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
+    if (item.location.type === LocationType.MusicianSlot) return false
     if (context.player === undefined || !context.rules.isTurnToPlay(context.player)) return undefined
     return context.rules.getLegalMoves(context.player).some((move) => isViolinClick(move, context.index)) || undefined
   }
@@ -515,15 +528,23 @@ class LutherieTokenDescription extends WoodenTokenDescription {
     return createElement(MenuButton, { move, icon: faRotateLeft, label: 'token.back', size: tokenButtonSize, ...position })
   }
 
-  /** The tokens that can be put back in the reserve shine, and the top of the violins that have a button, which it hides. */
+  /**
+   * The tokens that can be put back in the reserve shine, and the top of the violins that have a button, which it hides.
+   * Nothing shines for a Restoration, neither the token of the reserve that goes on a violin nor the violins of the
+   * musicians: their button is enough (review of Romain, 10/12/2026).
+   */
   highlight(item: MaterialItem<PlayerColor, LocationType>, context: TokenContext) {
     if (!isPlayerTurn(context)) return undefined
     const { type, parent, x } = item.location
-    const violin = type === LocationType.OnViolin && x === woodQuality(context, parent!) - 2 ? parent : undefined
-    return (
-      context.rules.getLegalMoves(context.player).some((move) => isBackToReserveFromPile(move, context) || (violin !== undefined && isViolinClick(move, violin))) ||
-      undefined
+    const violins = context.rules.material(MaterialType.ViolinToken)
+    const onMusician = (violin?: number) => violin !== undefined && violins.getItem(violin).location.type === LocationType.MusicianSlot
+    const violin = type === LocationType.OnViolin && x === woodQuality(context, parent!) - 2 && !onMusician(parent) ? parent : undefined
+    const moves = context.rules.getLegalMoves(context.player)
+    if (moves.some((move) => isBackToReserveFromPile(move, context) || (violin !== undefined && isViolinClick(move, violin)))) return true
+    const restores = moves.some(
+      (move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.itemIndex === context.index && move.location.type === LocationType.OnViolin && onMusician(move.location.parent)
     )
+    return restores ? false : undefined
   }
 
   /** The top token of the ducats or the studies shows their number; the top token of a wood or a violin shows its quality. */

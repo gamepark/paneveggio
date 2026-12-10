@@ -140,7 +140,9 @@ export const PlaceButton = ({ move, x, y }: { move: Move; x: number; y: number }
 type WoodMove = MoveItem
 
 /** The slots of a card are 1.53 cm apart: the buttons of two slots do not overlap. */
-const slotButtonSize = 1.5
+export const slotButtonSize = 1.5
+/** The button of a slot is on the right of its token, against it: the same for the wood to put and for the violin to restore. */
+export const slotButtonReach = (tokenDiameter + slotButtonSize) / 2
 
 /**
  * Crafting: the button of a free slot of a musician where a wood can go, on the right of the slot, which stays in sight
@@ -163,7 +165,7 @@ export const SlotButton = ({ moves, x, y }: { moves: WoodMove[]; x: number; y: n
         glyph
         label="violin.craft"
         size={slotButtonSize}
-        x={(x / 100 - 0.5) * cardWidth + (tokenDiameter + slotButtonSize) / 2}
+        x={(x / 100 - 0.5) * cardWidth + slotButtonReach}
         y={(y / 100 - 0.5) * cardHeight}
       />
       <RulesDialog open={open} close={() => setOpen(false)}>
