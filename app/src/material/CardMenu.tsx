@@ -1,14 +1,16 @@
 import { css } from '@emotion/react'
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { faBolt, faHand, faHandPointDown, faHandPointer, faLayerGroup, faRotateLeft, faTrashCan, faUserPlus } from '@fortawesome/free-solid-svg-icons'
+import { faBolt, faHand, faHandPointDown, faHandPointer, faRotateLeft, faTrashCan, faUserPlus } from '@fortawesome/free-solid-svg-icons'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
+import { UseApprentice } from '@gamepark/paneveggio/rules/PlayActionRule'
 import { PlayMoveButton, RulesDialog, usePlay, useRules } from '@gamepark/react-game'
 import { MaterialMove, MaterialRules, MoveItem } from '@gamepark/rules-api'
 import { uniqBy } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cardName } from '../headers/HeaderUtils'
 import { ActionCrafting } from '../images/Images'
 import { cardHeight, cardWidth, tokenDiameter } from '../locators/TableLayout'
 import { MenuButton } from './MenuButton'
@@ -25,12 +27,14 @@ export type CardAction = {
   selected?: boolean
   /** The place where the selected card goes: the card is unselected first. */
   place?: boolean
+  /** An apprentice used for any number of ducats: the button asks how many. */
+  choices?: Move[]
 }
 
 const icons: Record<string, IconDefinition> = {
   discard: faTrashCan,
   place: faUserPlus,
-  draw: faLayerGroup,
+  draw: faHand,
   take: faHand,
   'take-back': faRotateLeft,
   activate: faBolt,
@@ -39,25 +43,31 @@ const icons: Record<string, IconDefinition> = {
   'put-here': faHandPointDown
 }
 
-/** Between two buttons of a card, side by side. */
-const step = 1.9
 /** Between the buttons of two cards next to each other in a crowded hand, one above the other. */
 const shift = 1.9
+/**
+ * "Activer" (a partner apprentice, a musician) is in the middle of its card, slightly on the left, in cm from its centre
+ * (values set by Romain, 10/12/2026).
+ */
+const activatePosition = { x: -0.6, y: 0.4 }
 
 /**
  * The buttons of a card that has something to do now: discard it, play it, take it back… (review of Romain, 04/12/2026: "un
- * bouton Défausser sur chaque carte en main"), at the bottom of the card; the button that discards it is astride its top
- * edge (review of Romain, 10/12/2026). In a crowded hand, they are on the left part of the card, the one that shows, and
- * every other card has them further inside the card: they would overlap.
+ * bouton Défausser sur chaque carte en main"). The buttons that discard it or place it are astride its top edge, the
+ * others in its very middle (review of Romain, 10/12/2026). In a crowded hand, they are on the left part of the card, the
+ * one that shows, and every other card has them lower: they would overlap.
  */
 export const CardMenu = ({ actions, crowded, raised }: { actions: CardAction[]; crowded?: boolean; raised?: boolean }) => {
+  const { t } = useTranslation()
   const play = usePlay()
   const rules = useRules<Rules>()
+  const [choices, setChoices] = useState<Move[]>()
   const cards = rules?.material(MaterialType.CharacterCard)
   const unselectAll = () => {
     for (const move of cards?.selected().unselectItems() ?? []) play(move, { transient: true })
   }
-  const getOnClick = ({ move, select, selected, place }: CardAction) => {
+  const getOnClick = ({ move, select, selected, place, choices }: CardAction) => {
+    if (choices) return () => setChoices(choices)
     if (select !== undefined) {
       return () => {
         unselectAll()
@@ -70,13 +80,17 @@ export const CardMenu = ({ actions, crowded, raised }: { actions: CardAction[]; 
       play(move!)
     }
   }
-  const isOnTop = (action: CardAction) => action.action === 'discard'
+  // No two buttons of a card share a place: the rules never offer to discard and to place the same card at once, nor two of
+  // the actions of the middle.
+  const getPosition = ({ action }: CardAction) => {
+    if (action === 'activate') return activatePosition
+    const top = action === 'discard' || action === 'place'
+    return { x: crowded ? -1.8 : 0, y: (top ? -cardHeight / 2 : 0) + (raised ? shift : 0) }
+  }
   return (
     <>
       {actions.map((action) => {
-        const top = isOnTop(action)
-        const row = actions.filter((other) => isOnTop(other) === top)
-        const y = top ? -cardHeight / 2 + (raised ? shift : 0) : cardHeight / 2 - 1.3 - (raised ? shift : 0)
+        const { x, y } = getPosition(action)
         return (
           <MenuButton
             key={action.action}
@@ -85,12 +99,29 @@ export const CardMenu = ({ actions, crowded, raised }: { actions: CardAction[]; 
             icon={icons[action.action]}
             label={`card.action.${action.action}`}
             highlight={action.selected}
-            x={(crowded ? -1.8 : 0) + (row.indexOf(action) - (row.length - 1) / 2) * step}
+            x={x}
             y={y}
             css={overOwnCard}
           />
         )
       })}
+      <RulesDialog open={choices !== undefined} close={() => setChoices(undefined)}>
+        {choices && (
+          <div css={dialog}>
+            <h2>{cardName(t, (choices[0] as { data: UseApprentice }).data.card)}</h2>
+            <div css={buttons}>
+              {choices.map((move) => {
+                const { x } = (move as { data: UseApprentice }).data
+                return (
+                  <PlayMoveButton key={x} move={move} onPlay={() => setChoices(undefined)}>
+                    {t('apprentice.ducats', { x })}
+                  </PlayMoveButton>
+                )
+              })}
+            </div>
+          </div>
+        )}
+      </RulesDialog>
     </>
   )
 }

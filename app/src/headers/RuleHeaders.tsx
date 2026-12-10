@@ -3,14 +3,12 @@ import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PaneveggioRules } from '@gamepark/paneveggio/PaneveggioRules'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { UseApprentice } from '@gamepark/paneveggio/rules/PlayActionRule'
 import { CopyMode, DiscardReward } from '@gamepark/paneveggio/rules/Task'
 import { PlayMoveButton, useLegalMove, useLegalMoves, usePlayerId, useRules } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType } from '@gamepark/rules-api'
 import { useTranslation } from 'react-i18next'
-import { CardPreview } from './CardPreview'
 import { CardButtons, MoveButtons, PlayerHeader, SimultaneousHeader, TakeBackButtons } from './HeaderTools'
-import { cardName, isCustom, Move, usePass, useTask } from './HeaderUtils'
+import { isCustom, Move, usePass, useTask } from './HeaderUtils'
 
 const useActive = () => useRules<PaneveggioRules>()!.getActivePlayer()!
 
@@ -75,12 +73,6 @@ export const PlayActionHeader = () => {
   const resolve = useLegalMove((move: Move) => isCustom(CustomMoveType.Resolve, {})(move))
   const pass = usePass()
   const values = { action: task?.action, time: task?.time }
-  const apprentice = (move: Move) => {
-    const { card, x } = (move as { data: UseApprentice }).data
-    const name = cardName(t, card)
-    const label = [72, 73, 74].includes(card) ? t('button.ignore-action', { card: name }) : x === undefined ? name : t('button.apprentice-x', { card: name, x })
-    return <CardPreview card={card}>{label}</CardPreview>
-  }
   const resolveLabel = (move: Move) => {
     const data = (move as { data: { split?: number; payWithStudy?: boolean } }).data
     if (data.split) return t('button.resolve-split', { a: data.split, b: (task?.time ?? 0) - data.split })
@@ -90,7 +82,6 @@ export const PlayActionHeader = () => {
   const after = (
     <>
       {' '}
-      <MoveButtons type={CustomMoveType.UseApprentice} label={apprentice} />
       <MoveButtons type={CustomMoveType.Resolve} filter={(move) => resolveLabel(move) !== null} label={(move) => resolveLabel(move)} />
     </>
   )

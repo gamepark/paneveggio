@@ -5,6 +5,7 @@ import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
 import { apprentices, countSlots } from '@gamepark/paneveggio/material/CharacterCard'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { Memory } from '@gamepark/paneveggio/material/Memory'
+import { UseApprentice } from '@gamepark/paneveggio/rules/PlayActionRule'
 import { RuleId } from '@gamepark/paneveggio/rules/RuleId'
 import { faAnglesDown, faAnglesUp, faPlus, faRotateLeft } from '@fortawesome/free-solid-svg-icons'
 import { Task } from '@gamepark/paneveggio/rules/Task'
@@ -122,6 +123,13 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
       const action = getCardAction(move, index, from)
       if (action) actions.push({ action, move })
     }
+    // A partner apprentice to use (review of Romain, 10/12/2026: a button on the card, as for the partner musicians, not in
+    // the header). With any number of ducats to spend (n°59, n°75), the button asks how many.
+    const uses = legalMoves
+      .filter(isCustomMoveType(CustomMoveType.UseApprentice))
+      .filter((move) => from === LocationType.PartnerApprentices && (move.data as UseApprentice).card === item.id)
+    if (uses.length === 1) actions.push({ action: 'activate', move: uses[0] })
+    else if (uses.length > 1) actions.push({ action: 'activate', choices: uses })
     // The draw pile: its button is on its top card.
     const draw = legalMoves.find(isCustomMoveType(CustomMoveType.DrawCards))
     if (!actions.length && draw && from === LocationType.Deck && cards.location(LocationType.Deck).maxBy((card) => card.location.x!).getIndex() === index) {
