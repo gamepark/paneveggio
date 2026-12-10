@@ -122,6 +122,13 @@ export const handX = (handLeft + handRight) / 2
 /** The fan stays within that width: the angle between its two outermost cards, in degrees. */
 const handHalfAngle = Math.asin((handWidth - cardWidth) / 2 / handRadius)
 export const handMaxAngle = (2 * handHalfAngle * 180) / Math.PI
+/**
+ * Two cards of the hand always overlap, hardly at the top where the fan is the widest, by this much (review of Romain,
+ * 10/12/2026): the angle between them, in degrees. The default of the framework (3°) is meant for a radius of 100: here
+ * it left 10 cm between two cards.
+ */
+const handTopOverlap = 0.2
+export const handGapMaxAngle = (2 * Math.asin((cardWidth - handTopOverlap) / 2 / (handRadius + cardHeight / 2)) * 180) / Math.PI
 /** The lowest point of the fan: the corner of its outermost cards. */
 const handBottom = handY + handRadius * (1 - Math.cos(handHalfAngle)) + (cardHeight / 2) * Math.cos(handHalfAngle) + (cardWidth / 2) * Math.sin(handHalfAngle)
 

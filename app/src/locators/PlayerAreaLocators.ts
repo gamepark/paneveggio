@@ -15,6 +15,7 @@ import {
   contactStep,
   contactsY,
   contactX,
+  handGapMaxAngle,
   handMaxAngle,
   handWidth,
   handX,
@@ -176,6 +177,7 @@ export class PlayerHandLocator extends HandLocator<PlayerColor, MaterialType, Lo
   coordinates = { x: handX, y: handY, z: 1 }
   radius = handRadius
   maxAngle = handMaxAngle
+  gapMaxAngle = handGapMaxAngle
   locationDescription = new DropAreaDescription<PlayerColor, MaterialType, LocationType>({ width: handWidth, height: cardHeight, borderRadius: cardRadius })
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
