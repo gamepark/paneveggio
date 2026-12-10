@@ -54,6 +54,8 @@ import {
   slotX,
   tokenDiameter,
   contactX,
+  cylinderImageHeight,
+  cylinderImageWidth,
   getDisplayedPlayer,
   masterHeight,
   masterWidth,
@@ -61,7 +63,7 @@ import {
   stacksPanelClass,
   stacksPanelLeftSlot,
   stacksPanelSlot,
-  tokenImageSize
+  tokenPileStep
 } from '../locators/TableLayout'
 import { stradivarius } from '@gamepark/paneveggio/logic/Solo'
 
@@ -304,10 +306,13 @@ const tokenGlow = css`
   animation: ${pulse} 0.8s ease-in-out infinite alternate;
 `
 
-/** The tokens are wooden discs drawn with their shadow (app/src/images/README.md). */
+/**
+ * The tokens are wooden cylinders, seen from above with a slight tilt and drawn with their shadow
+ * (app/src/images/README.md).
+ */
 abstract class WoodenTokenDescription<Id = PlayerColor> extends TokenDescription<PlayerColor, MaterialType, LocationType, Id> {
-  width = tokenImageSize
-  height = tokenImageSize
+  width = cylinderImageWidth
+  height = cylinderImageHeight
   transparency = true
   soundKit = SoundKit.Wood
 
@@ -387,17 +392,19 @@ const isPlayerTurn = (context: MaterialContext<PlayerColor, MaterialType, Locati
 /**
  * A number written inside a token (Ludo, 20/11/2026): the size of the pile of ducats or studies, the quality of a wood.
  * It is written on the token on top of the pile only, so it moves with the pile and nothing hides it.
+ * It is in the middle of the top face of the cylinder, which is above the middle of its image by half the side that shows.
  */
+const tokenNumberSize = 0.8
 const tokenNumber = (value: number) => css`
   &::after {
     content: '${value}';
     position: absolute;
-    inset: 0;
+    inset: 0 0 ${tokenPileStep / tokenNumberSize}em 0;
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: 0.8em;
+    font-size: ${tokenNumberSize}em;
     font-weight: bold;
     text-shadow:
       0 0 0.1em black,

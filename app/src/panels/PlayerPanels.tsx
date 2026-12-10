@@ -150,6 +150,7 @@ const botAvatar = css`
   left: 0;
   height: 6em;
   width: 6em;
+  object-fit: contain;
   border-radius: 100%;
   background: #f3e6cc;
 `

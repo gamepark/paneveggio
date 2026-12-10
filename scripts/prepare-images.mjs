@@ -88,45 +88,6 @@ await icon(147, 'icons/study.webp')
 await icon(229, 'icons/ducat.webp')
 // The PDF's third icon (114 px) is a smaller copy of the study scroll: not used.
 
-// ---------------------------------------------------------------- Tokens (drawn: no publisher file)
-// Wooden discs, 15 mm → 150 px, colours of the BGA adaptation: Violin = dark colour with a white rim,
-// Lutherie = matching light colour, Note = black. Shadow "wood" of the game-park skill (dilation 6 px,
-// Gaussian σ 7 px, opacity 0.46, tint #1A1107), baked in with no offset.
-const TOKEN = 150
-const MARGIN = 27 // shadow: 6 px dilation + ~3σ
-const SIZE = TOKEN + 2 * MARGIN
-const c = SIZE / 2
-const r = TOKEN / 2
-const disc = (fill, rim, rimWidth) => `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}">
-  <defs>
-    <radialGradient id="light" cx="38%" cy="32%" r="75%">
-      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
-      <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000" stop-opacity=".22"/>
-    </radialGradient>
-  </defs>
-  <circle cx="${c}" cy="${c}" r="${r}" fill="${rim}"/>
-  <circle cx="${c}" cy="${c}" r="${r - rimWidth}" fill="${fill}"/>
-  <circle cx="${c}" cy="${c}" r="${r}" fill="url(#light)"/>
-</svg>`
-const shadowSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}">
-  <circle cx="${c}" cy="${c}" r="${r + 6}" fill="#1A1107" fill-opacity=".46"/>
-</svg>`
-const shadow = await sharp(Buffer.from(shadowSvg)).blur(7).png().toBuffer()
-const token = async (svg, out) =>
-  save(sharp(shadow).composite([{ input: Buffer.from(svg) }]), out)
-const darken = (hex, k) =>
-  '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')
-const colors = {
-  green: ['#1d6b38', '#5fcf8e'],
-  orange: ['#b5581c', '#f3cd4a'],
-  red: ['#b0222c', '#ec94c4'],
-  blue: ['#17717a', '#86d4ec']
-}
-for (const [color, [dark, light]] of Object.entries(colors)) {
-  await token(disc(dark, '#ffffff', 10), `tokens/violin-${color}.webp`)
-  await token(disc(light, darken(light, 0.7), 4), `tokens/lutherie-${color}.webp`)
-}
-await token(disc('#141414', '#000000', 3), 'tokens/note.webp')
+// The tokens are drawn by scripts/prepare-tokens.mjs: there is no publisher file for them.
 
 console.log(`${(total / 1024 / 1024).toFixed(1)} MB written to ${dst}`)

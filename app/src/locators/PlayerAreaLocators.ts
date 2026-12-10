@@ -221,6 +221,8 @@ export class ReturnedTokensLocator extends PileLocator<PlayerColor, MaterialType
   getParentItem = playerBoard
   positionOnParent = { x: 45, y: 67 }
   radius = { x: 2, y: 0.3 }
+  /** Not turned: the tokens are cylinders seen with a tilt. */
+  maxAngle = 0
 }
 
 /**
@@ -306,6 +308,8 @@ export class HeritageLocator extends PileLocator<PlayerColor, MaterialType, Loca
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
   radius = { x: 0.7, y: 0.1 }
+  /** Not turned: the tokens are cylinders seen with a tilt. */
+  maxAngle = 0
   locationDescription = new HeritageDescription()
 
   getPositionOnParent(location: Loc) {

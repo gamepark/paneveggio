@@ -7,6 +7,8 @@ editing an image by hand, so every image keeps the same framing:
 node scripts/prepare-images.mjs <publisher folder>/misc/sources/elements
 ```
 
+The tokens have no publisher file: `node scripts/prepare-tokens.mjs` draws them.
+
 ## Sources (publisher folder `misc/sources/elements`, not in this repo)
 
 | File | Content |
@@ -29,9 +31,11 @@ node scripts/prepare-images.mjs <publisher folder>/misc/sources/elements
   costs, the help area and the end of game texts are drawn by the app, so they are translated.
 - Study and ducat icons: the PDF's JPEG + soft mask, trimmed on alpha. The PDF's third icon (114 px) is a
   smaller copy of the study scroll and is not used.
-- Tokens: no publisher file, drawn by the script. Wooden discs of 15 mm (**150 px**), BGA colours, with the
-  "wood" shadow of the game-park skill (dilation 6 px, σ 7 px, opacity 0.46, `#1A1107`), which adds a 27 px
-  margin: the image is **204 × 204 px** for a 150 px disc.
+- Tokens (Violin, Lutherie, Note): no publisher file, drawn by `scripts/prepare-tokens.mjs`. Wooden cylinders as wide
+  as a violin slot of a card (13.5 mm, **135 px**) and 6 mm thick, seen from above with a slight tilt (30°): the
+  top face is an ellipse of 135 × 117 px and 30 px of the side show under it, so a token put 30 px higher lies on
+  the one under it (`tokenPileStep`). A thin piece gets the light shadow of the game-park skill (dilation 2 px,
+  σ 7 px, opacity 0.36, `#1A1107`), which adds a 24 px margin: the image is **183 × 195 px**.
 
 ## Layout
 
@@ -45,9 +49,9 @@ node scripts/prepare-images.mjs <publisher folder>/misc/sources/elements
 | `boards/solo/<level>-{fr,en}.webp` | Stradivarius boards: `pianissimo`, `piano`, `forte`, `fortissimo` |
 | `boards/master.webp` | Master Luthier board illustration (no text) |
 | `icons/study.webp`, `icons/ducat.webp` | Study and ducat icons |
-| `tokens/violin-<color>.webp` | Violin tokens: dark colour, white rim |
+| `tokens/violin-<color>.webp` | Violin tokens: dark colour |
 | `tokens/lutherie-<color>.webp` | Lutherie tokens: light colour |
-| `tokens/note.webp` | Note token (black) |
+| `tokens/note.webp` | Note token: black |
 
 Token colours (`<color>`): `green` (#1d6b38 / #5fcf8e), `orange` (#b5581c / #f3cd4a), `red` (#b0222c / #ec94c4),
 `blue` (#17717a / #86d4ec).

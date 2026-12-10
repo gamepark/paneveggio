@@ -34,7 +34,6 @@ import {
   masterHeight,
   tokenDiameter,
   tokenPileStep,
-  violinOnMusicianScale,
   cardHeight,
   cardWidth,
   getDisplayedPlayer,
@@ -113,11 +112,6 @@ class MusicianSlotLocator extends Locator<PlayerColor, MaterialType, LocationTyp
     return { x: slotX, y: getSlotY(location.id as number, total) }
   }
 
-  /** A violin on a musician is drawn smaller than its slot (TableLayout); its tokens, placed on it, shrink with it. */
-  placeItem(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
-    return [...super.placeItem(item, context), `scale(${violinOnMusicianScale})`]
-  }
-
   /**
    * A free slot is a drop area; a slot with a violin has a drawing of it printed on the card (ViolinDrawing). The panel
    * of the violins of the card (StacksPanel) is a pseudo slot, centred on the card.
@@ -157,10 +151,10 @@ class StacksPanelDescription extends LocationDescription<PlayerColor, MaterialTy
 
 const stacksPanelDescription = new StacksPanelDescription()
 
-/** Rameau n°23: the token on its note, a little above it. */
+/** Rameau n°23: the token lies on its note. */
 class OnNoteLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.NoteToken
-  coordinates = { y: -0.4, z: 0.1 }
+  coordinates = { y: -tokenPileStep, z: 0.1 }
 }
 
 /** A Lutherie token on a Violin token: each one a little higher, so that the pile shows its height. */

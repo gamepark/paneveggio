@@ -30,15 +30,15 @@ export const masterWidth = 28.5
 /** Positions measured in cm on the 25 cm board are multiplied by this. */
 export const masterScale = masterWidth / 25
 export const masterHeight = (masterWidth * 1407) / 2500
-/** Tokens are 1.3 cm discs (the cut-outs of the sheet music and the slots of the cards). */
+/** The places of the tokens are 1.3 cm discs (the cut-outs of the sheet music and the slots of the cards). */
 export const tokenDiameter = 1.3
-/** The token images have a shadow margin: the disc is 150 px in a 204 px image. */
-export const tokenImageSize = (tokenDiameter * 204) / 150
 /**
- * A violin on a musician is a little smaller than its slot (as on BGA, 20 % of the width of the card): on a musician with
- * 5 slots, the violins would touch and hide their tokens (Ludo, 20/11/2026).
+ * The tokens are cylinders as wide as a violin slot of a card (1.35 cm) and 6 mm thick, seen from
+ * above with a slight tilt (review of Romain, 10/12/2026). Their image, at 100 px per cm with its shadow margin, is
+ * 183 × 195 px (scripts/prepare-tokens.mjs).
  */
-export const violinOnMusicianScale = 0.8
+export const cylinderImageWidth = 1.83
+export const cylinderImageHeight = 1.95
 /**
  * The slots of a musician are on the right edge of the card, the last one centred at 88.65 % of its height, then every
  * 17.56 % upwards (BGA measures, Game.slotTop).
@@ -46,8 +46,11 @@ export const violinOnMusicianScale = 0.8
 export const slotX = 84.6
 export const getSlotY = (slot: number, total: number) => 88.65 - (total - 1 - slot) * 17.56
 
-/** A wood or a violin is a pile: each Lutherie token is this much above the one under it, so that its colour shows. */
-export const tokenPileStep = 0.18
+/**
+ * A wood or a violin is a pile: each Lutherie token is this much above the one under it, the thickness of a cylinder as
+ * its image shows it (30 px), so that it lies on the one under it.
+ */
+export const tokenPileStep = 0.3
 /** The slot id of the panel of the violins of a musician, shown next to it under the pointer (StacksPanel). */
 export const stacksPanelSlot = -1
 /**
