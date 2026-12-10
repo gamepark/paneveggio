@@ -25,17 +25,6 @@ export const MoveButtons = ({ type, label, filter }: { type: CustomMoveType; lab
   )
 }
 
-/** Buttons to choose a card (custom move with the index of the card as data), labelled with the name of the card, which shows under the pointer. */
-export const CardButtons = ({ type }: { type: CustomMoveType }) => {
-  const { t } = useTranslation()
-  const rules = useRules<PaneveggioRules>()!
-  const label = (move: Move) => {
-    const card = rules.material(MaterialType.CharacterCard).getItem<number>((move as { data: number }).data).id
-    return <CardPreview card={card}>{cardName(t, card)}</CardPreview>
-  }
-  return <MoveButtons type={type} label={label} />
-}
-
 /** Buttons to take a partner back into hand (Somis n°10), labelled with the name of the card, which shows under the pointer. */
 export const TakeBackButtons = () => {
   const { t } = useTranslation()

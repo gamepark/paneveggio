@@ -1,7 +1,6 @@
 import { isCustomMoveType, isMoveItem } from '@gamepark/rules-api'
 import { Table } from '../logic/Table'
 import { CustomMoveType } from '../material/CustomMoveType'
-import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PaneveggioRules } from '../PaneveggioRules'
 import { PlayerColor } from '../PlayerColor'
@@ -179,19 +178,10 @@ const candidateMoves = (game: PaneveggioGame, player: PlayerColor, moves: Paneve
 }
 
 /**
- * An action played directly, without resolving it first (PlayActionRule, RelationRule): the bot resolves it, then plays the
- * same move. Following both would only spend its budget twice.
+ * A first card of a Relation action taken directly, without the "draw" move first (RelationRule): the bot draws, then
+ * plays the same move. Following both would only spend its budget twice.
  */
-const isShortcut = (game: PaneveggioGame, move: PaneveggioMove): boolean => {
-  switch (game.rule?.id) {
-    case RuleId.PlayAction:
-      return isMoveItem(move) ? move.location.type !== LocationType.TurnDiscard : isCustomMoveType(CustomMoveType.ChooseCard)(move)
-    case RuleId.Relation:
-      return isMoveItem(move)
-    default:
-      return false
-  }
-}
+const isShortcut = (game: PaneveggioGame, move: PaneveggioMove): boolean => game.rule?.id === RuleId.Relation && isMoveItem(move)
 
 /** What makes a move different from another: for a token, where it comes from and where it goes, not which one it is. */
 const moveKey = (game: PaneveggioGame, move: PaneveggioMove): string => {

@@ -22,9 +22,9 @@ const reach = 1.1
  * dernière note sont considérées comme des notes qui se suivent": the swap of the last note is on its right). `line` and
  * `nextLine` are the lines of the note and of the next one, from the top. Rameau n°23: the study to put on the note.
  * The action being played is resolved on its last note, at its top right, halfway between two lines of the staff (review
- * of Romain, 09/12/2026).
+ * of Romain, 09/12/2026). The button tells the time of the action (review of Romain, 10/12/2026).
  */
-export const NoteMenu = ({ beat, line, nextLine, moves, study, resolve }: { beat: number; line: number; nextLine: number; moves: Move[]; study?: MaterialMove; resolve?: MaterialMove }) => {
+export const NoteMenu = ({ beat, line, nextLine, moves, study, resolve, time }: { beat: number; line: number; nextLine: number; moves: Move[]; study?: MaterialMove; resolve?: MaterialMove; time?: number }) => {
   const find = (type: NoteMoveType) => moves.find((move) => move.data?.type === type && move.data.beat === beat)
   const up = find(NoteMoveType.Up)
   const down = find(NoteMoveType.Down)
@@ -36,7 +36,7 @@ export const NoteMenu = ({ beat, line, nextLine, moves, study, resolve }: { beat
       {up && <MenuButton move={up} icon={faArrowUp} label="note.up" size={size} x={0} y={-reach} />}
       {down && <MenuButton move={down} icon={faArrowDown} label="note.down" size={size} x={0} y={reach} />}
       {swap && <MenuButton move={swap} icon={faRightLeft} label="note.swap-next" size={size} {...swapPosition} />}
-      {resolve && <MenuButton move={resolve} icon={faCheck} label="board.action.resolve" labelVisible x={1.2} y={-linePitch / 2} />}
+      {resolve && <MenuButton move={resolve} icon={faCheck} label="button.resolve" values={{ time }} labelVisible x={1.2} y={-linePitch / 2} />}
       {study && <MenuButton move={study} icon={Study} label="note.study" size={size} x={0} y={-reach} />}
     </>
   )

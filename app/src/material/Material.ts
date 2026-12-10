@@ -344,7 +344,7 @@ class NoteTokenDescription extends WoodenTokenDescription<undefined> {
       .location((location) => location.x === beat + 1)
       .getItem()
     const line = getSheetMusicLine(item.location.id)
-    return createElement(NoteMenu, { beat, line, nextLine: next ? getSheetMusicLine(next.location.id) : line, moves, study, resolve })
+    return createElement(NoteMenu, { beat, line, nextLine: next ? getSheetMusicLine(next.location.id) : line, moves, study, resolve, time: task?.time })
   }
 
   /**

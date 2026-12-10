@@ -7,7 +7,7 @@ import { CopyMode, DiscardReward } from '@gamepark/paneveggio/rules/Task'
 import { PlayMoveButton, useLegalMove, useLegalMoves, usePlayerId, useRules } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType } from '@gamepark/rules-api'
 import { useTranslation } from 'react-i18next'
-import { CardButtons, MoveButtons, PlayerHeader, SimultaneousHeader, TakeBackButtons } from './HeaderTools'
+import { MoveButtons, PlayerHeader, SimultaneousHeader, TakeBackButtons } from './HeaderTools'
 import { isCustom, Move, usePass, useTask } from './HeaderUtils'
 
 const useActive = () => useRules<PaneveggioRules>()!.getActivePlayer()!
@@ -102,12 +102,6 @@ export const RelationHeader = () => {
       name="relation"
       values={{ time: task?.time }}
       components={{ draw: <PlayMoveButton move={draw} />, pass: <PlayMoveButton move={usePass()} /> }}
-      after={
-        <>
-          {' '}
-          <CardButtons type={CustomMoveType.ChooseCard} />
-        </>
-      }
     />
   )
 }
@@ -179,12 +173,6 @@ export const CopyRelationHeader = () => {
     <PlayerHeader
       name={task?.copy === CopyMode.Opponent ? 'copy-relation.opponent' : 'copy-relation.partner'}
       components={{ pass: <PlayMoveButton move={usePass()} /> }}
-      after={
-        <>
-          {' '}
-          <CardButtons type={CustomMoveType.ChooseCard} />
-        </>
-      }
     />
   )
 }
@@ -246,12 +234,6 @@ export const EndOfTurnEffectHeader = () => (
   <PlayerHeader
     name="end-of-turn-effect"
     components={{ pass: <PlayMoveButton move={usePass()} /> }}
-    after={
-      <>
-        {' '}
-        <CardButtons type={CustomMoveType.ChooseCard} />
-      </>
-    }
   />
 )
 

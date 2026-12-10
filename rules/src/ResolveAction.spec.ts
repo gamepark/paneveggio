@@ -1,6 +1,7 @@
-import { applyAutomaticMoves, isMoveItemType, MaterialGame, MaterialMove } from '@gamepark/rules-api'
+import { applyAutomaticMoves, isCustomMoveType, isMoveItemType, MaterialGame, MaterialMove } from '@gamepark/rules-api'
 import { describe, expect, it } from 'vitest'
 import { Action } from './material/Action'
+import { CustomMoveType } from './material/CustomMoveType'
 import { LocationType } from './material/LocationType'
 import { MaterialType } from './material/MaterialType'
 import { Memory } from './material/Memory'
@@ -40,24 +41,45 @@ const play = (rules: PaneveggioRules, predicate: (move: Move) => boolean) => {
 }
 const tasks = (rules: PaneveggioRules) => rules.remind<Task[]>(Memory.Tasks)
 
-describe('An action played directly', () => {
-  it('restores a first violin, then the others', () => {
+const isResolve = (move: Move) => isCustomMoveType(CustomMoveType.Resolve)(move)
+const isRestore = (move: Move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.OnViolin
+const isDraw = (move: Move) => isMoveItemType(MaterialType.CharacterCard)(move) && move.location.type === LocationType.PlayerHand
+const isCraft = (move: Move) => isMoveItemType(MaterialType.ViolinToken)(move) && move.location.type === LocationType.MusicianSlot
+
+describe('An action of the sheet music', () => {
+  it.each([
+    [Action.Crafting, isCraft],
+    [Action.Relation, isDraw],
+    [Action.Restoration, isRestore]
+  ])('cannot be played before it is resolved (action %i)', (action, isActionMove) => {
+    const rules = playing(action, 2)
+    const moves = rules.getLegalMoves(me) as Move[]
+    expect(moves.some(isResolve)).toBe(true)
+    expect(moves.some(isActionMove)).toBe(false)
+    expect(moves.some((move) => isCustomMoveType(CustomMoveType.ChooseCard)(move))).toBe(false)
+  })
+
+  it('restores violins once resolved', () => {
     const rules = playing(Action.Restoration, 2)
-    play(rules, (move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.OnViolin)
+    play(rules, isResolve)
     expect(rules.game.rule?.id).toBe(RuleId.Restoration)
+    play(rules, isRestore)
     expect(tasks(rules)[0]).toMatchObject({ rule: RuleId.Restoration, count: 1 })
   })
 
-  it('draws a first card, then the others', () => {
+  it('draws a first card without the "draw" move once resolved, then the others', () => {
     const rules = playing(Action.Relation, 2)
-    play(rules, (move) => isMoveItemType(MaterialType.CharacterCard)(move) && move.location.type === LocationType.PlayerHand)
+    play(rules, isResolve)
+    expect(rules.game.rule?.id).toBe(RuleId.Relation)
+    play(rules, isDraw)
     expect(rules.game.rule?.id).toBe(RuleId.Draw)
     expect(tasks(rules).map((task) => task.rule)).toEqual([RuleId.Draw, RuleId.EndTurn])
   })
 
-  it('crafts a violin once', () => {
+  it('crafts a violin once resolved', () => {
     const rules = playing(Action.Crafting, 1)
-    play(rules, (move) => isMoveItemType(MaterialType.ViolinToken)(move) && move.location.type === LocationType.MusicianSlot)
+    play(rules, isResolve)
+    if (rules.game.rule?.id === RuleId.Crafting) play(rules, isCraft)
     expect(tasks(rules).some((task) => task.rule === RuleId.PlayAction || task.rule === RuleId.Crafting)).toBe(false)
     expect(rules.material(MaterialType.ViolinToken).id(me).location(LocationType.MusicianSlot).length).toBe(2)
   })

@@ -16,7 +16,8 @@ import { Move, TaskRule } from './TaskRule'
  * Relation d'une carte Musicien qui possède un de vos violons, qu'elle soit sur votre zone Partenaires, sur le plateau
  * Maître Luthier ou sur la zone Partenaires d'un joueur adverse." The effect asks for at most the time of the action.
  * Apprentice n°58: also the partner musicians without a violin (RULES p. 20).
- * The first card can be taken directly, without the "draw" move first (review of Romain, 04/12/2026).
+ * Once the action is resolved, the first card can be taken directly, without the "draw" move first (review of Romain,
+ * 04/12/2026).
  */
 export class RelationRule extends TaskRule {
   getChoices(): Move[] {
@@ -32,7 +33,7 @@ export class RelationRule extends TaskRule {
     return [this.customMove(CustomMoveType.DrawCards), ...cards.map((card) => this.customMove(CustomMoveType.ChooseCard, card)), ...this.directDraws]
   }
 
-  /** Not the swaps with an opponent: a card of the hand may already be discarded to boost the action (PlayActionRule). */
+  /** Not the swaps with an opponent: they need the "draw" move first. */
   get directDraws(): Move[] {
     return new DrawRule(this.game).getChoices().filter(isDraw)
   }

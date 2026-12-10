@@ -6,11 +6,7 @@ import { CustomMoveType, Resource } from '../material/CustomMoveType'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { MAX_QUALITY } from '../logic/Table'
-import { Memory } from '../material/Memory'
 import { PlayerColor } from '../PlayerColor'
-import { CraftingRule } from './CraftingRule'
-import { RelationRule } from './RelationRule'
-import { RestorationRule } from './RestorationRule'
 import { RuleId } from './RuleId'
 import { DiscardFilter, DiscardReward, effectTask, EffectType, task, Task } from './Task'
 import { Move, TaskRule } from './TaskRule'
@@ -33,8 +29,8 @@ export type Resolve = { split?: number; payWithStudy?: boolean }
  * pouvez ignorer ou résoudre pour moins de temps une action"). Once resolved, the apprentices usable "at any time of
  * its resolution" that were not used yet can still be used (BGA: phase "after").
  *
- * The action can also be played directly (review of Romain, 04/12/2026): a violin restored, a wood placed, a card drawn or a
- * Relation effect activated resolves it with its whole time, without the "resolve" move first.
+ * Resolving is always its own move, for the 5 actions (review of Romain, 10/12/2026): it ends the boosts, and it never
+ * comes on its own, which would tell the opponents that the player has no card of the affiliation in hand.
  */
 export class PlayActionRule extends TaskRule {
   get action(): Action {
@@ -109,61 +105,8 @@ export class PlayActionRule extends TaskRule {
       if (splitter && this.apprentices.includes(splitter)) {
         moves.push(...range(1, this.time).map((split) => this.customMove(CustomMoveType.Resolve, { split })))
       }
-      moves.push(...this.directMoves)
     }
     return moves
-  }
-
-  /** The moves of the action itself, as if it was already resolved with its whole time. */
-  get directMoves(): Move[] {
-    const resolution = this.getResolution({})[0]
-    // Lack of tokens: the player is first offered to take some back (goToTask), once the action is resolved.
-    if (this.action === Action.Restoration && this.table.reserve(this.player).length < this.time) return []
-    const game = { ...this.game, memory: { ...this.game.memory, [Memory.Tasks]: [resolution] } }
-    const choices = this.createActionRule(game)?.getChoices() ?? []
-    return choices.filter((move) => !isCustomMoveType(CustomMoveType.DrawCards)(move))
-  }
-
-  createActionRule(game = this.game): TaskRule | undefined {
-    switch (this.action) {
-      case Action.Crafting:
-        return new CraftingRule(game)
-      case Action.Relation:
-        return new RelationRule(game)
-      case Action.Restoration:
-        return new RestorationRule(game)
-      default:
-        return undefined
-    }
-  }
-
-  /** The action is resolved by a move of the action itself: its rule draws the consequences. */
-  playDirectly(getConsequences: (rule: TaskRule) => Move[]): Move[] {
-    const rule = this.createActionRule()
-    if (!rule) return []
-    const tasks = [...this.getResolution({}), ...this.tasks.slice(1)]
-    this.memorize(Memory.Tasks, tasks)
-    const moves = getConsequences(rule)
-    // The action is not over: violins left to restore.
-    return moves.length ? moves : [this.startRule(tasks[0].rule)]
-  }
-
-  /**
-   * The consequences of a move (tokens paid, stacked…) come here too, once the action is resolved: `resolved` is only false
-   * while it is not.
-   */
-  isDirectMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): boolean {
-    if (this.task.rule !== RuleId.PlayAction || this.task.resolved !== false) return false
-    switch (this.action) {
-      case Action.Crafting:
-        return isMoveItemType(MaterialType.ViolinToken)(move) && move.location.type === LocationType.MusicianSlot
-      case Action.Relation:
-        return isMoveItemType(MaterialType.CharacterCard)(move) && move.location.type === LocationType.PlayerHand
-      case Action.Restoration:
-        return isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.OnViolin
-      default:
-        return false
-    }
   }
 
   get woodsToLower() {
@@ -195,7 +138,6 @@ export class PlayActionRule extends TaskRule {
   }
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
-    if (this.isDirectMove(move)) return this.playDirectly((rule) => rule.afterItemMove(move))
     // A card of the same affiliation discarded: +1 beat.
     if (isMoveItemType(MaterialType.CharacterCard)(move) && move.location.type === LocationType.TurnDiscard) {
       this.updateTask({ time: this.time + 1 })
@@ -206,7 +148,6 @@ export class PlayActionRule extends TaskRule {
   onCustomMove(move: CustomMove): Move[] {
     if (isCustomMoveType(CustomMoveType.UseApprentice)(move)) return this.useApprentice(move.data as UseApprentice)
     if (isCustomMoveType(CustomMoveType.Resolve)(move)) return this.resolve(move.data as Resolve)
-    if (isCustomMoveType(CustomMoveType.ChooseCard)(move)) return this.playDirectly((rule) => rule.onCustomMove(move))
     return super.onCustomMove(move)
   }
 
