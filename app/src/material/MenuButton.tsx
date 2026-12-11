@@ -4,6 +4,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ItemButtonProps, ItemMenuButton } from '@gamepark/react-game'
 import { CSSProperties, HTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MaterialMove } from '@gamepark/rules-api'
+import { tutorialShine, useTutorialShine } from '../tutorial/useTutorialShine'
 import { gold, goldLight, ink, parchment, wood, woodDark, woodLight } from '../theme'
 
 type Props = Omit<ItemButtonProps, 'label'> &
@@ -27,6 +29,8 @@ type Props = Omit<ItemButtonProps, 'label'> &
     highlight?: boolean
     /** Above a card that grows under the pointer, when the button is not the one of that card. */
     lifted?: boolean
+    /** The moves of a button that plays them itself (onClick), for the tutorial to make it shine when it waits for one of them */
+    shineMoves?: MaterialMove[]
   }
 
 /** The diameter of the disc in its own em. */
@@ -40,8 +44,9 @@ const defaultSize = 1.6
  * item opens its help): a disc of the wood of the boards, rimmed with gold, as in the other games (skyrift). The glyph says
  * what it does, the words come up under the pointer.
  */
-export const MenuButton = ({ icon, text, glyph, label, values, x = 0, y = 0, size = defaultSize, labelVisible, highlight, lifted, ...props }: Props) => {
+export const MenuButton = ({ icon, text, glyph, label, values, x = 0, y = 0, size = defaultSize, labelVisible, highlight, lifted, shineMoves = [], ...props }: Props) => {
   const { t } = useTranslation()
+  const shine = useTutorialShine([props.move, ...shineMoves])
   const fontSize = size / disc
   return (
     <ItemMenuButton
@@ -49,7 +54,7 @@ export const MenuButton = ({ icon, text, glyph, label, values, x = 0, y = 0, siz
       y={y / fontSize}
       label={t(label, values ?? {})}
       labelPosition="right"
-      css={[button, labelVisible && visibleLabel, highlight && highlighted, lifted && lift]}
+      css={[button, labelVisible && visibleLabel, (highlight || shine) && highlighted, lifted && lift, shine && tutorialShine]}
       style={{ fontSize: `${fontSize}em`, '--label-size': `${(labelVisible ? (labelSize * size) / defaultSize : labelSize) / fontSize}em` } as CSSProperties}
       {...props}
     >

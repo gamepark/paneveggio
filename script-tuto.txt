@@ -1,0 +1,214 @@
+Code le tutoriel de Paneveggio.
+Partie à 2 joueurs, mise en place « Decks de démarrage » (RULES p. 6) : le joueur (premier joueur) contre un adversaire joué par le bot, « Lionel » (l'auteur, Lionel Graveleau ; avatar cheveux courts bruns, lunettes, barbe légère, veste grise).
+Fais une distribution aléatoire, sauf pour les decks et les cartes nécessaires au scénario des 2 premiers tours du joueur.
+Les coups de l'adversaire sont imposés pendant le scénario.
+Améliore les textes ci-dessous à partir des règles, et ajoute du gras et des icônes.
+Une bulle = une idée : éclaire exactement (les notes avec la partition sous elles) la zone du plateau, les notes, les cartes ou les jetons dont elle parle (jamais assombrir ce qui est décrit), et dessine des flèches quand elle décrit un mouvement.
+
+Mise en place imposée :
+- le joueur reçoit le deck de démarrage Bois (sa partition joue toutes les actions dans son premier Atelier : Bois 2 temps, Étude, Confection, Bois 1 temps, Relation, Restauration) ;
+- Lionel reçoit le deck de démarrage Étude ;
+- le Maître Luthier reçoit le musicien du deck de démarrage Confection ;
+- dans la main du joueur : la carte n°4 (type Bois) ; dans ses Contacts : Tessarini (n°9) ; l'apprenti n°15 (Confection, Bois, Relation) ;
+- le reste (la pioche) : au hasard.
+
+Bienvenue dans **Paneveggio** !
+Vous êtes un apprenti luthier. Confectionnez des violons pour des musiciens et gagnez des **points de Prestige** <pp/>.
+La partie s’arrête quand un joueur a confectionné ses **12 violons**.
+
+En 1700, les épicéas de la forêt de Paneveggio, en Italie, donnent le bois le plus recherché par les luthiers, comme Stradivari.
+Vous allez confectionner, restaurer et conserver des violons, et vous entourer de musiciens et d’apprentis.
+
+Voici votre **plateau**, et les cartes qui l’entourent.
+*À tout moment, cliquez sur un élément pour savoir à quoi il sert.*
+(focus sur le plateau du joueur et toutes ses cartes ; bulle sur le plateau du Maître Luthier)
+
+Au-dessus du plateau, vos 4 piles de **Contacts**.
+(zone éclairée : les Contacts du joueur)
+
+À droite, vos **musiciens Partenaires** ; en dessous d’eux viendront vos **apprentis Partenaires**.
+(zone éclairée : les musiciens et apprentis Partenaires)
+
+En bas, votre **main**.
+(zone éclairée : la main du joueur)
+
+Voici votre **partition**. Elle compte **7 temps**, lus de gauche à droite.
+(zone éclairée : la partition ; les temps numérotés de 1 à 7 au-dessus, avec une flèche de gauche à droite)
+
+Chaque ligne est une action : Bois <wood/>, Étude <study/>, Confection <crafting/>, Relation <relation/>, Restauration <restoration/>.
+La ligne d’une note indique l’action jouée à son temps.
+(zones éclairées : la partition, ses 5 lignes d'action, leurs icônes et le résumé de leurs effets)
+
+Des notes qui se suivent sur la même ligne forment une seule action plus forte.
+Ici, vos 2 premières notes forment une action Bois <wood/> de **2 temps**.
+(zone éclairée : les colonnes des temps 1 et 2, avec leurs 2 notes Bois)
+
+Au début de votre tour, vous pouvez **modifier votre partition**. Chaque modification coûte 1 étude <studies/>.
+(zone éclairée : la partition et la zone Études)
+
+**Monter ou descendre une note** d’une ligne. Les lignes Bois <wood/> et Restauration <restoration/> sont considérées comme voisines.
+Exemple : votre note Étude <study/> peut passer sur la ligne Confection <crafting/> ou Bois <wood/>.
+(exemple dessiné : la note Étude (temps 3), une flèche vers la ligne Confection et une vers la ligne Bois, la place d'arrivée en pointillés)
+
+**Échanger 2 notes qui se suivent** : chacune garde sa ligne. La première et la dernière note se suivent aussi.
+Exemple : votre Étude <study/> passe au 4e temps, votre Confection <crafting/> au 3e.
+(exemple dessiné : les notes Étude et Confection (temps 3 et 4) échangent leurs temps, chacune sur sa ligne, flèches et places d'arrivée en pointillés)
+
+**Décaler toutes les notes** d’un temps vers la droite : la dernière devient la première. Ou vers la gauche : la première devient la dernière.
+(exemple dessiné : une flèche d'un temps vers la droite sous chaque temps, et une flèche qui ramène le 7e temps au 1er)
+
+Vous n’avez pas encore d’étude <studies/> : gardez votre partition telle quelle.
+(zone éclairée : la zone Études, vide)
+
+Vos 14 **jetons Lutherie** <lutherie/> sont vos ressources. Ceux que vous n’utilisez pas attendent dans votre **réserve**.
+(zone éclairée : la réserve du joueur)
+
+En zone **Ducats**, chaque jeton vaut 1 ducat <ducat/>. Vous commencez avec 1 ducat <ducat/>.
+(zone éclairée : la zone Ducats et son ducat)
+
+En zone **Études**, chaque jeton vaut 1 étude <studies/>.
+(zone éclairée : la zone Études)
+
+Dans votre **stock de bois**, les jetons indiquent la qualité de chaque bois.
+(zone éclairée : le stock de bois)
+
+Choisissez maintenant votre séquence :
+- **Atelier** : jouez les actions de votre partition ;
+- **Conservation** : mettez vos violons en Patrimoine et posez des cartes de votre main.
+Choisissez **Atelier**.
+(la main du joueur descend pour dégager l'aide imprimée en bas du plateau ; lignes éclairées : Atelier et Conservation ; le joueur choisit Atelier)
+
+Votre première action est **Bois** <wood/>, de 2 temps.
+(zone éclairée : les 2 notes Bois)
+
+Action Bois <wood/> : payez 1 ducat <ducat/> pour ajouter un bois à votre stock. Sa qualité est égale au temps de l’action (4 au maximum).
+Ne la résolvez pas tout de suite : vous allez d’abord la renforcer.
+(zones éclairées : les 2 notes Bois, la zone Ducats et le stock de bois)
+
+À tout moment de la partie, s’il vous manque un ducat <ducat/> ou une étude <studies/>, vous pourrez cliquer sur le bouton de la zone d’aide du **Maître Luthier** : vous recevez 1 ducat <ducat/> ou 1 étude <studies/>, mais l’un de vos jetons y reste bloqué jusqu’à la fin de la partie (−1 PP <pp/>).
+Pour l’instant, vous avez votre ducat <ducat/> : inutile de demander de l’aide.
+(zone éclairée : la zone d'aide du plateau du Maître Luthier)
+
+Avant de résoudre une action, vous pouvez **défausser des cartes** de votre main du même type : chacune ajoute 1 temps à l’action.
+Défaussez la carte **n°4** (type Bois <wood/>) : cliquez sur la **poubelle** [icône poubelle] au-dessus de la carte. Votre action Bois <wood/> passe à 3 temps.
+(zone éclairée : la carte n°4 et les 2 notes Bois ; le bouton poubelle de la carte brille ; le joueur défausse la carte)
+
+Cliquez sur **Résoudre** [icône ✓] : vous payez votre ducat <ducat/> et recevez un bois de qualité 3.
+(zones éclairées : les notes Bois, la zone Ducats et le stock de bois ; le joueur résout l'action)
+
+Votre bois est dans votre stock : 1 jeton Violon <violin/> et 2 jetons Lutherie <lutherie/>, soit une **qualité de 3**.
+(zone éclairée : le stock de bois et son bois)
+
+Un bois est une **pile** : à sa base, 1 jeton Violon <violin/> donne la **qualité 1** ; chaque jeton Lutherie <lutherie/> posé dessus ajoute 1 qualité.
+La qualité maximale est **4** : 1 jeton Violon <violin/> et 3 jetons Lutherie <lutherie/>.
+(zone éclairée : le stock de bois et son bois)
+
+La qualité ne change pas le Prestige du violon : il vaut toujours celui de son musicien.
+Mais un violon **s’use** à chaque fin d’Atelier : plus son bois est de qualité, plus il dure longtemps sur son musicien.
+Et un bois laissé en stock **vieillit** : il gagne 1 qualité à chaque fin d’Atelier.
+(zone éclairée : le stock de bois et son bois)
+
+Action **Étude** <study/> : placez dans votre zone Études <studies/> autant de jetons Lutherie <lutherie/> que le temps de l’action.
+(zones éclairées : la note Étude et la zone Études)
+
+Les études <studies/> paient les modifications de partition et les musiciens du Maître Luthier.
+Cliquez sur **Résoudre** [icône ✓].
+(mêmes zones ; le joueur résout l'action)
+
+Action **Confection** <crafting/> : posez un bois de votre stock sur un emplacement libre d’un musicien de Prestige au plus égal au temps de l’action.
+Cliquez sur **Résoudre** [icône ✓].
+(bulle en haut ; zones éclairées : la note Confection, le bois et le Noble ; le joueur résout l'action)
+
+Votre **Noble** est de Prestige 1 : posez votre bois sur son emplacement du bas.
+Chaque emplacement donne un **bonus** : celui-ci, 1 ducat <ducat/>.
+(zones éclairées : le bois, le Noble et son emplacement du bas ; le joueur y pose le bois)
+
+Votre bois est devenu un **violon**. Il vaut le Prestige de son musicien : 1 <pp/>.
+(zone éclairée : le Noble et son violon)
+
+Vous pouvez aussi confectionner pour un musicien adverse qui porte l’un de vos jetons, ou pour les musiciens du **Maître Luthier** : ils coûtent autant d’études <studies/> que leur Prestige.
+(zone éclairée : les 4 musiciens du Maître Luthier et leur coût)
+
+Nouvelle action **Bois** <wood/>, de 1 temps : avec le ducat <ducat/> que vous venez de gagner, achetez un bois de qualité 1.
+Cliquez sur **Résoudre** [icône ✓].
+(zones éclairées : la note Bois du temps 5, la zone Ducats et le stock de bois ; le joueur résout l'action)
+
+Action **Relation** <relation/> : piochez autant de cartes que le temps de l’action, ou utilisez l’effet Relation <relation/> d’un musicien qui porte un de vos violons.
+Cliquez sur **Résoudre** [icône ✓].
+(zone éclairée : la note Relation ; le joueur résout l'action)
+
+Avant de prendre une carte, choisissez de **piocher** : cliquez sur **Piocher** [icône main].
+Vous choisirez ensuite où piocher : dans la pioche, dans vos Contacts, ou en échangeant une carte de votre main avec un Contact adverse.
+(le joueur choisit de piocher)
+
+Vous pouvez maintenant piocher dans vos **Contacts**.
+Pour ce tutoriel, prenez **Tessarini** : cliquez sur **Prendre** [icône main] sur sa carte.
+(zone éclairée : les Contacts ; le joueur prend Tessarini)
+
+Action **Restauration** <restoration/> : ajoutez des jetons Lutherie <lutherie/> sur n’importe quels violons, même ceux des adversaires (qualité 4 au plus). Les violons restaurés durent plus longtemps.
+Cliquez sur **Résoudre** [icône ✓].
+(bulle en haut ; zones éclairées : la note Restauration, le Noble et le violon ; le joueur résout l'action)
+
+Cliquez sur le bouton de votre violon pour y ajouter un jeton : sa qualité passe à 4.
+(zone éclairée : le Noble et le violon ; le joueur restaure le violon)
+
+Votre partition est jouée. La suite de votre **Atelier** est imprimée en bas de votre plateau : suivez-la de gauche à droite.
+- effet de fin de tour ;
+- compléments des Contacts ;
+- répartition des cartes défaussées ;
+- usure des violons ;
+- vieillissement du bois.
+(la main descend ; toute la ligne Atelier imprimée en bas du plateau est éclairée ; bulle à droite du plateau)
+
+**Effet de fin de tour** : activez l’effet ‖ d’**un seul** musicien qui porte l’un de vos violons.
+Votre Noble n’a pas d’effet de fin de tour : rien à faire ici.
+(case « Effet de fin de tour » éclairée, avec le Noble)
+
+Toute votre partition est jouée. Tant que vous n’avez pas validé, vous pouvez encore annuler votre dernière action.
+Validez la fin de l’Atelier : vos piles de Contacts vides sont alors complétées depuis la pioche.
+(case « Compléments des contacts » éclairée, avec les Contacts ; le joueur valide)
+
+Les cartes défaussées ce tour-ci sont réparties sur vos piles de Contacts : vous pourrez les piocher plus tard.
+Posez la carte n°4 sur la pile de votre choix.
+(case « Répartition des défausses » éclairée, avec la carte n°4, les Contacts, le Noble et son violon, et le stock de bois, pour voir le violon s'user puis le bois vieillir : dans le tutoriel, ces jetons bougent lentement ; le joueur la pose, puis la fin de son tour se valide toute seule)
+
+Dès la carte posée, votre violon **s’est usé** : son jeton Lutherie du dessus est retourné dans votre réserve. Un violon sans jeton Lutherie se casse.
+(case « Usure des violons » éclairée, avec le Noble et son violon)
+
+Puis le bois de votre stock **a vieilli** : un jeton Lutherie de votre réserve (ici, celui de votre violon) s’est posé dessus, +1 qualité.
+(case « Vieillissement du bois » éclairée, avec le stock de bois)
+
+Au tour de **Lionel**. Il choisit une Conservation et forme un apprenti.
+(vue sur la table de Lionel : il choisit Conservation, pose l'apprenti n°26 et passe)
+
+À vous. Cette fois, choisissez **Conservation**.
+(la main descend ; ligne éclairée : Conservation, sans les notes des apprentis ; le joueur choisit Conservation)
+
+Votre violon passe en **Patrimoine** : il ne s’use plus et compte toujours pour son Prestige.
+Ses jetons Lutherie <lutherie/> vous reviennent.
+(la main descend ; zones éclairées : le Patrimoine, le violon qui y arrive, les jetons qui reviennent et la case « Patrimoine » de la ligne Conservation imprimée)
+
+Chaque jeton qui vous revient devient, au choix, un ducat <ducat/> ou une étude <studies/>.
+Prenez un ducat <ducat/>, puis une étude <studies/>.
+(la main descend ; zones éclairées : les jetons qui reviennent, les zones Ducats et Études, la case « Patrimoine » ; le joueur en met un en Ducats, puis un en Études)
+
+Vous pouvez maintenant former des apprentis : 3 actions consécutives de votre partition doivent suivre leur motif. L’apprenti **n°15** demande Confection , Bois , Relation : c’est le cas.
+Attention : vous ne pouvez **jamais avoir plus de 6 apprentis** posés.
+Posez-le.
+(la main descend un peu ; zones éclairées : l'apprenti n°15, les notes des temps 4 à 6 et la case « Formation ou reprise des apprentis » ; le joueur le pose)
+
+Vous pourriez aussi poser des **musiciens** dont vous remplissez les exigences en violons, ou reprendre en main des Partenaires.
+Terminez votre Conservation.
+(la main descend ; zones éclairées : les musiciens Partenaires et la case « Partenariat ou reprise des musiciens » ; le joueur termine ; fin de son tour)
+
+Quand un joueur a confectionné ses 12 violons, on termine le tour de table, puis chacun a une dernière chance de modifier sa partition et de former des apprentis.
+
+Décompte :
+- vos violons, en Patrimoine et sur les musiciens ;
+- plus les points de vos apprentis ;
+- moins 1 <pp/> par jeton sur la zone d’aide.
+(zones éclairées : le Patrimoine, les musiciens et apprentis Partenaires)
+
+Vous connaissez l’essentiel. Continuez la partie contre Lionel. Bon jeu !
+*À tout moment, cliquez sur un élément ou sur le « ? » du bandeau pour retrouver les règles.*
+(fin du tutoriel scénarisé : le joueur joue librement, l'adversaire est joué par le bot)

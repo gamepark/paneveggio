@@ -5,7 +5,8 @@ import { PaneveggioRules } from '@gamepark/paneveggio/PaneveggioRules'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { CopyMode, DiscardReward } from '@gamepark/paneveggio/rules/Task'
 import { TaskRule } from '@gamepark/paneveggio/rules/TaskRule'
-import { PlayMoveButton, useLegalMove, useLegalMoves, usePlayerId, useRules } from '@gamepark/react-game'
+import { useLegalMove, useLegalMoves, usePlayerId, useRules } from '@gamepark/react-game'
+import { HeaderButton } from './HeaderButton'
 import { isCustomMoveType, isMoveItemType } from '@gamepark/rules-api'
 import { useTranslation } from 'react-i18next'
 import { MoveButtons, PlayerHeader, SimultaneousHeader, TakeBackButtons } from './HeaderTools'
@@ -29,7 +30,7 @@ export const MulliganHeader = () => {
   const me = usePlayerId<PlayerColor>()
   const draw = useLegalMove(isCustomMoveType(CustomMoveType.DrawCards))
   const returned = me === undefined ? 0 : 10 - rules.material(MaterialType.CharacterCard).location(LocationType.PlayerHand).player(me).length
-  return <SimultaneousHeader name="mulligan" values={{ n: returned }} components={{ draw: <PlayMoveButton move={draw} /> }} />
+  return <SimultaneousHeader name="mulligan" values={{ n: returned }} components={{ draw: <HeaderButton move={draw} /> }} />
 }
 
 export const KeepSevenHeader = () => {
@@ -57,13 +58,13 @@ export const SpreadReturnedTokensHeader = () => {
   const rules = useRules<PaneveggioRules>()!
   const n = rules.material(MaterialType.LutherieToken).location(LocationType.ReturnedTokens).player(useActive()).length
   const { ducat, study } = useDucatOrStudy()
-  return <PlayerHeader name="spread-returned-tokens" values={{ n }} components={{ ducat: <PlayMoveButton move={ducat} />, study: <PlayMoveButton move={study} /> }} />
+  return <PlayerHeader name="spread-returned-tokens" values={{ n }} components={{ ducat: <HeaderButton move={ducat} />, study: <HeaderButton move={study} /> }} />
 }
 
 export const SheetMusicHeader = () => {
   const workshop = useLegalMove(isCustom(CustomMoveType.ChooseSequence, Sequence.Workshop))
   const conservation = useLegalMove(isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation))
-  return <PlayerHeader name="sheet-music" components={{ workshop: <PlayMoveButton move={workshop} />, conservation: <PlayMoveButton move={conservation} /> }} />
+  return <PlayerHeader name="sheet-music" components={{ workshop: <HeaderButton move={workshop} />, conservation: <HeaderButton move={conservation} /> }} />
 }
 
 // ------------------------------------------------------------------ Workshop
@@ -86,13 +87,13 @@ export const PlayActionHeader = () => {
       <MoveButtons type={CustomMoveType.Resolve} filter={(move) => resolveLabel(move) !== null} label={(move) => resolveLabel(move)} />
     </>
   )
-  if (task?.resolved) return <PlayerHeader name="play-action.resolved" values={values} components={{ done: <PlayMoveButton move={pass} /> }} after={after} />
-  return <PlayerHeader name="play-action" values={values} components={{ resolve: <PlayMoveButton move={resolve} />, skip: <PlayMoveButton move={pass} /> }} after={after} />
+  if (task?.resolved) return <PlayerHeader name="play-action.resolved" values={values} components={{ done: <HeaderButton move={pass} /> }} after={after} />
+  return <PlayerHeader name="play-action" values={values} components={{ resolve: <HeaderButton move={resolve} />, skip: <HeaderButton move={pass} /> }} after={after} />
 }
 
 export const CraftingHeader = () => {
   const task = useTask()
-  return <PlayerHeader name="crafting" values={{ time: task?.time }} components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+  return <PlayerHeader name="crafting" values={{ time: task?.time }} components={{ pass: <HeaderButton move={usePass()} /> }} />
 }
 
 export const RelationHeader = () => {
@@ -102,21 +103,21 @@ export const RelationHeader = () => {
     <PlayerHeader
       name="relation"
       values={{ time: task?.time }}
-      components={{ draw: <PlayMoveButton move={draw} />, pass: <PlayMoveButton move={usePass()} /> }}
+      components={{ draw: <HeaderButton move={draw} />, pass: <HeaderButton move={usePass()} /> }}
     />
   )
 }
 
-export const DrawHeader = () => <PlayerHeader name="draw" components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+export const DrawHeader = () => <PlayerHeader name="draw" components={{ pass: <HeaderButton move={usePass()} /> }} />
 
 export const RestorationHeader = () => {
   const task = useTask()
-  return <PlayerHeader name="restoration" values={{ count: task?.count }} components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+  return <PlayerHeader name="restoration" values={{ count: task?.count }} components={{ pass: <HeaderButton move={usePass()} /> }} />
 }
 
 // ------------------------------------------------------------------ card effects
 
-export const PlaceCardHeader = () => <PlayerHeader name="place-card" components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+export const PlaceCardHeader = () => <PlayerHeader name="place-card" components={{ pass: <HeaderButton move={usePass()} /> }} />
 
 export const GainChoiceHeader = () => {
   const task = useTask()
@@ -125,12 +126,12 @@ export const GainChoiceHeader = () => {
     <PlayerHeader
       name="gain-choice"
       values={{ n: task?.n }}
-      components={{ ducat: <PlayMoveButton move={ducat} />, study: <PlayMoveButton move={study} />, pass: <PlayMoveButton move={usePass()} /> }}
+      components={{ ducat: <HeaderButton move={ducat} />, study: <HeaderButton move={study} />, pass: <HeaderButton move={usePass()} /> }}
     />
   )
 }
 
-export const AgeHeader = () => <PlayerHeader name="age" components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+export const AgeHeader = () => <PlayerHeader name="age" components={{ pass: <HeaderButton move={usePass()} /> }} />
 
 export const ValorizeHeader = () => {
   const task = useTask()
@@ -144,26 +145,26 @@ export const ValorizeHeader = () => {
       <PlayerHeader
         name="valorize.pay"
         values={{ count: task.count }}
-        components={{ ducat: <PlayMoveButton move={from(LocationType.Ducats)} />, study: <PlayMoveButton move={from(LocationType.Studies)} /> }}
+        components={{ ducat: <HeaderButton move={from(LocationType.Ducats)} />, study: <HeaderButton move={from(LocationType.Studies)} /> }}
       />
     )
   }
-  return <PlayerHeader name="valorize" values={{ n: task?.n, cost: task?.cost ?? 1 }} components={{ pass: <PlayMoveButton move={pass} /> }} />
+  return <PlayerHeader name="valorize" values={{ n: task?.n, cost: task?.cost ?? 1 }} components={{ pass: <HeaderButton move={pass} /> }} />
 }
 
-export const RecycleHeritageHeader = () => <PlayerHeader name="recycle-heritage" components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+export const RecycleHeritageHeader = () => <PlayerHeader name="recycle-heritage" components={{ pass: <HeaderButton move={usePass()} /> }} />
 
 export const DiscardForHeader = () => {
   const task = useTask()
   const pass = usePass()
   if (task?.reward === DiscardReward.ValorizeByCount) {
-    return <PlayerHeader name="discard-for.bonporti" values={{ discarded: task.discarded }} components={{ pass: <PlayMoveButton move={pass} /> }} />
+    return <PlayerHeader name="discard-for.bonporti" values={{ discarded: task.discarded }} components={{ pass: <HeaderButton move={pass} /> }} />
   }
   return (
     <PlayerHeader
       name={task?.mandatory ? 'discard-for.mandatory' : 'discard-for'}
       values={{ count: task?.count, reward: task?.reward, n: task?.n, time: task?.time }}
-      components={{ pass: <PlayMoveButton move={pass} /> }}
+      components={{ pass: <HeaderButton move={pass} /> }}
     />
   )
 }
@@ -173,7 +174,7 @@ export const CopyRelationHeader = () => {
   return (
     <PlayerHeader
       name={task?.copy === CopyMode.Opponent ? 'copy-relation.opponent' : 'copy-relation.partner'}
-      components={{ pass: <PlayMoveButton move={usePass()} /> }}
+      components={{ pass: <HeaderButton move={usePass()} /> }}
     />
   )
 }
@@ -181,7 +182,7 @@ export const CopyRelationHeader = () => {
 export const SomisHeader = () => (
   <PlayerHeader
     name="somis"
-    components={{ pass: <PlayMoveButton move={usePass()} /> }}
+    components={{ pass: <HeaderButton move={usePass()} /> }}
     after={
       <>
         {' '}
@@ -191,14 +192,14 @@ export const SomisHeader = () => (
   />
 )
 
-export const DallAbacoHeader = () => <PlayerHeader name="dall-abaco" components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+export const DallAbacoHeader = () => <PlayerHeader name="dall-abaco" components={{ pass: <HeaderButton move={usePass()} /> }} />
 
 export const MoveNotesHeader = () => {
   const task = useTask()
-  return <PlayerHeader name="move-notes" values={{ count: task?.count }} components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+  return <PlayerHeader name="move-notes" values={{ count: task?.count }} components={{ pass: <HeaderButton move={usePass()} /> }} />
 }
 
-export const RameauHeader = () => <PlayerHeader name="rameau" components={{ pass: <PlayMoveButton move={usePass()} /> }} />
+export const RameauHeader = () => <PlayerHeader name="rameau" components={{ pass: <HeaderButton move={usePass()} /> }} />
 
 export const RepeatGainHeader = () => {
   const task = useTask()
@@ -209,7 +210,7 @@ export const RepeatGainHeader = () => {
     <PlayerHeader
       name="repeat-gain"
       values={{ count: task?.count }}
-      components={{ draw: <PlayMoveButton move={draw} />, study: <PlayMoveButton move={study} />, ducat: <PlayMoveButton move={ducat} />, pass: <PlayMoveButton move={usePass()} /> }}
+      components={{ draw: <HeaderButton move={draw} />, study: <HeaderButton move={study} />, ducat: <HeaderButton move={ducat} />, pass: <HeaderButton move={usePass()} /> }}
     />
   )
 }
@@ -222,7 +223,7 @@ export const ReclaimTokensHeader = () => {
     <PlayerHeader
       name={task?.resourcesOnly ? 'reclaim-tokens.aging' : 'reclaim-tokens'}
       values={{ count: task?.count }}
-      components={{ pass: <PlayMoveButton move={usePass()} /> }}
+      components={{ pass: <HeaderButton move={usePass()} /> }}
     />
   )
 }
@@ -239,14 +240,14 @@ export const ApplyEffectHeader = () => <PlayerHeader name="apply-effect" />
 const useValidation = () => {
   const step = useRules<PaneveggioRules>()!.rulesStep as TaskRule | undefined
   const pass = usePass()
-  return { validation: !step?.getChoices().length, validate: <PlayMoveButton move={pass} auto={10} /> }
+  return { validation: !step?.getChoices().length, validate: <HeaderButton move={pass} auto={10} /> }
 }
 
 export const EndOfTurnEffectHeader = () => {
   const { validation, validate } = useValidation()
   const pass = usePass()
   if (validation) return <PlayerHeader name="end-of-turn-effect.validate" components={{ validate }} />
-  return <PlayerHeader name="end-of-turn-effect" components={{ pass: <PlayMoveButton move={pass} /> }} />
+  return <PlayerHeader name="end-of-turn-effect" components={{ pass: <HeaderButton move={pass} /> }} />
 }
 
 export const SpreadDiscardsHeader = () => {
@@ -268,14 +269,14 @@ export const HandLimitHeader = () => {
 }
 
 /** The cards are placed and taken back with their button (CharacterCardDescription.getItemMenu). */
-export const ConservationHeader = () => <PlayerHeader name="conservation" components={{ done: <PlayMoveButton move={usePass()} /> }} />
+export const ConservationHeader = () => <PlayerHeader name="conservation" components={{ done: <HeaderButton move={usePass()} /> }} />
 
 /** The turn ends on its own: the step only shows while the turn passes to the next player. */
 export const EndTurnHeader = () => <PlayerHeader name="end-turn" />
 
-export const FinalSheetMusicHeader = () => <PlayerHeader name="final-sheet-music" components={{ done: <PlayMoveButton move={usePass()} /> }} />
+export const FinalSheetMusicHeader = () => <PlayerHeader name="final-sheet-music" components={{ done: <HeaderButton move={usePass()} /> }} />
 
-export const FinalApprenticesHeader = () => <PlayerHeader name="final-apprentices" components={{ done: <PlayMoveButton move={usePass()} /> }} />
+export const FinalApprenticesHeader = () => <PlayerHeader name="final-apprentices" components={{ done: <HeaderButton move={usePass()} /> }} />
 
 // ------------------------------------------------------------------ solo: Stradivarius
 

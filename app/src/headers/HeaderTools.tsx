@@ -4,7 +4,8 @@ import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PaneveggioRules } from '@gamepark/paneveggio/PaneveggioRules'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { isTakeBack } from '@gamepark/paneveggio/rules/SomisRule'
-import { PlayMoveButton, useLegalMoves, usePlayerId, usePlayerName, useRules } from '@gamepark/react-game'
+import { useLegalMoves, usePlayerId, usePlayerName, useRules } from '@gamepark/react-game'
+import { HeaderButton } from './HeaderButton'
 import { isCustomMoveType, MoveItem } from '@gamepark/rules-api'
 import { ReactElement, ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -17,9 +18,9 @@ export const MoveButtons = ({ type, label, filter }: { type: CustomMoveType; lab
   return (
     <>
       {moves.map((move, index) => (
-        <PlayMoveButton key={index} move={move}>
+        <HeaderButton key={index} move={move}>
           {label(move)}
-        </PlayMoveButton>
+        </HeaderButton>
       ))}
     </>
   )
@@ -35,9 +36,9 @@ export const TakeBackButtons = () => {
       {moves.map((move) => {
         const card = rules.material(MaterialType.CharacterCard).getItem<number>(move.itemIndex).id
         return (
-          <PlayMoveButton key={move.itemIndex} move={move}>
+          <HeaderButton key={move.itemIndex} move={move}>
             <CardPreview card={card}>{cardName(t, card)}</CardPreview>
-          </PlayMoveButton>
+          </HeaderButton>
         )
       })}
     </>

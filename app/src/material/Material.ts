@@ -66,6 +66,7 @@ import {
   tokenPileStep
 } from '../locators/TableLayout'
 import { stradivarius } from '@gamepark/paneveggio/logic/Solo'
+import { isFocusAwayFromNotes } from '../tutorial/tutorialFocus'
 
 /**
  * The English images are the default ones, shown in every language but French (decision of 09/11/2026 on BGA):
@@ -360,6 +361,7 @@ class NoteTokenDescription extends WoodenTokenDescription<undefined> {
    */
   highlight(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
     if (isPlayerTurn(context) && context.rules.getLegalMoves(context.player).some((move) => isStudyOnNote(move, context.index))) return true
+    if (isFocusAwayFromNotes(context.rules.game, context)) return undefined
     if (showsApprentice(item, context)) return true
     const task = context.rules.remind<Task[] | undefined>(Memory.Tasks)?.[0]
     if (task?.rule !== RuleId.PlayAction || item.location.type !== LocationType.SheetMusic || item.location.player !== task.player) return undefined

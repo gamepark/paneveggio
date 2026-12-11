@@ -62,3 +62,15 @@ gameAnimations
       ...(from !== undefined && to !== undefined && { elevation: false })
     }
   })
+
+/**
+ * Tutorial: the Lutherie tokens that leave a violin or a wood, or go onto one, move slowly. At the end of the Workshop the
+ * same token leaves the worn violin and goes onto the wood that ages: too fast, the player could not tell which came first
+ * (Ludo, 11/12/2026: "le violon en stock gagne en qualité avant l'usure… c'est trop rapide").
+ */
+gameAnimations
+  .configure((move, context) => {
+    if (!context.rules.game.tutorial || !isMoveItem(move) || move.itemType !== MaterialType.LutherieToken) return false
+    return move.location.type === LocationType.OnViolin || origins(move, context)[0]?.type === LocationType.OnViolin
+  })
+  .duration(1500)

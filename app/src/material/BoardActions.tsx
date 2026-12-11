@@ -8,6 +8,7 @@ import { faMusic } from '@fortawesome/free-solid-svg-icons'
 import { ActionCrafting } from '../images/Images'
 import { boardHeight, sequenceButtonX } from '../locators/TableLayout'
 import { MenuButton } from './MenuButton'
+import { tutorialShine, useTutorialShine } from '../tutorial/useTutorialShine'
 import { gold, goldLight, wood, woodDark, woodLight } from '../theme'
 
 /**
@@ -25,13 +26,23 @@ export const BoardActions = () => {
         const action = getAction(move, rule)
         return (
           action && (
-            <ItemMenuButton key={action} move={move} css={button}>
+            <BoardActionButton key={action} move={move}>
               {t(`board.action.${action}`)}
-            </ItemMenuButton>
+            </BoardActionButton>
           )
         )
       })}
     </>
+  )
+}
+
+/** A button of the header on the board, which shines when the tutorial waits for its move (useTutorialShine) */
+const BoardActionButton = ({ move, children }: { move: MaterialMove; children: string }) => {
+  const shine = useTutorialShine([move])
+  return (
+    <ItemMenuButton move={move} css={[button, shine && tutorialShine]}>
+      {children}
+    </ItemMenuButton>
   )
 }
 

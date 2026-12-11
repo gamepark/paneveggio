@@ -13,7 +13,6 @@ import {
   HeritageLocator,
   PartnerApprenticesLocator,
   PartnerMusiciansLocator,
-  PlayerHandLocator,
   ReserveLocator,
   ReturnedTokensLocator,
   StartingCardsLocator,
@@ -44,6 +43,8 @@ import {
 } from './TableLayout'
 import { StacksPanel } from './StacksPanel'
 import { ViolinDrawing } from './ViolinDrawing'
+import { TutorialHandLocator } from '../tutorial/TutorialHandLocator'
+import { TutorialMarkLocator, TutorialMasterMarkLocator } from '../tutorial/TutorialMarkLocator'
 
 /**
  * The 4 musicians of the Master Luthier board, on its illustration, each one above its column of the green band
@@ -188,7 +189,8 @@ export const Locators: Partial<Record<LocationType, Locator<PlayerColor, Materia
   [LocationType.StartingMusicians]: new ListLocator({ coordinates: { x: masterBoardCenter.x - 2 * cardPitch, y: masterBoardCenter.y - masterHeight / 2 + 4.5 }, gap: { x: cardPitch } }),
   [LocationType.PlayerBoard]: new Locator(),
   [LocationType.FirstPlayer]: new FirstPlayerLocator(),
-  [LocationType.PlayerHand]: new PlayerHandLocator(),
+  // The hand of the player, lowered during the steps of the tutorial that show the help printed under it
+  [LocationType.PlayerHand]: new TutorialHandLocator(),
   [LocationType.DraftPacket]: new DraftPacketLocator(),
   [LocationType.Contacts]: new ContactsLocator(),
   [LocationType.TurnDiscard]: new TurnDiscardLocator(),
@@ -205,7 +207,9 @@ export const Locators: Partial<Record<LocationType, Locator<PlayerColor, Materia
   [LocationType.OnViolin]: new OnViolinLocator(),
   [LocationType.OnNote]: new OnNoteLocator(),
   [LocationType.ActivityTrack]: new ActivityTrackLocator(),
-  [LocationType.StradivariusContacts]: new StradivariusContactsLocator()
+  [LocationType.StradivariusContacts]: new StradivariusContactsLocator(),
+  [LocationType.TutorialMark]: new TutorialMarkLocator(),
+  [LocationType.TutorialMasterMark]: new TutorialMasterMarkLocator()
 }
 
 /** Every player area lies on the same spots: what belongs to a player who is not displayed is hidden, with what is placed on it. */

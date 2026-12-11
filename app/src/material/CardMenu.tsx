@@ -101,6 +101,7 @@ export const CardMenu = ({ actions, crowded, raised }: { actions: CardAction[]; 
             highlight={action.selected}
             x={x}
             y={y}
+            shineMoves={action.choices}
             css={overOwnCard}
           />
         )
@@ -134,7 +135,7 @@ export const PlaceButton = ({ move, x, y }: { move: Move; x: number; y: number }
     for (const unselect of rules?.material(MaterialType.CharacterCard).selected().unselectItems() ?? []) play(unselect, { transient: true })
     play(move)
   }
-  return <MenuButton onClick={onClick} icon={faHandPointDown} label="card.action.put-here" x={x} y={y} lifted />
+  return <MenuButton onClick={onClick} shineMoves={[move]} icon={faHandPointDown} label="card.action.put-here" x={x} y={y} lifted />
 }
 
 type WoodMove = MoveItem
@@ -161,6 +162,7 @@ export const SlotButton = ({ moves, x, y }: { moves: WoodMove[]; x: number; y: n
     <>
       <MenuButton
         onClick={() => (choices.length > 1 ? setOpen(true) : play(choices[0]))}
+        shineMoves={moves}
         icon={ActionCrafting}
         glyph
         label="violin.craft"

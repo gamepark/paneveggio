@@ -68,5 +68,13 @@ export enum LocationType {
   /** The activity track of his board: a Note token, x = his level of activity, 1 to 4 (RULES p. 21). */
   ActivityTrack,
   /** His line of Contacts: x = the place from left to right, every card visible and swappable [S14]. */
-  StradivariusContacts
+  StradivariusContacts,
+
+  /**
+   * A part of a player board lit by the tutorial (the sheet music, the Ducats area…), or an arrow drawn on it to show an
+   * example (id: TutorialMark of the app). Never in the game state: only the focus of the tutorial uses it.
+   */
+  TutorialMark,
+  /** A part of the board of the Master Luthier lit by the tutorial (the help area). Never in the game state either. */
+  TutorialMasterMark
 }
