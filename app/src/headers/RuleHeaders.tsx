@@ -270,11 +270,8 @@ export const HandLimitHeader = () => {
 /** The cards are placed and taken back with their button (CharacterCardDescription.getItemMenu). */
 export const ConservationHeader = () => <PlayerHeader name="conservation" components={{ done: <PlayMoveButton move={usePass()} /> }} />
 
-/** The turn ends by itself after 10 seconds: until then, the player can still undo (game-park skill). */
-export const EndTurnHeader = () => {
-  const end = useLegalMove(isCustomMoveType(CustomMoveType.EndTurn))
-  return <PlayerHeader name="end-turn" components={{ end: <PlayMoveButton move={end} auto={10} /> }} />
-}
+/** The turn ends on its own: the step only shows while the turn passes to the next player. */
+export const EndTurnHeader = () => <PlayerHeader name="end-turn" />
 
 export const FinalSheetMusicHeader = () => <PlayerHeader name="final-sheet-music" components={{ done: <PlayMoveButton move={usePass()} /> }} />
 

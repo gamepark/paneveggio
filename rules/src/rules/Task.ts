@@ -33,8 +33,6 @@ export type TaskParams = {
    * EndOfTurnEffect: the effect is applied, the player only has to validate.
    */
   resolved?: boolean
-  /** EndTurn: the player has just validated the step before, the turn ends without another confirmation. */
-  confirmed?: boolean
   /** Crafting: +1 quality per apprentice n°42 used; −1 quality with n°45 [H17]. */
   qualityPlus?: number
   qualityMinus?: boolean

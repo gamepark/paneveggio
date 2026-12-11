@@ -32,7 +32,7 @@ const endOfWorkshop = ({ hand = 5, discards = 0 } = {}) => {
     { rule: RuleId.SpreadDiscards, player: me, mandatory: true },
     { rule: RuleId.Aging, player: me, mandatory: true },
     { rule: RuleId.HandLimit, player: me, mandatory: true },
-    { rule: RuleId.EndTurn, player: me, mandatory: true, confirmed: true }
+    { rule: RuleId.EndTurn, player: me, mandatory: true }
   ]
   game.memory = { ...game.memory, [Memory.Tasks]: tasks }
   game.rule = { id: RuleId.EndOfTurnEffect, player: me }

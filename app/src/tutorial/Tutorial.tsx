@@ -125,10 +125,6 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     return { popup: popup(key, position), move: { filter: isCustom(CustomMoveType.Resolve) } }
   }
 
-  endTurn(player?: PlayerColor): Step {
-    return { move: { player, filter: isCustom(CustomMoveType.EndTurn), auto: true } }
-  }
-
   // ------------------------------------------------------------------ the scenario
 
   steps: Step[] = roomForPopup([
@@ -210,7 +206,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
 
     // ---------------------------------------------------------------- end of the Workshop
     // The player validates before the Contacts are refilled, then once the discarded cards are spread: the turn then ends
-    // on its own, without the "end the turn" step.
+    // on its own.
     {
       popup: popup('end-workshop'),
       move: { filter: isCustom(CustomMoveType.Pass) }
@@ -237,7 +233,6 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     { view: lionel, move: { player: lionel, filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation) } },
     { view: lionel, move: { player: lionel, filter: this.isCard(26, LocationType.PartnerApprentices) } },
     { view: lionel, move: { player: lionel, filter: isCustom(CustomMoveType.Pass) } },
-    { view: lionel, ...this.endTurn(lionel) },
 
     // ---------------------------------------------------------------- the player: a Conservation
     {
@@ -268,7 +263,6 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       popup: popup('musicians'),
       move: { filter: isCustom(CustomMoveType.Pass) }
     },
-    this.endTurn(),
     { popup: popup('end-of-game') },
     { popup: popup('good-luck') }
   ])

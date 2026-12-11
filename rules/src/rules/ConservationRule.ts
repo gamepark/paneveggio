@@ -12,6 +12,8 @@ import { Move, TaskRule } from './TaskRule'
  * Taking back a musician: "S'il devait y avoir des violons adverses sur la carte Musicien reprise en main, ils seraient
  * remis à leurs propriétaires qui les placeraient en zone Patrimoine. Les jetons Lutherie éventuellement placés dessus
  * seraient également rendus pour devenir Ducats ou Études."
+ * The step always waits for the player, even with nothing to place nor to take back: ending it ends the turn, without
+ * any other confirmation (review of Romain, 10/12/2026), and the player can undo until then.
  */
 export class ConservationRule extends TaskRule {
   getChoices(): Move[] {
@@ -21,6 +23,11 @@ export class ConservationRule extends TaskRule {
     return [...place, ...takeBack]
   }
 
+  onRuleStart(): Move[] {
+    return []
+  }
+
   beforeItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
     return isTakeBack(this, move) ? this.heritageMoves(move.itemIndex) : []
-  }}
+  }
+}

@@ -45,6 +45,9 @@ export const describeMove = (move: Move, context: LogContext): MoveDescription |
   if (isStartRule(move)) {
     if (move.id === RuleId.StradivariusConservation) return { code: 'log.stradivarius.conservation', depth: 0, player: bot }
     if (move.id === RuleId.StradivariusWorkshop) return { code: 'log.stradivarius.workshop', depth: 0, player: bot }
+    if (move.id === RuleId.EndTurn && player !== undefined && triggersTheEnd(rules, player)) {
+      return { code: 'log.end-triggered', components: { player: <PlayerText player={player} /> }, depth: 0, player }
+    }
     return undefined
   }
 
@@ -69,9 +72,6 @@ export const describeMove = (move: Move, context: LogContext): MoveDescription |
         return rule?.id === RuleId.Relation ? { code: 'log.draw-cards', components: who, depth: 1 } : undefined
       case CustomMoveType.ChooseCard:
         return { code: rule?.id === RuleId.EndOfTurnEffect ? 'log.end-of-turn-effect' : 'log.relation-effect', components: { ...who, card: card(rules, move.data as number) }, depth: 1 }
-      case CustomMoveType.EndTurn:
-        if (player === undefined || !triggersTheEnd(rules, player)) return undefined
-        return { code: 'log.end-triggered', components: who, depth: 0, player }
       default:
         return undefined
     }

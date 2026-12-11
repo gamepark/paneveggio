@@ -63,7 +63,6 @@ export const SequenceButtons = ({ moves }: { moves: MaterialMove[] }) => (
 )
 
 const getAction = (move: MaterialMove, rule?: RuleId): string | undefined => {
-  if (isCustomMoveType(CustomMoveType.EndTurn)(move)) return 'end-turn'
   if (isCustomMoveType(CustomMoveType.Pass)(move)) {
     switch (rule) {
       case RuleId.Conservation:
