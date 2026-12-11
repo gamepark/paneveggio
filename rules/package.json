@@ -1,6 +1,6 @@
 {
   "name": "@gamepark/paneveggio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The rules of Paneveggio adapted for Game Park",
   "sideEffects": false,
   "type": "module",
