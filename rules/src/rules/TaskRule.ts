@@ -194,15 +194,13 @@ export const goToTask = (rule: AnyRule, tasks: Task[], skipIdle = false): Move[]
 /**
  * A step with nothing to do, as every browser sees it (public material only: tokens, woods, violins, cards in play, the
  * size of a hand): it is skipped without a "pass" move, and the empty steps right after it are not even started. These
- * are the steps of most turns (tokens given back, end-of-turn effect, aging, hand limit) and the actions without a
+ * are the steps of most turns (tokens given back, aging, hand limit) and the actions without a
  * target. The other steps pass with a move when they have no choice (TaskRule.onRuleStart).
  */
 const isIdle = (table: Table, task: Task): boolean => {
   switch (task.rule) {
     case RuleId.SpreadReturnedTokens:
       return !table.returnedTokens(task.player).length
-    case RuleId.EndOfTurnEffect:
-      return !table.endOfTurnMusicians(task.player).length
     case RuleId.Aging:
       return !table.woodsToAge(task.player).length
     case RuleId.HandLimit:

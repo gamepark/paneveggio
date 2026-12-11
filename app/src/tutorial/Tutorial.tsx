@@ -209,6 +209,12 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     },
 
     // ---------------------------------------------------------------- end of the Workshop
+    // The player validates before the Contacts are refilled, then once the discarded cards are spread: the turn then ends
+    // on its own, without the "end the turn" step.
+    {
+      popup: popup('end-workshop'),
+      move: { filter: isCustom(CustomMoveType.Pass) }
+    },
     {
       popup: popup('spread', top),
       focus: (game) => ({
@@ -216,6 +222,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       }),
       move: { filter: this.isCard(4, LocationType.Contacts) }
     },
+    { move: { filter: isCustom(CustomMoveType.Pass), auto: true } },
     {
       popup: popup('wear', top),
       focus: (game) => ({ materials: [this.violins(game), this.woods(game)] })
@@ -224,7 +231,6 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       popup: popup('help-area', top),
       focus: () => ({ staticItems: { [MaterialType.MasterBoard]: [{ location: { type: LocationType.MasterBoard } }] } })
     },
-    this.endTurn(),
 
     // ---------------------------------------------------------------- Lionel: a Conservation
     { popup: popup('opponent') },

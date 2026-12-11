@@ -4,6 +4,7 @@ import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PaneveggioRules } from '@gamepark/paneveggio/PaneveggioRules'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { CopyMode, DiscardReward } from '@gamepark/paneveggio/rules/Task'
+import { TaskRule } from '@gamepark/paneveggio/rules/TaskRule'
 import { PlayMoveButton, useLegalMove, useLegalMoves, usePlayerId, useRules } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType } from '@gamepark/rules-api'
 import { useTranslation } from 'react-i18next'
@@ -230,24 +231,40 @@ export const ApplyEffectHeader = () => <PlayerHeader name="apply-effect" />
 
 // ------------------------------------------------------------------ end of the Workshop, Conservation, end of turn
 
-export const EndOfTurnEffectHeader = () => (
-  <PlayerHeader
-    name="end-of-turn-effect"
-    components={{ pass: <PlayMoveButton move={usePass()} /> }}
-  />
-)
+/**
+ * The steps of the end of the Workshop end with a validation (review of Romain, 10/12/2026): once the step has no choice
+ * left, read in the rules and not in the legal moves, its button validates it, by itself after 10 seconds. Until then,
+ * the player can still undo.
+ */
+const useValidation = () => {
+  const step = useRules<PaneveggioRules>()!.rulesStep as TaskRule | undefined
+  const pass = usePass()
+  return { validation: !step?.getChoices().length, validate: <PlayMoveButton move={pass} auto={10} /> }
+}
 
-export const SpreadDiscardsHeader = () => <PlayerHeader name="spread-discards" />
+export const EndOfTurnEffectHeader = () => {
+  const { validation, validate } = useValidation()
+  const pass = usePass()
+  if (validation) return <PlayerHeader name="end-of-turn-effect.validate" components={{ validate }} />
+  return <PlayerHeader name="end-of-turn-effect" components={{ pass: <PlayMoveButton move={pass} /> }} />
+}
+
+export const SpreadDiscardsHeader = () => {
+  const { validation, validate } = useValidation()
+  return <PlayerHeader name={validation ? 'spread-discards.validate' : 'spread-discards'} components={{ validate }} />
+}
 
 export const AgingHeader = () => {
   const task = useTask()
-  return <PlayerHeader name="aging" values={{ count: task?.count }} />
+  const { validation, validate } = useValidation()
+  return <PlayerHeader name={validation ? 'aging.validate' : 'aging'} values={{ count: task?.count }} components={{ validate }} />
 }
 
 export const HandLimitHeader = () => {
   const rules = useRules<PaneveggioRules>()!
   const n = rules.material(MaterialType.CharacterCard).location(LocationType.PlayerHand).player(useActive()).length - 10
-  return <PlayerHeader name="hand-limit" values={{ n }} />
+  const { validation, validate } = useValidation()
+  return <PlayerHeader name={validation ? 'hand-limit.validate' : 'hand-limit'} values={{ n }} components={{ validate }} />
 }
 
 /** The cards are placed and taken back with their button (CharacterCardDescription.getItemMenu). */

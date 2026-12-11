@@ -61,7 +61,8 @@ export class SheetMusicRule extends NoteMovesRule {
       task(RuleId.SpreadDiscards, player, {}, true),
       task(RuleId.Aging, player, {}, true),
       task(RuleId.HandLimit, player, {}, true),
-      task(RuleId.EndTurn, player, {}, true)
+      // The player validates the end of the Workshop before the Contacts are refilled, then each step with a choice.
+      task(RuleId.EndTurn, player, { confirmed: true }, true)
     )
   }
 

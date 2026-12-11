@@ -28,8 +28,13 @@ export type TaskParams = {
   beats?: number[]
   /** PlayAction: the apprentices already used during this action, each one once per action (RULES p. 8). */
   used?: number[]
-  /** PlayAction: the action is resolved, only the apprentices "at any time of its resolution" are left. */
+  /**
+   * PlayAction: the action is resolved, only the apprentices "at any time of its resolution" are left.
+   * EndOfTurnEffect: the effect is applied, the player only has to validate.
+   */
   resolved?: boolean
+  /** EndTurn: the player has just validated the step before, the turn ends without another confirmation. */
+  confirmed?: boolean
   /** Crafting: +1 quality per apprentice n°42 used; −1 quality with n°45 [H17]. */
   qualityPlus?: number
   qualityMinus?: boolean

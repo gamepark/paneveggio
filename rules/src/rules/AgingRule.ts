@@ -1,4 +1,5 @@
 import { isMoveItemType, ItemMove } from '@gamepark/rules-api'
+import { CustomMoveType } from '../material/CustomMoveType'
 import { LocationType } from '../material/LocationType'
 import { MaterialType } from '../material/MaterialType'
 import { PlayerColor } from '../PlayerColor'
@@ -12,6 +13,8 @@ import { Move, TaskRule } from './TaskRule'
  * en stock dans la limite de 4 jetons, jeton Violon compris" (RULES p. 14).
  * [H15] (Ludo, 12/11/2026): when the reserve is too small for all the woods, the player may first take back tokens of
  * their Ducats and Studies areas; if some are still missing, the player chooses the woods that age (each one once).
+ * The step plays on its own unless there are woods to choose: the player then chooses them and validates (review of
+ * Romain, 10/12/2026), and can undo until then.
  */
 export class AgingRule extends TaskRule {
   onRuleStart(): Move[] {
@@ -40,10 +43,14 @@ export class AgingRule extends TaskRule {
     return ageMoves(this, this.table.woodsToAge(this.player).filter((_, wood) => !this.task.used!.includes(wood)))
   }
 
+  getPlayerMoves(): Move[] {
+    if (this.getChoices().length) return super.getPlayerMoves()
+    return [this.customMove(CustomMoveType.Pass), ...this.helpMoves()]
+  }
+
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
     if (!isMoveItemType(MaterialType.LutherieToken)(move) || this.task.count === undefined) return []
-    const count = this.task.count - 1
-    this.updateTask({ count, used: [...this.task.used!, move.location.parent!] })
-    return count > 0 && this.getChoices().length ? [] : this.next()
+    this.updateTask({ count: this.task.count - 1, used: [...this.task.used!, move.location.parent!] })
+    return []
   }
 }
