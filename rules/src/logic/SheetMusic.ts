@@ -94,6 +94,19 @@ export class SheetMusic {
     return new Set(this.lines).size === 5
   }
 
+  /**
+   * Does the move change the sheet music? Not the swap of 2 notes on the same line, unless it carries the token of
+   * Rameau n°23 from the last action to the first one, or the reverse (the sheet music does not loop).
+   */
+  changes(move: NoteMove): boolean {
+    if (move.type !== NoteMoveType.Swap) return true
+    const lines = this.lines
+    const next = (move.beat! + 1) % BEATS
+    if (lines[move.beat!] !== lines[next]) return true
+    const rameau = this.rameauBeat
+    return next === 0 && (rameau === move.beat || rameau === next)
+  }
+
   /** Where each note goes with a move of the sheet music: [note index, new line, new beat]. */
   apply(move: NoteMove): [number, Action, number][] {
     const notes = this.notes

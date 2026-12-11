@@ -15,7 +15,8 @@ export abstract class NoteMovesRule extends TaskRule {
   /** The moves of the sheet music the player can do now. */
   noteMoves(free = false): Move[] {
     if (!free && this.table.studies(this.player).length < NOTE_MOVE_COST) return []
-    return allNoteMoves.map((noteMove) => this.customMove(CustomMoveType.MoveNote, noteMove))
+    const sheetMusic = this.sheetMusic()
+    return allNoteMoves.filter((noteMove) => sheetMusic.changes(noteMove)).map((noteMove) => this.customMove(CustomMoveType.MoveNote, noteMove))
   }
 
   /** The notes move (the token of Rameau n°23 follows its note, RULES p. 20); the move is paid unless it is free. */
