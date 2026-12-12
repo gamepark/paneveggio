@@ -29,10 +29,10 @@ export const TutorialMarkContent = ({ location }: { location: Location }) => {
 type Size = { width: number; height: number }
 
 /** An SVG drawn in cm over the whole mark, with an arrow head to put at the end of its lines */
-const Drawing = ({ width, height, children }: Size & { children: (arrow: string, leftArrow: string) => React.ReactNode }) => {
+const Drawing = ({ width, height, glow, children }: Size & { glow?: boolean; children: (arrow: string, leftArrow: string) => React.ReactNode }) => {
   const id = useId()
   return (
-    <svg css={drawing} viewBox={`0 0 ${width} ${height}`}>
+    <svg css={[drawing, glow && glowing]} viewBox={`0 0 ${width} ${height}`}>
       <defs>
         {[gold, shiftLeftColor].map((color, index) => (
           <marker key={color} id={id + index} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse">
@@ -148,7 +148,7 @@ const swapArc = (from: number, to: number, y: number, bulge: 1 | -1) => {
  * from the last note to the first one was not seen). The text shows the same arrows (GameText shiftRight, shiftLeft).
  */
 const NotesShift = ({ width, height }: Size) => (
-  <Drawing width={width} height={height}>
+  <Drawing width={width} height={height} glow>
     {(head, leftHead) => (
       <>
         {[0, 1, 2, 3, 4, 5].map((beat) => (
@@ -174,6 +174,11 @@ const drawing = css`
   width: 100%;
   height: 100%;
   overflow: visible;
+`
+
+/** Arrows that shine, to be seen at once */
+const glowing = css`
+  filter: drop-shadow(0 0 0.1em #fff8d0) drop-shadow(0 0 0.25em #f2b705);
 `
 
 const number = css`

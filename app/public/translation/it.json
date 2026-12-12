@@ -412,7 +412,7 @@
   "tuto.change-sheet-music": "All’inizio del tuo turno puoi <bold>modificare il tuo spartito</bold>. Ogni modifica costa 1 studio <studies/>.\nClicca su una <bold>nota</bold> per far comparire le frecce che la modificano.",
   "tuto.change-move": "<bold>Alzare o abbassare una nota</bold> di una riga. Le righe Legno <wood/> e Restauro <restoration/> sono considerate vicine.\nEsempio: la tua nota Studio <study/> può passare sulla riga Costruzione <crafting/> o Legno <wood/>.",
   "tuto.change-swap": "<bold>Scambiare 2 note consecutive</bold>: ognuna mantiene la sua riga. Anche la prima e l’ultima nota sono consecutive.\nEsempio: il tuo Studio <study/> passa al 4° tempo, la tua Costruzione <crafting/> al 3°.",
-  "tuto.change-shift": "<bold>Spostare tutte le note</bold> di un tempo a destra <shiftRight/>: l’ultima diventa la prima. Oppure a sinistra <shiftLeft/>: la prima diventa l’ultima.",
+  "tuto.change-shift": "<bold>Spostare tutte le note</bold> di un tempo a <right>destra</right>: l’ultima diventa la prima. Oppure a <left>sinistra</left>: la prima diventa l’ultima.",
   "tuto.change-none": "Non hai ancora studi <studies/>: lascia il tuo spartito com’è.",
   "tuto.tokens": "I tuoi 14 <bold>segnalini Liuteria</bold> <lutherie/> sono le tue risorse. Quelli che non usi aspettano nella tua <bold>riserva</bold>.",
   "tuto.tokens-ducats": "Nell’area <bold>Ducati</bold>, ogni segnalino vale 1 ducato <ducat/>. Inizi con 1 ducato <ducat/>.",

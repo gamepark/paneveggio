@@ -98,7 +98,8 @@ export function markArea({ id, x = 0, y = 0, z = 0 }: MarkLocation): Area {
 }
 
 /** The marks that light a part of the board, outlined; the others are arrows */
-export const isArea = (id: unknown) => id !== TutorialMark.NoteUpDown && id !== TutorialMark.NoteSwap && id !== TutorialMark.NotesShift && id !== TutorialMark.Beats
+// The shift arrows are outlined like an area: they are lit on the board (Ludo, 12/12/2026: "mettre les flèches en lumière")
+export const isArea = (id: unknown) => id !== TutorialMark.NoteUpDown && id !== TutorialMark.NoteSwap && id !== TutorialMark.Beats
 
 /**
  * The steps of the tutorial during which the hand of the player is lowered, and by how many cm, so that it does not hide the help printed at

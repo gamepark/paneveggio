@@ -412,7 +412,7 @@
   "tuto.change-sheet-music": "Zu Beginn deines Zuges darfst du deine <bold>Partitur ändern</bold>. Jede Änderung kostet 1 Studie <studies/>.\nKlicke auf eine <bold>Note</bold>, um die Pfeile anzuzeigen, mit denen du sie änderst.",
   "tuto.change-move": "<bold>Eine Note um eine Zeile nach oben oder unten setzen</bold>. Die Zeilen Holz <wood/> und Restaurierung <restoration/> gelten als benachbart.\nBeispiel: Deine Studien-Note <study/> kann auf die Zeile Fertigung <crafting/> oder Holz <wood/> wechseln.",
   "tuto.change-swap": "<bold>2 aufeinanderfolgende Noten tauschen</bold>: Jede behält ihre Zeile. Auch die erste und die letzte Note folgen aufeinander.\nBeispiel: Deine Studie <study/> rückt auf Takt 4, deine Fertigung <crafting/> auf Takt 3.",
-  "tuto.change-shift": "<bold>Alle Noten</bold> um einen Takt nach rechts <bold>verschieben</bold> <shiftRight/>: Die letzte wird zur ersten. Oder nach links <shiftLeft/>: Die erste wird zur letzten.",
+  "tuto.change-shift": "<bold>Alle Noten</bold> um einen Takt nach <right>rechts</right> <bold>verschieben</bold>: Die letzte wird zur ersten. Oder nach <left>links</left>: Die erste wird zur letzten.",
   "tuto.change-none": "Du hast noch keine Studie <studies/>: Lass deine Partitur, wie sie ist.",
   "tuto.tokens": "Deine 14 <bold>Geigenbau-Plättchen</bold> <lutherie/> sind deine Ressourcen. Die nicht benutzten warten in deinem <bold>Vorrat</bold>.",
   "tuto.tokens-ducats": "Im <bold>Dukatenbereich</bold> zählt jedes Plättchen 1 Dukaten <ducat/>. Du beginnst mit 1 Dukaten <ducat/>.",
