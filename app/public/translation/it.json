@@ -409,7 +409,7 @@
   "tuto.sheet-music": "Ecco il tuo <bold>spartito</bold>. Ha <bold>7 tempi</bold>, letti da sinistra a destra.",
   "tuto.action-lines": "Ogni riga è un’azione: Legno <wood/>, Studio <study/>, Costruzione <crafting/>, Relazione <relation/>, Restauro <restoration/>.\nLa riga di una nota indica l’azione giocata nel suo tempo.",
   "tuto.note-strength": "Note consecutive sulla stessa riga formano un’unica azione più forte.\nQui, le tue prime 2 note formano un’azione Legno <wood/> di <bold>2 tempi</bold>.",
-  "tuto.change-sheet-music": "All’inizio del tuo turno puoi <bold>modificare il tuo spartito</bold>. Ogni modifica costa 1 studio <studies/>.",
+  "tuto.change-sheet-music": "All’inizio del tuo turno puoi <bold>modificare il tuo spartito</bold>. Ogni modifica costa 1 studio <studies/>.\nClicca su una <bold>nota</bold> per far comparire le frecce che la modificano.",
   "tuto.change-move": "<bold>Alzare o abbassare una nota</bold> di una riga. Le righe Legno <wood/> e Restauro <restoration/> sono considerate vicine.\nEsempio: la tua nota Studio <study/> può passare sulla riga Costruzione <crafting/> o Legno <wood/>.",
   "tuto.change-swap": "<bold>Scambiare 2 note consecutive</bold>: ognuna mantiene la sua riga. Anche la prima e l’ultima nota sono consecutive.\nEsempio: il tuo Studio <study/> passa al 4° tempo, la tua Costruzione <crafting/> al 3°.",
   "tuto.change-shift": "<bold>Spostare tutte le note</bold> di un tempo a destra: l’ultima diventa la prima. Oppure a sinistra: la prima diventa l’ultima.",

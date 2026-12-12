@@ -409,7 +409,7 @@
   "tuto.sheet-music": "This is your <bold>sheet music</bold>. It has <bold>7 beats</bold>, read from left to right.",
   "tuto.action-lines": "Each line is an action: Wood <wood/>, Study <study/>, Crafting <crafting/>, Relation <relation/>, Restoration <restoration/>.\nThe line of a note tells the action played on its beat.",
   "tuto.note-strength": "Consecutive notes on the same line form a single, stronger action.\nHere, your first 2 notes form a Wood <wood/> action of <bold>2 time</bold>.",
-  "tuto.change-sheet-music": "At the start of your turn, you may <bold>change your sheet music</bold>. Each change costs 1 study <studies/>.",
+  "tuto.change-sheet-music": "At the start of your turn, you may <bold>change your sheet music</bold>. Each change costs 1 study <studies/>.\nClick a <bold>note</bold> to show the arrows that change it.",
   "tuto.change-move": "<bold>Move a note up or down</bold> one line. The Wood <wood/> and Restoration <restoration/> lines count as neighbours.\nExample: your Study <study/> note can go to the Crafting <crafting/> or the Wood <wood/> line.",
   "tuto.change-swap": "<bold>Swap 2 consecutive notes</bold>: each one keeps its line. The first and the last notes are consecutive too.\nExample: your Study <study/> goes to beat 4, your Crafting <crafting/> to beat 3.",
   "tuto.change-shift": "<bold>Shift all the notes</bold> one beat to the right: the last one becomes the first. Or to the left: the first one becomes the last.",

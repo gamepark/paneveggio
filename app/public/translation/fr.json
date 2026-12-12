@@ -420,7 +420,7 @@
   "tuto.sheet-music": "Voici votre <bold>partition</bold>. Elle compte <bold>7 temps</bold>, lus de gauche à droite.",
   "tuto.action-lines": "Chaque ligne est une action : Bois <wood/>, Étude <study/>, Confection <crafting/>, Relation <relation/>, Restauration <restoration/>.\nLa ligne d’une note indique l’action jouée à son temps.",
   "tuto.note-strength": "Des notes qui se suivent sur la même ligne forment une seule action plus forte.\nIci, vos 2 premières notes forment une action Bois <wood/> de <bold>2 temps</bold>.",
-  "tuto.change-sheet-music": "Au début de votre tour, vous pouvez <bold>modifier votre partition</bold>. Chaque modification coûte 1 étude <studies/>.",
+  "tuto.change-sheet-music": "Au début de votre tour, vous pouvez <bold>modifier votre partition</bold>. Chaque modification coûte 1 étude <studies/>.\nCliquez sur une <bold>note</bold> pour faire apparaître les flèches qui la modifient.",
   "tuto.change-move": "<bold>Monter ou descendre une note</bold> d’une ligne. Les lignes Bois <wood/> et Restauration <restoration/> sont considérées comme voisines.\nExemple : votre note Étude <study/> peut passer sur la ligne Confection <crafting/> ou Bois <wood/>.",
   "tuto.change-swap": "<bold>Échanger 2 notes qui se suivent</bold> : chacune garde sa ligne. La première et la dernière note se suivent aussi.\nExemple : votre Étude <study/> passe au 4e temps, votre Confection <crafting/> au 3e.",
   "tuto.change-shift": "<bold>Décaler toutes les notes</bold> d’un temps vers la droite : la dernière devient la première. Ou vers la gauche : la première devient la dernière.",

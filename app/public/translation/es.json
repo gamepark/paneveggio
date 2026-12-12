@@ -409,7 +409,7 @@
   "tuto.sheet-music": "Esta es tu <bold>partitura</bold>. Tiene <bold>7 tiempos</bold>, que se leen de izquierda a derecha.",
   "tuto.action-lines": "Cada fila es una acción: Madera <wood/>, Estudio <study/>, Fabricación <crafting/>, Relación <relation/>, Restauración <restoration/>.\nLa fila de una nota indica la acción que se juega en su tiempo.",
   "tuto.note-strength": "Las notas seguidas en la misma fila forman una sola acción más fuerte.\nAquí, tus 2 primeras notas forman una acción de Madera <wood/> de <bold>2 tiempos</bold>.",
-  "tuto.change-sheet-music": "Al principio de tu turno, puedes <bold>modificar tu partitura</bold>. Cada modificación cuesta 1 estudio <studies/>.",
+  "tuto.change-sheet-music": "Al principio de tu turno, puedes <bold>modificar tu partitura</bold>. Cada modificación cuesta 1 estudio <studies/>.\nHaz clic en una <bold>nota</bold> para que aparezcan las flechas que la modifican.",
   "tuto.change-move": "<bold>Subir o bajar una nota</bold> una fila. Las filas Madera <wood/> y Restauración <restoration/> se consideran vecinas.\nEjemplo: tu nota de Estudio <study/> puede pasar a la fila Fabricación <crafting/> o Madera <wood/>.",
   "tuto.change-swap": "<bold>Intercambiar 2 notas seguidas</bold>: cada una conserva su fila. La primera y la última nota también son seguidas.\nEjemplo: tu Estudio <study/> pasa al tiempo 4, tu Fabricación <crafting/> al 3.",
   "tuto.change-shift": "<bold>Desplazar todas las notas</bold> un tiempo a la derecha: la última pasa a ser la primera. O a la izquierda: la primera pasa a ser la última.",
