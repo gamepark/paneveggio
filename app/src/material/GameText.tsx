@@ -18,7 +18,7 @@ import {
   Study,
   violinImages
 } from '../images/Images'
-import { gold, outline, shiftLeftColor } from '../tutorial/tutorialColors'
+import { gold, shiftLeftColor } from '../tutorial/tutorialColors'
 
 const Icon = ({ image }: { image: string }) => <img src={image} alt="" css={icon} />
 
@@ -26,15 +26,14 @@ const Icon = ({ image }: { image: string }) => <img src={image} alt="" css={icon
 const TokenIcon = ({ images }: { images: Record<PlayerColor, string> }) => <Icon image={images[usePlayerId<PlayerColor>() ?? PlayerColor.Red]} />
 
 /**
- * A word highlighted in the colour of the shift arrows of the tutorial: gold for the right, blue for the left (Ludo,
- * 12/12/2026, instead of drawing the arrows in the text)
+ * A word underlined in the colour of the shift arrows of the tutorial: gold for the right, blue for the left (Ludo,
+ * 12/12/2026: instead of drawing the arrows in the text, "juste souligné c'est plus discret")
  */
 const shiftWord = (color: string) => css`
-  padding: 0 0.2em;
-  border-radius: 0.2em;
-  background: ${color};
-  color: ${outline};
-  font-weight: bold;
+  text-decoration: underline;
+  text-decoration-color: ${color};
+  text-decoration-thickness: 0.18em;
+  text-underline-offset: 0.18em;
 `
 
 /** The icons of the texts: `<wood/>`, `<ducat/>`… in the translations, after the word they illustrate. */
