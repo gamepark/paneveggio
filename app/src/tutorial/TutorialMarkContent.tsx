@@ -4,9 +4,7 @@ import { Location } from '@gamepark/rules-api'
 import { useId } from 'react'
 import { beatPitch, linePitch, markArea, notePadding, noteRadius, sideArrowX, TutorialMark } from './TutorialMark'
 
-/** Gold, outlined in dark brown, to be seen on the paper of the sheet music as on the wood of the board */
-const gold = '#f2b705'
-const outline = '#3b2410'
+import { gold, outline, shiftLeftColor } from './tutorialColors'
 
 /**
  * What a tutorial mark draws (see TutorialMark): nothing for a part of the board, which is only lit and outlined, or
@@ -31,24 +29,37 @@ export const TutorialMarkContent = ({ location }: { location: Location }) => {
 type Size = { width: number; height: number }
 
 /** An SVG drawn in cm over the whole mark, with an arrow head to put at the end of its lines */
-const Drawing = ({ width, height, children }: Size & { children: (arrow: string) => React.ReactNode }) => {
+const Drawing = ({ width, height, children }: Size & { children: (arrow: string, leftArrow: string) => React.ReactNode }) => {
   const id = useId()
   return (
     <svg css={drawing} viewBox={`0 0 ${width} ${height}`}>
       <defs>
-        <marker id={id} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill={gold} stroke={outline} strokeWidth="1" />
-        </marker>
+        {[gold, shiftLeftColor].map((color, index) => (
+          <marker key={color} id={id + index} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill={color} stroke={outline} strokeWidth="1" />
+          </marker>
+        ))}
       </defs>
-      {children(`url(#${id})`)}
+      {children(`url(#${id}0)`, `url(#${id}1)`)}
     </svg>
   )
 }
 
-const Arrow = ({ d, head, both }: { d: string; head: string; both?: boolean }) => (
+type ArrowProps = { d: string; head: string; both?: boolean; color?: string; dashed?: boolean }
+
+const Arrow = ({ d, head, both, color = gold, dashed }: ArrowProps) => (
   <>
-    <path d={d} fill="none" stroke={outline} strokeWidth={0.34} strokeLinecap="round" />
-    <path d={d} fill="none" stroke={gold} strokeWidth={0.2} strokeLinecap="round" markerEnd={head} markerStart={both ? head : undefined} />
+    <path d={d} fill="none" stroke={outline} strokeWidth={0.34} strokeLinecap="round" strokeDasharray={dashed ? '0.3 0.18' : undefined} />
+    <path
+      d={d}
+      fill="none"
+      stroke={color}
+      strokeWidth={0.2}
+      strokeLinecap="round"
+      strokeDasharray={dashed ? '0.3 0.18' : undefined}
+      markerEnd={head}
+      markerStart={both ? head : undefined}
+    />
   </>
 )
 
@@ -133,17 +144,25 @@ const swapArc = (from: number, to: number, y: number, bulge: 1 | -1) => {
 }
 
 /**
- * Every note a beat to the right, and the last one back to the first beat: it rises, then runs back over the notes with
- * its head pointing left (Ludo, 12/12/2026, preferred to an arc landing on the first note)
+ * Every note a beat to the right, in gold, or a beat to the left, dashed in blue (Ludo, 12/12/2026: the arrow coming back
+ * from the last note to the first one was not seen). The text shows the same arrows (GameText shiftRight, shiftLeft).
  */
 const NotesShift = ({ width, height }: Size) => (
   <Drawing width={width} height={height}>
-    {(head) => (
+    {(head, leftHead) => (
       <>
         {[0, 1, 2, 3, 4, 5].map((beat) => (
-          <Arrow key={beat} d={`M ${1.25 + beat * beatPitch} 1.05 H ${0.75 + (beat + 1) * beatPitch}`} head={head} />
+          <Arrow
+            key={`left${beat}`}
+            d={`M ${0.75 + (beat + 1) * beatPitch} 0.9 H ${1.25 + beat * beatPitch}`}
+            head={leftHead}
+            color={shiftLeftColor}
+            dashed
+          />
         ))}
-        <Arrow d={`M ${1 + 6 * beatPitch} 0.45 Q ${1 + 6 * beatPitch} -0.75, ${6 * beatPitch} -0.75 H 1.1`} head={head} />
+        {[0, 1, 2, 3, 4, 5].map((beat) => (
+          <Arrow key={`right${beat}`} d={`M ${1.25 + beat * beatPitch} 2.05 H ${0.75 + (beat + 1) * beatPitch}`} head={head} />
+        ))}
       </>
     )}
   </Drawing>

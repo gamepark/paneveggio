@@ -412,7 +412,7 @@
   "tuto.change-sheet-music": "Al principio de tu turno, puedes <bold>modificar tu partitura</bold>. Cada modificación cuesta 1 estudio <studies/>.\nHaz clic en una <bold>nota</bold> para que aparezcan las flechas que la modifican.",
   "tuto.change-move": "<bold>Subir o bajar una nota</bold> una fila. Las filas Madera <wood/> y Restauración <restoration/> se consideran vecinas.\nEjemplo: tu nota de Estudio <study/> puede pasar a la fila Fabricación <crafting/> o Madera <wood/>.",
   "tuto.change-swap": "<bold>Intercambiar 2 notas seguidas</bold>: cada una conserva su fila. La primera y la última nota también son seguidas.\nEjemplo: tu Estudio <study/> pasa al tiempo 4, tu Fabricación <crafting/> al 3.",
-  "tuto.change-shift": "<bold>Desplazar todas las notas</bold> un tiempo a la derecha: la última pasa a ser la primera. O a la izquierda: la primera pasa a ser la última.",
+  "tuto.change-shift": "<bold>Desplazar todas las notas</bold> un tiempo a la derecha <shiftRight/>: la última pasa a ser la primera. O a la izquierda <shiftLeft/>: la primera pasa a ser la última.",
   "tuto.change-none": "Aún no tienes ningún estudio <studies/>: deja tu partitura como está.",
   "tuto.tokens": "Tus 14 <bold>fichas de Luthería</bold> <lutherie/> son tus recursos. Las que no usas esperan en tu <bold>reserva</bold>.",
   "tuto.tokens-ducats": "En la zona <bold>Ducados</bold>, cada ficha vale 1 ducado <ducat/>. Empiezas con 1 ducado <ducat/>.",

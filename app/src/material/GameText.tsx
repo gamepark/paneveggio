@@ -18,11 +18,28 @@ import {
   Study,
   violinImages
 } from '../images/Images'
+import { gold, outline, shiftLeftColor } from '../tutorial/tutorialColors'
 
 const Icon = ({ image }: { image: string }) => <img src={image} alt="" css={icon} />
 
 /** A token in the colour of the player who reads the text. */
 const TokenIcon = ({ images }: { images: Record<PlayerColor, string> }) => <Icon image={images[usePlayerId<PlayerColor>() ?? PlayerColor.Red]} />
+
+/** An arrow drawn as on the sheet music of the tutorial: solid to the right, dashed to the left */
+const ShiftArrow = ({ color, left }: { color: string; left?: boolean }) => (
+  <svg viewBox="0 0 24 10" css={shiftArrow} style={left ? { transform: 'scaleX(-1)' } : undefined}>
+    <path d="M 1 5 H 16" stroke={outline} strokeWidth={3.4} strokeLinecap="round" strokeDasharray={left ? '3 2' : undefined} />
+    <path d="M 1 5 H 16" stroke={color} strokeWidth={2} strokeLinecap="round" strokeDasharray={left ? '3 2' : undefined} />
+    <path d="M 14 1 L 23 5 L 14 9 z" fill={color} stroke={outline} strokeWidth={1} />
+  </svg>
+)
+
+const shiftArrow = css`
+  height: 0.8em;
+  width: 1.9em;
+  margin: 0 0.2em;
+  vertical-align: middle;
+`
 
 /** The icons of the texts: `<wood/>`, `<ducat/>`… in the translations, after the word they illustrate. */
 const buttonIcon = css`
@@ -52,7 +69,10 @@ const components = {
   /** The button that resolves an action, next to its note (NoteMenu) */
   resolve: <FontAwesomeIcon icon={faCheck} css={buttonIcon} />,
   /** The buttons that draw or take a card (CardMenu, header) */
-  hand: <FontAwesomeIcon icon={faHand} css={buttonIcon} />
+  hand: <FontAwesomeIcon icon={faHand} css={buttonIcon} />,
+  /** The arrows of the tutorial that shift the notes (TutorialMarkContent NotesShift) */
+  shiftRight: <ShiftArrow color={gold} />,
+  shiftLeft: <ShiftArrow color={shiftLeftColor} left />
 }
 
 const sentenceGap = css`

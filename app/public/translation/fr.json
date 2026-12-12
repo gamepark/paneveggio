@@ -423,7 +423,7 @@
   "tuto.change-sheet-music": "Au début de votre tour, vous pouvez <bold>modifier votre partition</bold>. Chaque modification coûte 1 étude <studies/>.\nCliquez sur une <bold>note</bold> pour faire apparaître les flèches qui la modifient.",
   "tuto.change-move": "<bold>Monter ou descendre une note</bold> d’une ligne. Les lignes Bois <wood/> et Restauration <restoration/> sont considérées comme voisines.\nExemple : votre note Étude <study/> peut passer sur la ligne Confection <crafting/> ou Bois <wood/>.",
   "tuto.change-swap": "<bold>Échanger 2 notes qui se suivent</bold> : chacune garde sa ligne. La première et la dernière note se suivent aussi.\nExemple : votre Étude <study/> passe au 4e temps, votre Confection <crafting/> au 3e.",
-  "tuto.change-shift": "<bold>Décaler toutes les notes</bold> d’un temps vers la droite : la dernière devient la première. Ou vers la gauche : la première devient la dernière.",
+  "tuto.change-shift": "<bold>Décaler toutes les notes</bold> d’un temps vers la droite <shiftRight/> : la dernière devient la première. Ou vers la gauche <shiftLeft/> : la première devient la dernière.",
   "tuto.change-none": "Vous n’avez pas encore d’étude <studies/> : gardez votre partition telle quelle.",
   "tuto.tokens": "Vos 14 <bold>jetons Lutherie</bold> <lutherie/> sont vos ressources. Ceux que vous n’utilisez pas attendent dans votre <bold>réserve</bold>.",
   "tuto.tokens-ducats": "En zone <bold>Ducats</bold>, chaque jeton vaut 1 ducat <ducat/>. Vous commencez avec 1 ducat <ducat/>.",

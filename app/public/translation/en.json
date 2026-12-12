@@ -412,7 +412,7 @@
   "tuto.change-sheet-music": "At the start of your turn, you may <bold>change your sheet music</bold>. Each change costs 1 study <studies/>.\nClick a <bold>note</bold> to show the arrows that change it.",
   "tuto.change-move": "<bold>Move a note up or down</bold> one line. The Wood <wood/> and Restoration <restoration/> lines count as neighbours.\nExample: your Study <study/> note can go to the Crafting <crafting/> or the Wood <wood/> line.",
   "tuto.change-swap": "<bold>Swap 2 consecutive notes</bold>: each one keeps its line. The first and the last notes are consecutive too.\nExample: your Study <study/> goes to beat 4, your Crafting <crafting/> to beat 3.",
-  "tuto.change-shift": "<bold>Shift all the notes</bold> one beat to the right: the last one becomes the first. Or to the left: the first one becomes the last.",
+  "tuto.change-shift": "<bold>Shift all the notes</bold> one beat to the right <shiftRight/>: the last one becomes the first. Or to the left <shiftLeft/>: the first one becomes the last.",
   "tuto.change-none": "You have no study <studies/> yet: keep your sheet music as it is.",
   "tuto.tokens": "Your 14 <bold>Lutherie tokens</bold> <lutherie/> are your resources. Those you do not use wait in your <bold>supply</bold>.",
   "tuto.tokens-ducats": "In the <bold>Ducats</bold> area, each token is worth 1 ducat <ducat/>. You start with 1 ducat <ducat/>.",

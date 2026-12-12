@@ -57,7 +57,8 @@ const areas: Partial<Record<TutorialMark, Area>> = {
   [TutorialMark.SheetMusic]: { x: 53.75, y: 29.5, width: 16.1, height: 9 },
   [TutorialMark.Beats]: { x: 56.6, y: 9.6, width: 14, height: 1.5 },
   [TutorialMark.ActionLines]: { x: 20.5, y: 29.75, width: 7.5, height: 8.9 },
-  [TutorialMark.NotesShift]: { x: 56.6, y: 9.6, width: 14, height: 1.5 },
+  // Taller than the beats upward: the lit hole holds the shift to the left above the shift to the right
+  [TutorialMark.NotesShift]: { x: 56.6, y: 7, width: 14, height: 2.6 },
   [TutorialMark.Ducats]: { x: 14.25, y: 59, width: 7.4, height: 2.3 },
   [TutorialMark.WoodStock]: { x: 41, y: 59, width: 8.1, height: 2.3 },
   [TutorialMark.Studies]: { x: 67.75, y: 59, width: 7.4, height: 2.3 },
