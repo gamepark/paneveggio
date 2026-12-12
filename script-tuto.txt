@@ -44,6 +44,7 @@ Ici, vos 2 premières notes forment une action Bois <wood/> de **2 temps**.
 (zone éclairée : les colonnes des temps 1 et 2, avec leurs 2 notes Bois)
 
 Au début de votre tour, vous pouvez **modifier votre partition**. Chaque modification coûte 1 étude <studies/>.
+Cliquez sur une **note** pour faire apparaître les flèches qui la modifient.
 (zone éclairée : la partition et la zone Études)
 
 **Monter ou descendre une note** d’une ligne. Les lignes Bois <wood/> et Restauration <restoration/> sont considérées comme voisines.
@@ -54,8 +55,8 @@ Exemple : votre note Étude <study/> peut passer sur la ligne Confection <crafti
 Exemple : votre Étude <study/> passe au 4e temps, votre Confection <crafting/> au 3e.
 (exemple dessiné : les notes Étude et Confection (temps 3 et 4) échangent leurs temps, chacune sur sa ligne, flèches et places d'arrivée en pointillés)
 
-**Décaler toutes les notes** d’un temps vers la droite : la dernière devient la première. Ou vers la gauche : la première devient la dernière.
-(exemple dessiné : une flèche d'un temps vers la droite sous chaque temps, et une flèche qui ramène le 7e temps au 1er)
+**Décaler toutes les notes** d’un temps vers la droite (souligné en jaune) : la dernière devient la première. Ou vers la gauche (souligné en bleu) : la première devient la dernière.
+(exemple dessiné, encadré et lumineux : une rangée de flèches dorées vers la droite sur le haut de la partition, et au-dessus une rangée de flèches bleues en pointillés vers la gauche)
 
 Vous n’avez pas encore d’étude <studies/> : gardez votre partition telle quelle.
 (zone éclairée : la zone Études, vide)
