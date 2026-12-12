@@ -82,9 +82,11 @@ const NoteUpDown = ({ width, height }: Size) => {
   const x = width / 2
   const y = height / 2
   const reach = noteRadius + 0.1
+  // The arrow ends vertical, so that its head points up or down (Ludo, 12/12/2026: "les têtes des flèches monter
+  // descendre, elles sont pas dans le sens voulu")
   const sideArrow = (side: 1 | -1, direction: 1 | -1) => {
     const out = x + side * sideArrowX
-    return `M ${x + side * reach} ${y} C ${out} ${y}, ${out} ${y + direction * linePitch}, ${x + side * (reach + 0.15)} ${y + direction * linePitch}`
+    return `M ${x + side * reach} ${y} Q ${out} ${y}, ${out} ${y + direction * (linePitch - 0.25)}`
   }
   return (
     <Drawing width={width} height={height}>
@@ -130,7 +132,10 @@ const swapArc = (from: number, to: number, y: number, bulge: 1 | -1) => {
   return `M ${start} ${y + bulge * noteRadius * 0.7} Q ${(from + to) / 2} ${y + bulge * (noteRadius + 0.9)} ${end} ${y + bulge * noteRadius * 0.7}`
 }
 
-/** Every note a beat to the right, and the last one back to the first beat */
+/**
+ * Every note a beat to the right, and the last one back to the first beat: it rises, then runs back over the notes with
+ * its head pointing left (Ludo, 12/12/2026, preferred to an arc landing on the first note)
+ */
 const NotesShift = ({ width, height }: Size) => (
   <Drawing width={width} height={height}>
     {(head) => (
@@ -138,7 +143,7 @@ const NotesShift = ({ width, height }: Size) => (
         {[0, 1, 2, 3, 4, 5].map((beat) => (
           <Arrow key={beat} d={`M ${1.25 + beat * beatPitch} 1.05 H ${0.75 + (beat + 1) * beatPitch}`} head={head} />
         ))}
-        <Arrow d={`M ${1 + 6 * beatPitch} 0.8 C ${1 + 6 * beatPitch} -0.6, 1 -0.6, 1 0.55`} head={head} />
+        <Arrow d={`M ${1 + 6 * beatPitch} 0.45 Q ${1 + 6 * beatPitch} -0.75, ${6 * beatPitch} -0.75 H 1.1`} head={head} />
       </>
     )}
   </Drawing>
