@@ -32,6 +32,8 @@ export const masterScale = masterWidth / 25
 export const masterHeight = (masterWidth * 1407) / 2500
 /** The places of the tokens are 1.3 cm discs (the cut-outs of the sheet music and the slots of the cards). */
 export const tokenDiameter = 1.3
+/** The Studies area of a player board, in % of the board. */
+export const studiesPosition = { x: 72.5, y: 59.7 }
 /**
  * The tokens are cylinders as wide as a violin slot of a card (1.35 cm) and 6 mm thick, seen from
  * above with a slight tilt (review of Romain, 10/12/2026). Their image, at 100 px per cm with its shadow margin, is

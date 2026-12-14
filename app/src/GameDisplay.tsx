@@ -2,6 +2,7 @@ import { css } from '@emotion/react'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
+import { pointerWithin } from '@dnd-kit/core'
 import { DevToolsHub, GameTable, GameTableNavigation, useRules } from '@gamepark/react-game'
 import { MaterialRules } from '@gamepark/rules-api'
 import { tableBoundaries } from './locators/TableLayout'
@@ -14,7 +15,7 @@ export function GameDisplay() {
   const margin = { top: 7, left: 30, right: 0, bottom: 0 }
   return (
     <>
-      <GameTable {...tableBoundaries} margin={margin} css={process.env.NODE_ENV === 'development' && tableBorder}>
+      <GameTable {...tableBoundaries} margin={margin} collisionAlgorithm={pointerWithin} css={process.env.NODE_ENV === 'development' && tableBorder}>
         <GameTableNavigation css={navigation} />
         <PlayerPanels />
         {process.env.NODE_ENV === 'development' && <DevToolsHub fabBottom="calc(5em)" />}

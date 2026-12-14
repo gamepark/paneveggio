@@ -1,7 +1,6 @@
 import { css, keyframes } from '@emotion/react'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
-import { SheetMusic } from '@gamepark/paneveggio/logic/SheetMusic'
-import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
+import { BEATS, SheetMusic } from '@gamepark/paneveggio/logic/SheetMusic'
 import { apprentices, countSlots } from '@gamepark/paneveggio/material/CharacterCard'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { Memory } from '@gamepark/paneveggio/material/Memory'
@@ -24,6 +23,7 @@ import { HelpMenu } from './HelpMenu'
 import { MenuButton } from './MenuButton'
 import { FirstPlayerCardHelp, LutherieTokenHelp, MasterBoardHelp, NoteTokenHelp, PlayerBoardHelp, StartingCardHelp, ViolinTokenHelp } from './MaterialHelps'
 import { NoteMenu, ShiftMenu } from './NoteMenu'
+import { getNoteDestination } from './noteMoves'
 import { getCurrentPlacements, getPlacements, isSelected, needsSelection } from './selection'
 import {
   ActionRestoration,
@@ -63,6 +63,7 @@ import {
   stacksPanelClass,
   stacksPanelLeftSlot,
   stacksPanelSlot,
+  studiesPosition,
   tokenPileStep
 } from '../locators/TableLayout'
 import { stradivarius } from '@gamepark/paneveggio/logic/Solo'
@@ -248,8 +249,9 @@ class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType,
 
   /**
    * The button of the help of the board; on the board of the player, the buttons of the turn and the shifts of the whole
-   * sheet music (RULES p. 9), on each side of the staff. On its piles of Contacts, the button that puts there the card to
-   * place.
+   * sheet music (RULES p. 9), under the staff. On its piles of Contacts, the button that puts there the card to place.
+   * A player who may change their sheet music but has no study to pay for it finds the help of the Master Luthier in their
+   * empty Studies area (review of Romain, 11/12/2026).
    */
   getItemMenu(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
     const player = item.location.player!
@@ -263,7 +265,13 @@ class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType,
     const left = moves.find((move) => move.data?.type === NoteMoveType.ShiftLeft)
     const right = moves.find((move) => move.data?.type === NoteMoveType.ShiftRight)
     const sequences = createElement(SequenceButtons, { key: 'sequences', moves: legalMoves })
-    return createElement(Fragment, null, name, piles, sequences, (left || right) && createElement(ShiftMenu, { key: 'shift', left, right }))
+    const rule = context.rules.game.rule?.id
+    const study = legalMoves.filter(isCustomMoveType<CustomMoveType, Resource>(CustomMoveType.AskForHelp)).filter((move) => move.data === Resource.Study)
+    const noStudy = !context.rules.material(MaterialType.LutherieToken).location(LocationType.Studies).player(player).length
+    const help =
+      (rule === RuleId.SheetMusic || rule === RuleId.FinalSheetMusic) && noStudy && study.length > 0 &&
+      createElement(HelpMenu, { key: 'help', moves: study, x: boardWidth * (studiesPosition.x / 100 - 0.5), y: boardHeight * (studiesPosition.y / 100 - 0.5) })
+    return createElement(Fragment, null, name, piles, sequences, (left || right) && createElement(ShiftMenu, { key: 'shift', left, right }), help)
   }
 }
 
@@ -330,36 +338,52 @@ class NoteTokenDescription extends WoodenTokenDescription<undefined> {
   menuAlwaysVisible = true
 
   /**
-   * The moves of a note of the player (up, down, swap with the next one) are buttons around it, when the sheet music can
-   * change. Rameau n°23: a button on a note puts the study on it (Ludo, 23/11/2026: a study could not be put on a note).
+   * The moves of a note of the player (up, down, left, right), when the sheet music can change: the note is dragged to the
+   * place it goes to, or selected with its button, which shows a button per move (NoteMenu; review of Romain, 11/12/2026).
+   * Rameau n°23: a button on a note puts the study on it (Ludo, 23/11/2026: a study could not be put on a note).
    * The last note of the action being played has the button that resolves it.
    */
   getItemMenu(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
     if (item.location.type !== LocationType.SheetMusic) return undefined
     const beat = item.location.x!
-    const moves = legalMoves.filter(isCustomMoveType<CustomMoveType, NoteMove>(CustomMoveType.MoveNote)).filter((move) => move.data?.beat === beat)
+    const noteMoves = item.location.player === context.player ? legalMoves.filter(isCustomMoveType<CustomMoveType, NoteMove>(CustomMoveType.MoveNote)) : []
+    const find = (type: NoteMoveType, beat: number) => noteMoves.find((move) => move.data?.type === type && move.data.beat === beat)
+    // Moved right, the note is swapped with the next one; moved left, with the one before, the first and last notes being neighbours.
+    const moves = {
+      up: find(NoteMoveType.Up, beat),
+      down: find(NoteMoveType.Down, beat),
+      left: find(NoteMoveType.Swap, (beat + BEATS - 1) % BEATS),
+      right: find(NoteMoveType.Swap, beat)
+    }
+    const canMove = !!(moves.up || moves.down || moves.left || moves.right)
     const study = legalMoves.find((move) => isStudyOnNote(move, context.index))
     // The action being played is resolved with a button on the last of its notes; the other ways to resolve it (split, paid
     // with a study) and skipping it stay in the header.
     const task = context.rules.remind<Task[] | undefined>(Memory.Tasks)?.[0]
     const isLastNote = task?.rule === RuleId.PlayAction && item.location.player === task.player && !!task.beats?.length && beat === Math.max(...task.beats)
     const resolve = isLastNote ? legalMoves.find((move) => isCustomMoveType(CustomMoveType.Resolve)(move) && !move.data?.split && !move.data?.payWithStudy) : undefined
-    if (!moves.length && !study && !resolve) return undefined
-    const next = context.rules
-      .material(MaterialType.NoteToken)
-      .location(LocationType.SheetMusic)
-      .player(item.location.player)
-      .location((location) => location.x === beat + 1)
-      .getItem()
-    const line = getSheetMusicLine(item.location.id)
-    return createElement(NoteMenu, { beat, line, nextLine: next ? getSheetMusicLine(next.location.id) : line, moves, study, resolve, time: task?.time })
+    // A note still selected once it cannot move any more keeps its menu, which unselects it.
+    if (!canMove && !study && !resolve && !item.selected) return undefined
+    const otherSelected = context.rules.material(MaterialType.NoteToken).selected().getIndexes().some((index) => index !== context.index)
+    return createElement(NoteMenu, { note: context.index, moves, selected: !!item.selected, otherSelected, study, resolve, time: task?.time })
+  }
+
+  /** A note is dragged to the place where one of its moves takes it (SheetMusicLocator). */
+  canDrag(move: MaterialMove, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
+    return context.rules.material(MaterialType.NoteToken).getItem(context.index).location.player === context.player && !!getNoteDestination(context.rules, move, context.index)
+  }
+
+  getMoveDropLocations(context: ItemContext<PlayerColor, MaterialType, LocationType>, move: MaterialMove) {
+    const destination = getNoteDestination(context.rules, move, context.index)
+    return destination ? [destination] : super.getMoveDropLocations(context, move)
   }
 
   /**
    * The notes of the action being played shine, so that everyone sees where the turn is on the sheet music. Rameau
-   * n°23: the notes where a study can be put shine.
+   * n°23: the notes where a study can be put shine. The note selected to be moved shines.
    */
   highlight(item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
+    if (item.selected) return true
     if (isPlayerTurn(context) && context.rules.getLegalMoves(context.player).some((move) => isStudyOnNote(move, context.index))) return true
     if (isFocusAwayFromNotes(context.rules.game, context)) return undefined
     if (showsApprentice(item, context)) return true

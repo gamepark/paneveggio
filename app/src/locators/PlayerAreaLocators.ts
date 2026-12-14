@@ -1,9 +1,12 @@
+import { css } from '@emotion/react'
 import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { DeckLocator, DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
-import { Location, MaterialItem } from '@gamepark/rules-api'
+import { Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { isEqual } from 'es-toolkit'
+import { getNoteDestination, getNoteDestinations } from '../material/noteMoves'
 import {
   apprenticesY,
   boardWidth,
@@ -32,9 +35,11 @@ import {
   playerBoardItem,
   reserveY,
   rowX,
+  studiesPosition,
   turnDiscardX
 } from './TableLayout'
 import { cardHoverTransform } from './CardHover'
+import { gold, goldLight, woodDark } from '../theme'
 
 type Context = MaterialContext<PlayerColor, MaterialType, LocationType>
 type ItemCtx = ItemContext<PlayerColor, MaterialType, LocationType>
@@ -257,10 +262,57 @@ const reserveGap = 1.6
 
 // ------------------------------------------------------------------ on the board (% of the board, measured on BGA)
 
+/**
+ * An intersection of the sheet music where the note dragged can go: one line up or down, or the place of the note before
+ * or after it, which takes its place (review of Romain, 11/12/2026). The drop plays the move of the sheet music, a custom
+ * move; the framework shows the area while the note is dragged (NoteTokenDescription.getMoveDropLocations).
+ */
+class NoteDropDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
+  width = noteDropDiameter
+  height = noteDropDiameter
+  borderRadius = noteDropDiameter / 2
+  /** A golden ring, shown only while the note is dragged: the default shine hardly shows on the parchment (review of Romain, 14/12/2026). */
+  extraCss = noteDropArea
+
+  get dropHighlight() {
+    return noteDropOver
+  }
+
+  isMoveToLocation(move: MaterialMove<PlayerColor, MaterialType, LocationType>, location: Loc, context: Context) {
+    return getNoteDestinations(context.rules, move, location.player!).some((destination) => isEqual(destination.location, location))
+  }
+
+  canDrop(move: MaterialMove<PlayerColor, MaterialType, LocationType>, location: Loc, context: ItemCtx) {
+    return context.type === MaterialType.NoteToken && isEqual(getNoteDestination(context.rules, move, context.index), location)
+  }
+
+  /** Only a drop plays the move: a long click on the area does not, and the area does not shine out of a drag. */
+  canLongClick() {
+    return false
+  }
+}
+
+/** Larger than a note (1.3 cm), for the pointer to find it; the lines of the staff are 1.63 cm apart: the areas never overlap. */
+const noteDropDiameter = 1.6
+
+const noteDropArea = css`
+  border: 0.12em dashed ${goldLight};
+  background-color: rgba(240, 212, 138, 0.45);
+  box-shadow:
+    0 0 0 0.06em ${woodDark},
+    0 0 0.5em 0.1em ${gold};
+`
+
+const noteDropOver = css`
+  border-style: solid;
+  background-color: rgba(255, 216, 74, 0.85);
+`
+
 /** The 7 beats (x) and the 5 action lines of the sheet music: the notes go on the intersections. */
 export class SheetMusicLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
+  locationDescription = new NoteDropDescription()
 
   getPositionOnParent(location: Loc) {
     return { x: 35.9 + (location.x ?? 0) * 6.9, y: 14.8 + getSheetMusicLine(location.id) * 7.76 }
@@ -281,7 +333,7 @@ class BoardAreaLocator extends PileLocator<PlayerColor, MaterialType, LocationTy
 }
 
 export const ducatsLocator = new BoardAreaLocator({ positionOnParent: { x: 17.8, y: 59.7 } })
-export const studiesLocator = new BoardAreaLocator({ positionOnParent: { x: 72.5, y: 59.7 } })
+export const studiesLocator = new BoardAreaLocator({ positionOnParent: studiesPosition })
 
 /** The wood stock: one pile per wood, from the left of its frame. */
 export class WoodStockLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {

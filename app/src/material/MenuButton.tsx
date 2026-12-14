@@ -44,7 +44,7 @@ const defaultSize = 1.6
  * item opens its help): a disc of the wood of the boards, rimmed with gold, as in the other games (skyrift). The glyph says
  * what it does, the words come up under the pointer.
  */
-export const MenuButton = ({ icon, text, glyph, label, values, x = 0, y = 0, size = defaultSize, labelVisible, highlight, lifted, shineMoves = [], ...props }: Props) => {
+export const MenuButton = ({ icon, text, glyph, label, values, x = 0, y = 0, size = defaultSize, labelVisible, labelPosition = 'right', highlight, lifted, shineMoves = [], ...props }: Props) => {
   const { t } = useTranslation()
   const shine = useTutorialShine([props.move, ...shineMoves])
   const fontSize = size / disc
@@ -53,8 +53,8 @@ export const MenuButton = ({ icon, text, glyph, label, values, x = 0, y = 0, siz
       x={x / fontSize}
       y={y / fontSize}
       label={t(label, values ?? {})}
-      labelPosition="right"
-      css={[button, labelVisible && visibleLabel, (highlight || shine) && highlighted, lifted && lift, shine && tutorialShine]}
+      labelPosition={labelPosition}
+      css={[button, labelVisible && visibleLabel, labelPosition === 'left' && leftLabel, (highlight || shine) && highlighted, lifted && lift, shine && tutorialShine]}
       style={{ fontSize: `${fontSize}em`, '--label-size': `${(labelVisible ? (labelSize * size) / defaultSize : labelSize) / fontSize}em` } as CSSProperties}
       {...props}
     >
@@ -136,7 +136,7 @@ const button = css`
 
   /* The label: out of the way of the pointer while hidden, and well above the table once shown, over the next cards. */
   > span {
-    transform: translate(100%, -50%) translateZ(10em);
+    transform: translate(var(--label-x, 100%), -50%) translateZ(var(--label-z, 10em));
     padding: 0.2em 0.6em;
     border: 0.1em solid ${gold};
     border-radius: 0.35em;
@@ -160,8 +160,15 @@ const button = css`
 const visibleLabel = css`
   > span {
     /* Behind the disc, which it goes under a little. */
-    transform: translate(100%, -50%) translateZ(-0.1em);
+    --label-z: -0.1em;
     opacity: 1;
+  }
+`
+
+/** The label on the left of the disc. */
+const leftLabel = css`
+  > span {
+    --label-x: -100%;
   }
 `
 

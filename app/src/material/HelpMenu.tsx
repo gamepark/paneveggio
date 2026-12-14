@@ -14,15 +14,17 @@ import { MenuButton } from './MenuButton'
  * 1 ducat or 1 study. While the player can ask for it, a button stands next to "L ➜ ducat / study" drawn on the band; `y` is
  * the band, in cm from the centre of the board. It opens a dialog that explains the help, where the player chooses the
  * resource (Ludo, 19/11/2026).
+ * The same button stands in the empty Studies area of the player who may change their sheet music (`x` given, in cm from
+ * the centre of their board): it offers the study only (review of Romain, 11/12/2026).
  */
-export const HelpMenu = ({ moves, y }: { moves: CustomMove<CustomMoveType, Resource>[]; y: number }) => {
+export const HelpMenu = ({ moves, x = buttonX, y }: { moves: CustomMove<CustomMoveType, Resource>[]; x?: number; y: number }) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const ducat = moves.find((move) => move.data === Resource.Ducat)
   const study = moves.find((move) => move.data === Resource.Study)
   return (
     <>
-      <MenuButton onClick={() => setOpen(true)} icon={faHandHoldingHand} label="help-area.title" size={1.3} x={buttonX} y={y} />
+      <MenuButton onClick={() => setOpen(true)} icon={faHandHoldingHand} label="help-area.title" size={1.3} x={x} y={y} />
       <RulesDialog open={open} close={() => setOpen(false)}>
         <div css={dialog}>
           <h2>{t('help-area.title')}</h2>
