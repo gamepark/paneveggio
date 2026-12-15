@@ -3,7 +3,7 @@ import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { DeckLocator, DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { isEqual } from 'es-toolkit'
 import { getNoteDestination, getNoteDestinations } from '../material/noteMoves'
@@ -24,6 +24,7 @@ import {
   handX,
   handRadius,
   handY,
+  isSpreadingDiscards,
   firstPlayerX,
   firstPlayerY,
   leftColumnX,
@@ -35,6 +36,7 @@ import {
   playerBoardItem,
   reserveY,
   rowX,
+  spreadDiscardsMaxGap,
   studiesPosition,
   turnDiscardX
 } from './TableLayout'
@@ -122,12 +124,31 @@ export class ContactsLocator extends ListLocator<PlayerColor, MaterialType, Loca
   }
 }
 
-/** The cards discarded during the turn: a tidy pile over its notch of the board, above it (review of Romain, 10/12/2026). */
-export class TurnDiscardLocator extends DeckLocator<PlayerColor, MaterialType, LocationType> {
+/**
+ * The cards discarded during the turn: a tidy pile over its notch of the board, above it (review of Romain, 10/12/2026).
+ * While its owner spreads them on their Contacts, they are laid out in a row over the sheet music, each one within reach:
+ * the cards go on the piles in any order (RULES p. 14: "à votre convenance"), not only the top one of the pile.
+ */
+export class TurnDiscardLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  coordinates = { x: turnDiscardX, y: musiciansY, z: 0.1 }
   locationDescription = cardDropArea()
+
+  getCoordinates(location: Loc, context: Context) {
+    return { x: turnDiscardX, y: musiciansY, z: isSpreadingDiscards(context.rules, location.player) ? 2 : 0.1 }
+  }
+
+  getGap(location: Loc, context: Context) {
+    return isSpreadingDiscards(context.rules, location.player) ? { x: cardPitch } : { x: -0.05, y: -0.05 }
+  }
+
+  getMaxGap(location: Loc, context: Context) {
+    return isSpreadingDiscards(context.rules, location.player) ? { x: spreadDiscardsMaxGap } : {}
+  }
+
+  getPositionDependencies(location: Loc, context: Context) {
+    return [super.getPositionDependencies(location, context), isSpreadingDiscards(context.rules, location.player)]
+  }
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
     return cardHoverTransform(item, context)

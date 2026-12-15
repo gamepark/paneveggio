@@ -53,6 +53,7 @@ import {
   getSlotY,
   slotX,
   tokenDiameter,
+  areDiscardsCrowded,
   contactX,
   cylinderImageHeight,
   cylinderImageWidth,
@@ -152,7 +153,9 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
     if (swap) actions.push({ action: 'put-here', move: swap, place: true })
     const slots = this.getSlotButtons(context, legalMoves)
     if (!actions.length && !slots.length) return undefined
-    const crowded = from === LocationType.PlayerHand && cards.location(from).player(item.location.player).length > 5
+    const crowded =
+      (from === LocationType.PlayerHand && cards.location(from).player(item.location.player).length > 5) ||
+      (from === LocationType.TurnDiscard && areDiscardsCrowded(rules, item.location.player))
     const menu = actions.length > 0 && createElement(CardMenu, { key: 'card', actions, crowded, raised: crowded && item.location.x! % 2 === 1 })
     return createElement(Fragment, null, menu, slots)
   }

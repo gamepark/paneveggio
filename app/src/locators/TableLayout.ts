@@ -1,6 +1,7 @@
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
+import { RuleId } from '@gamepark/paneveggio/rules/RuleId'
 import { soloLevel, stradivarius } from '@gamepark/paneveggio/logic/Solo'
 import { MaterialItem, MaterialRules, XYCoordinates } from '@gamepark/rules-api'
 
@@ -97,6 +98,19 @@ export const leftColumnX = -boardWidth / 2 - gap - cardWidth / 2
 export const firstPlayerX = leftColumnX + cardWidth / 2 - cardHeight / 2
 /** The cards discarded during the turn, a pile over its notch of the left edge of the board. */
 export const turnDiscardX = -boardWidth / 2 + notchDepth - cardWidth / 2
+
+/**
+ * While a player spreads their discards on their Contacts, the cards are laid out in a row from that notch over the sheet
+ * music, within the board: each card can be taken, in any order (TurnDiscardLocator).
+ */
+export const isSpreadingDiscards = (rules: Rules, player?: PlayerColor) =>
+  rules.game.rule?.id === RuleId.SpreadDiscards && rules.game.rule.player === player
+export const spreadDiscardsMaxGap = boardWidth - 2 * notchDepth - cardWidth
+/** Many discards overlap in that row: only the left part of each card shows, where its button goes (CardMenu). */
+export const areDiscardsCrowded = (rules: Rules, player?: PlayerColor) => {
+  const count = rules.material(MaterialType.CharacterCard).location(LocationType.TurnDiscard).player(player).length
+  return isSpreadingDiscards(rules, player) && count > 1 && spreadDiscardsMaxGap / (count - 1) < cardWidth * 0.8
+}
 
 /**
  * Partner musicians on the right of the board, apprentices under them: each row starts over its notch of the right edge of
