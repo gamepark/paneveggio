@@ -109,6 +109,7 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
           display: block;
         }
       `,
+      item.location.type === LocationType.PlayerHand && handCardShadow,
       isSelected(item) && selectedCardGlow
     ]
   }
@@ -529,6 +530,18 @@ const tokenButtonSize = 0.9
 const tokenButtonReach = 1.1
 
 /** Inside the card: a filter on the card itself would flatten it, and keep it under its neighbours when it grows under the pointer. */
+/**
+ * The cards of the hand overlap in a fan: a deeper shadow than the default one sets each apart from the one under it. It
+ * goes on the faces, under the hover wrapper of the framework, which is square: they have the rounded corners.
+ */
+const handCardShadow = css`
+  > * > div {
+    box-shadow:
+      0 0 0.15em black,
+      0.15em 0.3em 0.9em rgba(0, 0, 0, 0.9);
+  }
+`
+
 const selectedCardGlow = css`
   > * {
     filter: drop-shadow(0 0 0.15em #ffd84a) drop-shadow(0 0 0.15em #ffd84a);
