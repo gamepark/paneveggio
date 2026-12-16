@@ -3,7 +3,7 @@ import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { countSlots } from '@gamepark/paneveggio/material/CharacterCard'
-import { DropAreaDescription, DeckLocator, ItemContext, ListLocator, LocationDescription, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { DropAreaDescription, DeckLocator, ItemContext, ListLocator, LocationDescription, Locator, PileLocator } from '@gamepark/react-game'
 import { Location, MaterialItem } from '@gamepark/rules-api'
 import {
   ContactsLocator,
@@ -42,7 +42,6 @@ import {
   tablePlayers
 } from './TableLayout'
 import { StacksPanel } from './StacksPanel'
-import { ViolinDrawing } from './ViolinDrawing'
 import { TutorialHandLocator } from '../tutorial/TutorialHandLocator'
 import { TutorialMarkLocator, TutorialMasterMarkLocator } from '../tutorial/TutorialMarkLocator'
 
@@ -113,27 +112,11 @@ class MusicianSlotLocator extends Locator<PlayerColor, MaterialType, LocationTyp
     return { x: slotX, y: getSlotY(location.id as number, total) }
   }
 
-  /**
-   * A free slot is a drop area; a slot with a violin has a drawing of it printed on the card (ViolinDrawing). The panel
-   * of the violins of the card (StacksPanel) is a pseudo slot, centred on the card.
-   */
-  getLocationDescription(location: Location<PlayerColor, LocationType>, context: MaterialContext<PlayerColor, MaterialType, LocationType>) {
-    if (isStacksPanelSlot(location.id)) return stacksPanelDescription
-    const taken = context.rules.material(MaterialType.ViolinToken).location(LocationType.MusicianSlot).parent(location.parent).locationId(location.id).length
-    return taken ? violinDrawingDescription : this.locationDescription
+  /** A free slot is a drop area. The panel of the violins of the card (StacksPanel) is a pseudo slot, centred on the card. */
+  getLocationDescription(location: Location<PlayerColor, LocationType>) {
+    return isStacksPanelSlot(location.id) ? stacksPanelDescription : this.locationDescription
   }
 }
-
-class ViolinDrawingDescription extends LocationDescription<PlayerColor, MaterialType, LocationType> {
-  width = tokenDiameter
-  height = tokenDiameter
-  extraCss = css`
-    pointer-events: none;
-  `
-  content = ViolinDrawing
-}
-
-const violinDrawingDescription = new ViolinDrawingDescription()
 
 class OnViolinDropDescription extends DropAreaDescription<PlayerColor, MaterialType, LocationType> {
   width = tokenDiameter

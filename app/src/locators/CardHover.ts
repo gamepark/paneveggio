@@ -34,7 +34,7 @@ const cardOnTable = (item: Item, context: ItemCtx) => {
 /**
  * A musician where the player can put a wood now (Crafting), or one of whose violins the player can restore now
  * (Restoration), does not grow under the pointer: its free slots and its violins would be hidden under the enlarged card,
- * which only shows drawings of them, and the click or the drop would land on the card (its help) instead (Ludo,
+ * and the click or the drop would land on the card (its help) instead (Ludo,
  * 22/11/2026: "je ne peux toujours pas cliquer sur les violons de mon adversaire").
  */
 export const isMusicianTarget = (context: ItemCtx) => {

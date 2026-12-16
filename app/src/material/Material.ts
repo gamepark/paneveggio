@@ -86,20 +86,16 @@ class CharacterCardDescription extends CardDescription<PlayerColor, MaterialType
   help = CharacterCardHelp
 
   /**
-   * The slots of a musician in play (partner or on the Master Luthier board) that hold a violin: a drawing of it is printed
-   * on the card, so that the card shows its violins when it grows under the pointer (MusicianSlotLocator). A free slot is
-   * not declared: the framework shows it as a drop area while a wood that can go there is dragged.
+   * The panel of the violins of a musician in play (partner or on the Master Luthier board), shown next to the card when it
+   * grows under the pointer (StacksPanel). A free slot is not declared: the framework shows it as a drop area while a wood
+   * that can go there is dragged.
    */
   getLocations(item: MaterialItem<PlayerColor, LocationType, number>, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
     if (item.id === undefined || (item.location.type !== LocationType.PartnerMusicians && item.location.type !== LocationType.MasterMusician)) return []
-    const violins = context.rules.material(MaterialType.ViolinToken).location(LocationType.MusicianSlot).parent(context.index).getItems()
-    const slots = violins.map((violin) => ({ type: LocationType.MusicianSlot, parent: context.index, id: violin.location.id as number }))
-    // The panel of its violins, shown next to the card when it grows under the pointer (StacksPanel).
-    if (violins.length && !isMusicianTarget(context)) {
-      const id = isOnRightOfTable(item, context) ? stacksPanelLeftSlot : stacksPanelSlot
-      slots.push({ type: LocationType.MusicianSlot, parent: context.index, id })
-    }
-    return slots
+    const violins = context.rules.material(MaterialType.ViolinToken).location(LocationType.MusicianSlot).parent(context.index)
+    if (!violins.length || isMusicianTarget(context)) return []
+    const id = isOnRightOfTable(item, context) ? stacksPanelLeftSlot : stacksPanelSlot
+    return [{ type: LocationType.MusicianSlot, parent: context.index, id }]
   }
 
   /**
