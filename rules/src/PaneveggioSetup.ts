@@ -6,7 +6,7 @@ import { characterCards, startingMusicians } from './material/CharacterCard'
 import { LocationType } from './material/LocationType'
 import { MaterialType } from './material/MaterialType'
 import { Memory } from './material/Memory'
-import { startingDecks } from './material/StartingDeck'
+import { firstGameMasterMusicians, startingDeckCards, startingDecks } from './material/StartingDeck'
 import { stradivarius } from './logic/Solo'
 import { PaneveggioOptions, SetupMode, SoloLevel } from './PaneveggioOptions'
 import { PaneveggioRules } from './PaneveggioRules'
@@ -42,8 +42,7 @@ export class PaneveggioSetup extends MaterialGameSetup<PlayerColor, MaterialType
       return
     }
     if (mode === SetupMode.ChooseStartingDeck) {
-      this.setupDeck(characterCards)
-      this.material(MaterialType.StartingCard).createItems(actions.map((id) => ({ id, location: { type: LocationType.StartingCards } })))
+      this.setupStartingPiles()
       return
     }
     // "Placez, à proximité du plateau Maître Luthier, les 5 musiciens de départ" (RULES p. 5)
@@ -85,6 +84,25 @@ export class PaneveggioSetup extends MaterialGameSetup<PlayerColor, MaterialType
     const decks = shuffle(actions)
     this.players.forEach((player, index) => startingDeckMoves(this, player, startingDecks[decks[index]]))
     firstGameMasterMoves(this, startingDecks[sample(decks.slice(this.players.length))].musician)
+  }
+
+  /**
+   * Setup "Players choose" [H19]: the 5 starting decks are laid out in piles, each one under its starting card, and the
+   * Master Luthier board of a first game gets its musicians of Prestige 2, 3 and 4 (RULES p. 6). The musician of the
+   * slot 1 comes from the starting decks nobody chose (ChooseStartingDeckRule).
+   */
+  setupStartingPiles() {
+    const piles = actions.flatMap((action) => startingDeckCards(startingDecks[action]))
+    const master = Object.values(firstGameMasterMusicians)
+    this.setupDeck(characterCards.filter((id) => !piles.includes(id) && !master.includes(id)))
+    for (const [slot, id] of Object.entries(firstGameMasterMusicians)) {
+      this.material(MaterialType.CharacterCard).createItem({ id, location: { type: LocationType.MasterMusician, id: Number(slot) } })
+    }
+    for (const action of actions) {
+      const location = { type: LocationType.StartingCards, id: action }
+      this.material(MaterialType.CharacterCard).createItems(startingDeckCards(startingDecks[action]).map((id) => ({ id, location })))
+      this.material(MaterialType.StartingCard).createItem({ id: action, location })
+    }
   }
 
   /** "Le premier joueur est désigné au hasard": on Game Park, the seats are random, so the first seat starts. */

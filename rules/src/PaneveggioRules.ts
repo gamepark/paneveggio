@@ -2,6 +2,7 @@ import {
   CompetitiveScore,
   hideItemId,
   hideItemIdToOthers,
+  isDeleteItemType,
   isMoveItemType,
   isStartPlayerTurn,
   isStartRule,
@@ -135,9 +136,6 @@ export class PaneveggioRules
       [LocationType.StartingMusicians]: new PositiveSequenceStrategy(),
       [LocationType.StradivariusContacts]: new PositiveSequenceStrategy()
     },
-    [MaterialType.StartingCard]: {
-      [LocationType.StartingCards]: new PositiveSequenceStrategy()
-    },
     [MaterialType.ViolinToken]: {
       [LocationType.WoodStock]: new PositiveSequenceStrategy()
     },
@@ -158,13 +156,14 @@ export class PaneveggioRules
   }
 
   /**
-   * Moves whose consequences the client cannot compute: the starting decks are taken from the draw pile, and the
-   * Master Luthier board of the Mulligan and Draft setups is drawn from it. In solo, the turn of Stradivarius looks for
+   * Moves whose consequences the client cannot compute: the last choice of a starting deck, followed by the shuffle of the
+   * musicians of the decks left, whose top one goes to the Master Luthier board; the Master Luthier board of the Mulligan and
+   * Draft setups is drawn from the draw pile. In solo, the turn of Stradivarius looks for
    * cards in the draw pile.
    */
   isUnpredictableMove(move: Move, player: PlayerColor): boolean {
     if ((isStartRule(move) || isStartPlayerTurn(move)) && stradivariusRules.includes(move.id)) return true
-    if (isMoveItemType(MaterialType.StartingCard)(move)) return true
+    if (isDeleteItemType(MaterialType.StartingCard)(move) && this.game.rule?.player === this.game.players[0]) return true
     if (isMoveItemType(MaterialType.CharacterCard)(move) && move.location.type === LocationType.PartnerMusicians && this.game.rule?.id === RuleId.ChooseStartingMusician) {
       return true
     }

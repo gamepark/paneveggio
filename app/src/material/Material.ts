@@ -11,7 +11,7 @@ import { Task } from '@gamepark/paneveggio/rules/Task'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { BoardDescription, CardDescription, ItemContext, MaterialContext, MaterialDescription, SoundKit, TokenDescription } from '@gamepark/react-game'
 import { CustomMoveType, NoteMove, NoteMoveType, Resource } from '@gamepark/paneveggio/material/CustomMoveType'
-import { isCustomMoveType, isMoveItemType, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { isCustomMoveType, isDeleteItemType, isMoveItemType, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { createElement, Fragment } from 'react'
 import { bandPosition } from '../locators/MasterBoardLayout'
 import { SequenceButtons } from './BoardActions'
@@ -195,7 +195,7 @@ class StartingCardDescription extends CardDescription<PlayerColor, MaterialType,
 
   /** Choose a starting deck with the button of its card. */
   getItemMenu(_item: MaterialItem<PlayerColor, LocationType>, context: ItemContext<PlayerColor, MaterialType, LocationType>, legalMoves: MaterialMove[]) {
-    const move = legalMoves.find((move) => isMoveItemType(MaterialType.StartingCard)(move) && move.itemIndex === context.index)
+    const move = legalMoves.find((move) => isDeleteItemType(MaterialType.StartingCard)(move) && move.itemIndex === context.index)
     return move && createElement(CardMenu, { actions: [{ action: 'choose', move }] })
   }
 }

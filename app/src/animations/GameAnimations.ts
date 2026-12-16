@@ -1,6 +1,7 @@
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
+import { RuleId } from '@gamepark/paneveggio/rules/RuleId'
 import { ItemContext, Locator, MaterialContext, MaterialGameAnimations, Trajectory } from '@gamepark/react-game'
 import { isCreateItem, isDeleteItem, isDeleteItemsAtOnce, isMoveItem, isMoveItemsAtOnce, Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { areaOwner } from '../locators/AreaOwner'
@@ -51,17 +52,35 @@ gameAnimations
   .skip()
 
 /** An item that goes to an area that is not displayed, or comes from one, goes behind the panel of its player, or comes out from there. */
+const behindPanelTrajectory = (
+  context: ItemContext<PlayerColor, MaterialType, LocationType>,
+  move: Move
+): Trajectory<PlayerColor, MaterialType, LocationType> => {
+  const from = hiddenOwner(context.rules.game.items[context.type]?.[context.index]?.location, context)
+  const to = hiddenOwner(destination(move), context)
+  return {
+    waypoints: [...(from !== undefined ? [behindPanel(from, 0)] : []), ...(to !== undefined ? [behindPanel(to, 1)] : [])],
+    // Hidden at both ends (one of several items moved at once): it stays behind the panel
+    ...(from !== undefined && to !== undefined && { elevation: false })
+  }
+}
+
+/**
+ * Setup "Players choose": the 8 cards of the deck chosen and the 7 notes of its sheet music reach the player 3 times
+ * faster, there are many of them.
+ */
+gameAnimations
+  .configure((move, context) => {
+    if (context.rules.game.rule?.id !== RuleId.ChooseStartingDeck) return false
+    if (isCreateItem(move)) return move.itemType === MaterialType.NoteToken
+    return isMoveItem(move) && move.itemType === MaterialType.CharacterCard && origins(move, context)[0]?.type === LocationType.StartingCards
+  })
+  .duration(333)
+  .trajectory(behindPanelTrajectory)
+
 gameAnimations
   .configure((move, context) => [...origins(move, context), destination(move)].some((location) => hiddenOwner(location, context) !== undefined))
-  .trajectory((context, move): Trajectory<PlayerColor, MaterialType, LocationType> => {
-    const from = hiddenOwner(context.rules.game.items[context.type]?.[context.index]?.location, context)
-    const to = hiddenOwner(destination(move), context)
-    return {
-      waypoints: [...(from !== undefined ? [behindPanel(from, 0)] : []), ...(to !== undefined ? [behindPanel(to, 1)] : [])],
-      // Hidden at both ends (one of several items moved at once): it stays behind the panel
-      ...(from !== undefined && to !== undefined && { elevation: false })
-    }
-  })
+  .trajectory(behindPanelTrajectory)
 
 /**
  * Tutorial: the Lutherie tokens that leave a violin or a wood, or go onto one, move slowly. At the end of the Workshop the

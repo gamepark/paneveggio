@@ -50,3 +50,6 @@ export const startingDecks: Record<Action, StartingDeck> = {
 
 /** Master Luthier board for a first game (RULES p. 6), slots 2 to 4. Slot 1 gets the musician of an unused starting deck. */
 export const firstGameMasterMusicians: Record<number, number> = { 2: 62, 3: 7, 4: 69 }
+
+/** The 8 cards of a starting deck: its musician, then its Contacts, then the cards of the hand. */
+export const startingDeckCards = (deck: StartingDeck): number[] => [deck.musician, ...deck.contacts, ...deck.hand]

@@ -1,9 +1,10 @@
 import { css } from '@emotion/react'
-import { getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
+import { Action, getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
+import { startingDeckCards, startingDecks } from '@gamepark/paneveggio/material/StartingDeck'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
+import { DeckLocator, DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
 import { Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { isEqual } from 'es-toolkit'
 import { getNoteDestination, getNoteDestinations } from '../material/noteMoves'
@@ -224,22 +225,31 @@ export class DraftPacketLocator extends ListLocator<PlayerColor, MaterialType, L
 }
 
 /**
- * Setup "Players choose": the starting cards left to choose, in a row on the Master Luthier board; a chosen one next to
- * the board of its player, where the discard of the turn will be.
+ * Setup "Players choose": the 5 starting decks under the Master Luthier board, centred on it, a row of 3 and a row of 2
+ * under it. Each deck is a pile at the place of its action (the id of the location), its starting card on top.
+ * A pile goes up and left by the gap of the deck for each card: the room between two piles counts it in.
  */
-export class StartingCardsLocator extends ListLocator<PlayerColor, MaterialType, LocationType> {
-  parentItemType = MaterialType.PlayerBoard
-  gap = { x: cardPitch }
-
-  getParentItem(location: Loc, context: Context) {
-    return location.player === undefined ? undefined : playerBoard(location, context)
+export class StartingCardsLocator extends DeckLocator<PlayerColor, MaterialType, LocationType> {
+  getCoordinates(location: Loc) {
+    const index = (location.id as Action) - 1
+    const row = index < 3 ? 0 : 1
+    const column = row === 0 ? index - 1 : index - 3.5
+    // The centre of the pile, then its bottom card, half the spread of the pile lower and further right
+    const x = masterBoardCenter.x + column * (cardWidth + startingPileSpread + startingPilesGap)
+    const y = masterBoardCenter.y + masterHeight / 2 + startingPilesGap + (cardHeight + startingPileSpread) / 2 + row * (cardHeight + startingPileSpread + startingPilesGap)
+    return { x: x + startingPileSpread / 2, y: y + startingPileSpread / 2 }
   }
 
-  getCoordinates(location: Loc) {
-    if (location.player !== undefined) return { x: turnDiscardX, y: musiciansY }
-    return { x: masterBoardCenter.x - 2 * cardPitch, y: masterBoardCenter.y - masterHeight / 2 + 4.5 }
+  /** The cards of the deck in their order (musician, Contacts, hand), the starting card on top of them. */
+  getItemIndex(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
+    const deck = startingDeckCards(startingDecks[item.location.id as Action])
+    return context.type === MaterialType.StartingCard ? deck.length : deck.indexOf(item.id as number)
   }
 }
+
+/** The 8 cards of a deck and its starting card: 8 gaps of the deck (DeckLocator). */
+const startingPileSpread = 8 * 0.05
+const startingPilesGap = 0.5
 
 /** The tokens given back by another player, waiting to become ducats or studies (D2): under the frame of the resources. */
 export class ReturnedTokensLocator extends PileLocator<PlayerColor, MaterialType, LocationType> {

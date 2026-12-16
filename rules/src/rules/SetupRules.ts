@@ -1,5 +1,5 @@
-import { CustomMove, isCreateItemType, isCustomMoveType, isMoveItemType, isShuffleItemType, ItemMove, MaterialMove, SimultaneousRule } from '@gamepark/rules-api'
-import { firstGameMasterMoves, startingDeckMoves } from '../logic/StartingDecks'
+import { CustomMove, isCreateItemType, isCustomMoveType, isDeleteItemType, isMoveItemTypeAtOnce, isMoveItemType, isShuffleItemType, ItemMove, MaterialMove, SimultaneousRule } from '@gamepark/rules-api'
+import { startingDeckMoves } from '../logic/StartingDecks'
 import { Action, actions } from '../material/Action'
 import { getAffiliation, getPrestige, isMusician } from '../material/CharacterCard'
 import { CustomMoveType } from '../material/CustomMoveType'
@@ -19,36 +19,69 @@ const PILES = [1, 2, 3, 4]
 
 /**
  * Setup "Players choose" [H19]: "Chaque joueur choisit une carte de démarrage" (RULES p. 6), in turn, counterclockwise
- * from the last player (the first player chooses last). Then the Master Luthier board of a first game takes the
- * musician of an unused starting deck at random (the unused cards are shuffled first), and the first player starts.
+ * from the last player (the first player chooses last). Each starting deck is a pile under its starting card: the player
+ * who chooses one deletes its card and takes the 8 cards of the deck at once.
+ * Then the Master Luthier board of a first game takes the musician of an unused starting deck at random (RULES p. 6): the
+ * musicians of the decks left are set aside and shuffled, as in the setups Mulligan and Draft (ChooseStartingMusicianRule),
+ * the top one goes to the slot 1; all the other cards go into the draw pile, which is shuffled, and the first player starts.
  */
 export class ChooseStartingDeckRule extends PaneveggioTurnRule {
-  get available() {
-    return this.material(MaterialType.StartingCard).location((location) => location.type === LocationType.StartingCards && location.player === undefined)
+  get startingCards() {
+    return this.material(MaterialType.StartingCard)
+  }
+
+  /** The cards still in the piles of the starting decks. */
+  get piles() {
+    return this.material(MaterialType.CharacterCard).location(LocationType.StartingCards)
+  }
+
+  /** The musicians of the decks left, set aside to be shuffled. */
+  get aside() {
+    return this.material(MaterialType.CharacterCard).location(LocationType.StartingMusicians)
   }
 
   getPlayerMoves(): Move[] {
-    return this.available.moveItems({ type: LocationType.StartingCards, player: this.player })
+    return this.startingCards.deleteItems()
   }
 
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
-    const players = this.game.players
-    if (isMoveItemType(MaterialType.StartingCard)(move)) {
-      const index = players.indexOf(this.player)
-      if (index > 0) return [this.startPlayerTurn(RuleId.ChooseStartingDeck, players[index - 1])]
-      return [this.available.shuffle()]
+    if (isDeleteItemType(MaterialType.StartingCard)(move)) return this.takeDeck()
+    if (isMoveItemTypeAtOnce(MaterialType.CharacterCard)(move) && move.location.type === LocationType.StartingMusicians) {
+      return this.aside.length > 1 ? [this.aside.shuffle()] : this.fillMasterBoard()
     }
-    if (isShuffleItemType(MaterialType.StartingCard)(move)) {
-      const moves: Move[] = []
-      for (const card of this.material(MaterialType.StartingCard).location(LocationType.StartingCards).getItems<Action>()) {
-        if (card.location.player !== undefined) moves.push(...startingDeckMoves(this, card.location.player, startingDecks[card.id]))
-      }
-      const unused = this.available.maxBy((item) => item.location.x ?? 0).getItem<Action>()!.id
-      moves.push(...firstGameMasterMoves(this, startingDecks[unused].musician))
-      moves.push(this.material(MaterialType.StartingCard).deleteItemsAtOnce())
-      return [...moves, ...startGame(this)]
+    if (isMoveItemTypeAtOnce(MaterialType.CharacterCard)(move) && move.location.type === LocationType.Deck) {
+      return [new Table(this).deck.shuffle()]
+    }
+    if (isShuffleItemType(MaterialType.CharacterCard)(move)) {
+      const shuffled = this.material(MaterialType.CharacterCard).getItem(move.indexes[0]).location.type
+      return shuffled === LocationType.StartingMusicians ? this.fillMasterBoard() : startGame(this)
     }
     return []
+  }
+
+  /** The player takes the deck whose starting card they deleted: the only pile left with no starting card on it. */
+  takeDeck(): Move[] {
+    const left = this.startingCards.getItems<Action>().map((item) => item.id)
+    const deck = this.piles.getItems().map((item) => item.location.id as Action).find((action) => !left.includes(action))!
+    const moves = startingDeckMoves(this, this.player, startingDecks[deck])
+    const players = this.game.players
+    const index = players.indexOf(this.player)
+    if (index > 0) return [...moves, this.startPlayerTurn(RuleId.ChooseStartingDeck, players[index - 1])]
+    const unused = left.map((action) => startingDecks[action].musician)
+    return [
+      ...moves,
+      this.startingCards.deleteItemsAtOnce(),
+      this.material(MaterialType.CharacterCard).id<number>((id) => unused.includes(id)).moveItemsAtOnce({ type: LocationType.StartingMusicians })
+    ]
+  }
+
+  /** The musician on top of those set aside goes to the slot 1; every other card of the starting decks left goes into the draw pile. */
+  fillMasterBoard(): Move[] {
+    const top = this.aside.maxBy((item) => item.location.x ?? 0)
+    const others = this.material(MaterialType.CharacterCard).location(
+      (location) => location.type === LocationType.StartingCards || location.type === LocationType.StartingMusicians
+    )
+    return [top.moveItem({ type: LocationType.MasterMusician, id: 1 }), others.filter((_, index) => index !== top.getIndex()).moveItemsAtOnce({ type: LocationType.Deck })]
   }
 }
 
