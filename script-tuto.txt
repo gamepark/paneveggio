@@ -120,7 +120,7 @@ Action **Confection** <crafting/> : posez un bois de votre stock sur un emplacem
 Cliquez sur **Résoudre** [icône ✓].
 (bulle en haut ; zones éclairées : la note Confection, le bois et le Noble ; le joueur résout l'action)
 
-Votre **Noble** est de Prestige 1 : posez votre bois sur son emplacement du bas.
+Votre **Noble** est de Prestige 1 : cliquez sur **Confectionner un violon** sur son emplacement du bas.
 Chaque emplacement donne un **bonus** : celui-ci, 1 ducat <ducat/>.
 (zones éclairées : le bois, le Noble et son emplacement du bas ; le joueur y pose le bois)
 
@@ -138,7 +138,7 @@ Action **Relation** <relation/> : piochez autant de cartes que le temps de l’a
 Cliquez sur **Résoudre** [icône ✓].
 (zone éclairée : la note Relation ; le joueur résout l'action)
 
-Ici, piochez plutôt que d’utiliser un effet Relation <relation/> : cliquez sur **Piocher** [icône main].
+Ici, piochez plutôt que d’utiliser un effet Relation <relation/> : cliquez sur **Piochez 1 carte** dans le bandeau.
 Vous choisirez ensuite où piocher : dans la pioche, dans vos Contacts, ou en échangeant une carte de votre main avec un Contact adverse.
 (le joueur choisit de piocher)
 
@@ -150,7 +150,7 @@ Action **Restauration** <restoration/> : ajoutez des jetons Lutherie <lutherie/>
 Cliquez sur **Résoudre** [icône ✓].
 (bulle en haut ; zones éclairées : la note Restauration, le Noble et le violon ; le joueur résout l'action)
 
-Cliquez sur le bouton de votre violon pour y ajouter un jeton : sa qualité passe à 4.
+Cliquez sur **Restaurer** sur votre violon pour y ajouter un jeton : sa qualité passe à 4.
 (zone éclairée : le Noble et le violon ; le joueur restaure le violon)
 
 Votre partition est jouée. La suite de votre **Atelier** est imprimée en bas de votre plateau : suivez-la de gauche à droite.
@@ -170,7 +170,7 @@ Validez la fin de l’Atelier : vos piles de Contacts vides sont alors complét�
 (case « Compléments des contacts » éclairée, avec les Contacts ; le joueur valide)
 
 Les cartes défaussées ce tour-ci sont réparties sur vos piles de Contacts : vous pourrez les piocher plus tard.
-Posez la carte n°4 sur la pile de votre choix.
+Placez la carte n°4 sur la pile de votre choix.
 (case « Répartition des défausses » éclairée, avec la carte n°4, les Contacts, le Noble et son violon, et le stock de bois, pour voir le violon s'user puis le bois vieillir : dans le tutoriel, ces jetons bougent lentement ; le joueur la pose, puis la fin de son tour se valide toute seule)
 
 Dès la carte posée, votre violon **s’est usé** : son jeton Lutherie du dessus est revenu dans votre réserve. Un violon sans jeton Lutherie se casse.
@@ -193,12 +193,12 @@ Chaque jeton qui vous revient devient, au choix, un ducat <ducat/> ou une étude
 Prenez un ducat <ducat/>, puis une étude <studies/>.
 (la main descend ; zones éclairées : les jetons qui reviennent, les zones Ducats et Études, la case « Patrimoine » ; le joueur en met un en Ducats, puis un en Études)
 
-Vous pouvez maintenant former des apprentis : 3 actions consécutives de votre partition doivent suivre leur motif. L’apprenti **n°15** demande Confection , Bois , Relation : c’est le cas.
+Vous pouvez maintenant former des apprentis : 3 actions consécutives de votre partition doivent respecter leur enchaînement. L’apprenti **n°15** demande Confection , Bois , Relation : c’est le cas.
 Attention : vous ne pouvez **jamais avoir plus de 6 apprentis** posés.
 Posez-le.
 (la main descend un peu ; zones éclairées : l'apprenti n°15, les notes des temps 4 à 6 et la case « Formation ou reprise des apprentis » ; le joueur le pose)
 
-Vous pourriez aussi poser des **musiciens** dont vous remplissez les exigences en violons, ou reprendre en main des Partenaires.
+Vous pourriez aussi poser des **musiciens** dont vous respectez les prérequis, ou reprendre en main des Partenaires.
 Terminez votre Conservation.
 (la main descend ; zones éclairées : les musiciens Partenaires et la case « Partenariat ou reprise des musiciens » ; le joueur termine ; fin de son tour)
 
