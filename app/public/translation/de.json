@@ -417,7 +417,7 @@
   "tuto.welcome": "Willkommen bei <bold>Paneveggio</bold>!\nDu bist ein junger Geigenbauer mit eigener Werkstatt. Fertige Violinen für Musiker und sammle <bold>Prestigepunkte</bold> <pp/>.\nDas Spielende wird ausgelöst, wenn jemand seine <bold>12 Violinen</bold> gefertigt hat.",
   "tuto.theme": "Um 1700 liefern die Fichten des Waldes von Paneveggio in Italien das begehrteste Holz der Geigenbauer, etwa Stradivaris.\nDu wirst Violinen fertigen, restaurieren und bewahren und dich mit Musikern und Lehrlingen umgeben.",
   "tuto.board": "Das ist dein <bold>Tableau</bold> mit den Karten ringsum.\n<italic>Klicke jederzeit auf ein Element, um zu sehen, wofür es dient.</italic>",
-  "tuto.board-contacts": "Über dem Tableau deine 4 <bold>Kontakt</bold>stapel.",
+  "tuto.board-contacts": "Über dem Tableau deine 4 <bold>Kontakt</bold>stapel: dein Adressbuch, aus dem du Karten ziehen kannst.",
   "tuto.board-partners": "Rechts deine <bold>Partnermusiker</bold>; darunter kommen deine <bold>Partnerlehrlinge</bold>.",
   "tuto.board-hand": "Unten deine <bold>Hand</bold>.",
   "tuto.sheet-music": "Das ist deine <bold>Partitur</bold>. Sie hat <bold>7 Takte</bold>, die von links nach rechts gelesen werden.",

@@ -417,7 +417,7 @@
   "tuto.welcome": "Bienvenue dans <bold>Paneveggio</bold> !\nVous êtes un jeune luthier qui ouvre son propre atelier. Confectionnez des violons pour des musiciens et gagnez des <bold>points de Prestige</bold> <pp/>.\nLa fin de partie est déclenchée quand un joueur a confectionné ses <bold>12 violons</bold>.",
   "tuto.theme": "En 1700, les épicéas de la forêt de Paneveggio, en Italie, donnent le bois le plus recherché par les luthiers, comme Stradivari.\nVous allez confectionner, restaurer et conserver des violons, et vous entourer de musiciens et d’apprentis.",
   "tuto.board": "Voici votre <bold>plateau</bold>, et les cartes qui l’entourent.\n<italic>À tout moment, cliquez sur un élément pour savoir à quoi il sert.</italic>",
-  "tuto.board-contacts": "Au-dessus du plateau, vos 4 piles de <bold>Contacts</bold>.",
+  "tuto.board-contacts": "Au-dessus du plateau, vos 4 piles de <bold>Contacts</bold> : votre carnet d’adresses, vous pourrez y piocher des cartes.",
   "tuto.board-partners": "À droite, vos <bold>musiciens Partenaires</bold> ; en dessous d’eux viendront vos <bold>apprentis Partenaires</bold>.",
   "tuto.board-hand": "En bas, votre <bold>main</bold>.",
   "tuto.sheet-music": "Voici votre <bold>partition</bold>. Elle compte <bold>7 temps</bold>, lus de gauche à droite.",

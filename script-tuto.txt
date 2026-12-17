@@ -23,7 +23,7 @@ Voici votre **plateau**, et les cartes qui l’entourent.
 *À tout moment, cliquez sur un élément pour savoir à quoi il sert.*
 (focus sur le plateau du joueur et toutes ses cartes ; bulle sur le plateau du Maître Luthier)
 
-Au-dessus du plateau, vos 4 piles de **Contacts**.
+Au-dessus du plateau, vos 4 piles de **Contacts** : votre carnet d’adresses, vous pourrez y piocher des cartes.
 (zone éclairée : les Contacts du joueur)
 
 À droite, vos **musiciens Partenaires** ; en dessous d’eux viendront vos **apprentis Partenaires**.

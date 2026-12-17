@@ -344,8 +344,8 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: (game) => ({ staticItems: this.board(me), materials: [this.area(game)], ...ON_AREA })
     },
     {
-      popup: { text: text('board-contacts'), ...BELOW },
-      focus: (game) => ({ materials: [this.contacts(game)], ...ON_TOP })
+      popup: { text: text('board-contacts'), position: { y: 13 }, size: { width: 80 } },
+      focus: (game) => ({ materials: [this.contacts(game)], margin: { top: 2, bottom: 14, left: 4, right: 4 } })
     },
     {
       popup: { text: text('board-partners'), ...LEFT },

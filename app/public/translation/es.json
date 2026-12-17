@@ -417,7 +417,7 @@
   "tuto.welcome": "¡Bienvenido a <bold>Paneveggio</bold>!\nEres un joven luthier que abre su propio taller. Fabrica violines para músicos y gana <bold>puntos de Prestigio</bold> <pp/>.\nEl final de la partida se desencadena cuando alguien ha fabricado sus <bold>12 violines</bold>.",
   "tuto.theme": "Hacia 1700, los abetos del bosque de Paneveggio, en Italia, dan la madera más buscada por los luthiers, como Stradivari.\nVas a fabricar, restaurar y conservar violines, y a rodearte de músicos y aprendices.",
   "tuto.board": "Este es tu <bold>tablero</bold>, con las cartas que lo rodean.\n<italic>En cualquier momento, haz clic en un elemento para saber para qué sirve.</italic>",
-  "tuto.board-contacts": "Encima del tablero, tus 4 pilas de <bold>Contactos</bold>.",
+  "tuto.board-contacts": "Encima del tablero, tus 4 pilas de <bold>Contactos</bold>: tu agenda de direcciones, de la que podrás robar cartas.",
   "tuto.board-partners": "A la derecha, tus <bold>músicos Socios</bold>; debajo de ellos irán tus <bold>aprendices Socios</bold>.",
   "tuto.board-hand": "Abajo, tu <bold>mano</bold>.",
   "tuto.sheet-music": "Esta es tu <bold>partitura</bold>. Tiene <bold>7 tiempos</bold>, que se leen de izquierda a derecha.",

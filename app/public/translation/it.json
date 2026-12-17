@@ -417,7 +417,7 @@
   "tuto.welcome": "Benvenuto in <bold>Paneveggio</bold>!\nSei un giovane liutaio che apre la sua bottega. Costruisci violini per i musicisti e guadagna <bold>punti Prestigio</bold> <pp/>.\nLa fine della partita scatta quando qualcuno ha costruito i suoi <bold>12 violini</bold>.",
   "tuto.theme": "Nel 1700, gli abeti rossi della foresta di Paneveggio, in Italia, danno il legno più ricercato dai liutai, come Stradivari.\nCostruirai, restaurerai e conserverai violini, circondandoti di musicisti e apprendisti.",
   "tuto.board": "Ecco la tua <bold>plancia</bold>, con le carte che la circondano.\n<italic>In qualsiasi momento, clicca su un elemento per sapere a cosa serve.</italic>",
-  "tuto.board-contacts": "Sopra la plancia, le tue 4 pile di <bold>Contatti</bold>.",
+  "tuto.board-contacts": "Sopra la plancia, le tue 4 pile di <bold>Contatti</bold>: la tua rubrica, da cui potrai pescare carte.",
   "tuto.board-partners": "A destra, i tuoi <bold>musicisti Partner</bold>; sotto di loro arriveranno i tuoi <bold>apprendisti Partner</bold>.",
   "tuto.board-hand": "In basso, la tua <bold>mano</bold>.",
   "tuto.sheet-music": "Ecco il tuo <bold>spartito</bold>. Ha <bold>7 tempi</bold>, letti da sinistra a destra.",
