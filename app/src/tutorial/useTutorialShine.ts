@@ -1,7 +1,6 @@
 import { css, keyframes } from '@emotion/react'
 import { usePlayerId, useRules } from '@gamepark/react-game'
 import { MaterialMove, MaterialRules } from '@gamepark/rules-api'
-import { gold } from '../theme'
 import { Tutorial } from './Tutorial'
 import { panelShiningSteps } from './TutorialMark'
 
@@ -31,11 +30,37 @@ export const useTutorialShiningPanel = (): number | undefined => {
   return step && panelShiningSteps.get(step)
 }
 
-/** The button the tutorial waits for: it pulses with a golden glow */
-const pulse = keyframes`
-  from { box-shadow: 0 0 0.2em 0.1em ${gold}; }
-  to { box-shadow: 0 0 0.9em 0.45em ${gold}; }
+/**
+ * The button the tutorial waits for: the band of light of the framework sweeps it, as it sweeps the items the tutorial
+ * highlights (shineEffect). The band slides inside a pseudo-element the size of the button (as maskedShineEffect does),
+ * rather than in a larger one clipped by the button: overflow: hidden would cut the label beside the buttons of the
+ * material, and flatten them. The button must be positioned.
+ */
+const slide = keyframes`
+  0% {
+    background-position: 100% 100%;
+  }
+  50%, 100% {
+    background-position: 0 0;
+  }
 `
 export const tutorialShine = css`
-  animation: ${pulse} 0.8s ease-in-out infinite alternate;
+  &:after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 34%,
+      rgba(255, 255, 255, 0.7) 50%,
+      rgba(255, 255, 255, 0) 66%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    background-size: 300% 300%;
+    animation: ${slide} 2s linear infinite;
+  }
 `
