@@ -43,7 +43,7 @@ import {
 } from './TableLayout'
 import { StacksPanel } from './StacksPanel'
 import { TutorialHandLocator } from '../tutorial/TutorialHandLocator'
-import { TutorialMarkLocator, TutorialMasterMarkLocator } from '../tutorial/TutorialMarkLocator'
+import { TutorialCardMarkLocator, TutorialMarkLocator, TutorialMasterMarkLocator } from '../tutorial/TutorialMarkLocator'
 
 /**
  * The 4 musicians of the Master Luthier board, on its illustration, each one above its column of the green band
@@ -192,7 +192,8 @@ export const Locators: Partial<Record<LocationType, Locator<PlayerColor, Materia
   [LocationType.ActivityTrack]: new ActivityTrackLocator(),
   [LocationType.StradivariusContacts]: new StradivariusContactsLocator(),
   [LocationType.TutorialMark]: new TutorialMarkLocator(),
-  [LocationType.TutorialMasterMark]: new TutorialMasterMarkLocator()
+  [LocationType.TutorialMasterMark]: new TutorialMasterMarkLocator(),
+  [LocationType.TutorialCardMark]: new TutorialCardMarkLocator()
 }
 
 /** Every player area lies on the same spots: what belongs to a player who is not displayed is hidden, with what is placed on it. */

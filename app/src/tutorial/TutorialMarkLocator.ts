@@ -6,7 +6,7 @@ import { LocationDescription, Locator } from '@gamepark/react-game'
 import { Location } from '@gamepark/rules-api'
 import { bandPosition } from '../locators/MasterBoardLayout'
 import { playerBoard } from '../locators/PlayerAreaLocators'
-import { masterHeight, masterWidth } from '../locators/TableLayout'
+import { cardHeight, cardWidth, masterHeight, masterWidth } from '../locators/TableLayout'
 import { isArea, markArea } from './TutorialMark'
 import { TutorialMarkContent } from './TutorialMarkContent'
 
@@ -65,4 +65,23 @@ export class TutorialMasterMarkLocator extends Locator<PlayerColor, MaterialType
   parentItemType = MaterialType.MasterBoard
   positionOnParent = { x: helpArea.x, y: helpArea.y }
   locationDescription = new TutorialMasterMarkDescription()
+}
+
+/**
+ * The affiliation icon of a character card, at its top left corner, outlined in gold by the tutorial. Measured on the images
+ * of the cards (570 × 870 px for 5.7 × 8.7 cm): the box of the icon is about 78 × 72 px, from the corner.
+ */
+const affiliationIcon = { x: 0.39, y: 0.36, width: 0.9, height: 0.84 }
+
+class TutorialCardMarkDescription extends LocationDescription<PlayerColor, MaterialType, LocationType> {
+  width = affiliationIcon.width
+  height = affiliationIcon.height
+  extraCss = [notClickable, outlined]
+}
+
+/** The marks of the tutorial on a character card: only its affiliation icon */
+export class TutorialCardMarkLocator extends Locator<PlayerColor, MaterialType, LocationType> {
+  parentItemType = MaterialType.CharacterCard
+  positionOnParent = { x: (affiliationIcon.x / cardWidth) * 100, y: (affiliationIcon.y / cardHeight) * 100 }
+  locationDescription = new TutorialCardMarkDescription()
 }

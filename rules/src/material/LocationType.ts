@@ -76,5 +76,7 @@ export enum LocationType {
    */
   TutorialMark,
   /** A part of the board of the Master Luthier lit by the tutorial (the help area). Never in the game state either. */
-  TutorialMasterMark
+  TutorialMasterMark,
+  /** The affiliation icon of a character card lit by the tutorial: parent = the card. Never in the game state either. */
+  TutorialCardMark
 }

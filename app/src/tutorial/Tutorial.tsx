@@ -46,6 +46,8 @@ const ON_TOP = { margin: { top: 2, bottom: 24, left: 4, right: 4 } }
 const BELOW = { position: { y: 26 }, size: { width: 90 } }
 /** Something at the bottom of the table (the hand): the popup above it */
 const ON_BOTTOM = { margin: { top: 24, bottom: 2, left: 4, right: 4 } }
+/** The hand, zoomed in for its cards to be read (their affiliation icon), the popup at the top of the screen (TOP) */
+const ON_HAND = { margin: { top: 9, bottom: 1, left: 4, right: 4 } }
 /** Something across the player area (a note and the partners): the popup at the top of the screen */
 const ON_MIDDLE = { margin: { top: 26, bottom: 2, left: 4, right: 4 } }
 const TOP = { position: { y: -27 }, size: { width: 90 } }
@@ -370,6 +372,20 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     this.onSheetMusic('sheet-music', [mark(TutorialMark.SheetMusic), mark(TutorialMark.Beats)]),
     this.onSheetMusic('action-lines', [mark(TutorialMark.SheetMusic), mark(TutorialMark.ActionLines)]),
     this.onSheetMusic('wood', [], [0, 1]),
+    // The action is boosted before its effect is told (Romain, 18/12/2026): the effect then speaks of the quality it gives.
+    // First the affiliation of the cards, the icon at the top left of the 3 cards of the hand, 2 of them Wood
+    {
+      popup: { text: text('affiliation'), ...TOP },
+      focus: (game) => {
+        const hand = this.cards(game, LocationType.PlayerHand)
+        return { materials: [hand], locations: hand.getIndexes().map((parent) => ({ type: LocationType.TutorialCardMark, parent })), ...ON_HAND }
+      }
+    },
+    {
+      popup: { text: text('boost'), ...RIGHT },
+      focus: (game) => ({ materials: [this.card(game, 4), this.notes(game).location(beats(0, 1))], ...ON_LEFT }),
+      move: { filter: this.isCard(4, LocationType.TurnDiscard) }
+    },
     {
       popup: { text: text('wood-effect'), ...RIGHT },
       focus: (game) => ({
@@ -382,11 +398,6 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     {
       popup: { text: text('help-area'), ...BELOW },
       focus: () => ({ locations: [{ type: LocationType.TutorialMasterMark }], ...ON_TOP })
-    },
-    {
-      popup: { text: text('boost'), ...RIGHT },
-      focus: (game) => ({ materials: [this.card(game, 4), this.notes(game).location(beats(0, 1))], ...ON_LEFT }),
-      move: { filter: this.isCard(4, LocationType.TurnDiscard) }
     },
     {
       popup: { text: text('resolve-wood'), ...RIGHT },
