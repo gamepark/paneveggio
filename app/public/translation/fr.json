@@ -420,7 +420,7 @@
   "tuto.board-contacts": "Au-dessus du plateau, vos 4 piles de <bold>Contacts</bold> : votre carnet d’adresses, vous pourrez y piocher des cartes.",
   "tuto.board-partners": "À droite, vos <bold>musiciens Partenaires</bold> : vous leur confectionnerez des violons, qui vous rapportent leur Prestige.\nEn dessous viendront vos <bold>apprentis Partenaires</bold> : ils vous aident pendant vos actions et rapportent des PP <pp/> en fin de partie.",
   "tuto.board-hand": "En bas, votre <bold>main</bold> : des cartes à défausser pour renforcer vos actions, ou à poser comme Partenaires.",
-  "tuto.sheet-music": "Votre Atelier joue votre <bold>partition</bold>. Elle compte <bold>7 temps</bold>, lus de gauche à droite.",
+  "tuto.sheet-music": "Une séquence Atelier joue les actions de votre <bold>Partition</bold>. Elle compte <bold>7 temps</bold>, lus de gauche à droite.",
   "tuto.action-lines": "Chaque ligne est une action :\n<wood/> Bois\n<study/> Étude\n<crafting/> Confection\n<relation/> Relation\n<restoration/> Restauration\nLa ligne d’une note indique l’action jouée à son temps.",
   "tuto.change-sheet-music": "C’est à nouveau votre tour.\nAvant de choisir Atelier ou Conservation, vous pouvez dépenser des études <studies/> pour <bold>modifier votre partition</bold>.",
   "tuto.change-move": "En payant 1 étude <studies/>, vous pouvez <bold>monter ou descendre une note</bold> d’une ligne. Bois <wood/>, en haut, et Restauration <restoration/>, en bas, sont voisines.\nPar exemple, votre note Étude <study/> peut passer en Confection <crafting/> ou en Bois <wood/>.",

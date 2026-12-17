@@ -420,7 +420,7 @@
   "tuto.board-contacts": "Über dem Tableau deine 4 <bold>Kontakt</bold>stapel: dein Adressbuch, aus dem du Karten ziehen kannst.",
   "tuto.board-partners": "Rechts deine <bold>Partnermusiker</bold>: Du wirst Violinen für sie fertigen, die dir ihr Prestige einbringen.\nDarunter kommen deine <bold>Partnerlehrlinge</bold>: Sie helfen dir bei deinen Aktionen und bringen am Spielende PP <pp/> ein.",
   "tuto.board-hand": "Unten deine <bold>Hand</bold>: Karten, die du abwerfen kannst, um deine Aktionen zu verstärken, oder die du als Partner auslegen kannst.",
-  "tuto.sheet-music": "Deine Werkstatt spielt deine <bold>Partitur</bold>. Sie hat <bold>7 Takte</bold>, die von links nach rechts gelesen werden.",
+  "tuto.sheet-music": "Eine Werkstatt-Sequenz spielt die Aktionen deiner <bold>Partitur</bold>. Sie hat <bold>7 Takte</bold>, die von links nach rechts gelesen werden.",
   "tuto.action-lines": "Jede Zeile ist eine Aktion:\n<wood/> Holz\n<study/> Studie\n<crafting/> Fertigung\n<relation/> Beziehung\n<restoration/> Restaurierung\nDie Zeile einer Note gibt die Aktion an, die in ihrem Takt gespielt wird.",
   "tuto.change-sheet-music": "Du bist wieder am Zug.\nBevor du Werkstatt oder Konservierung wählst, kannst du Studien <studies/> ausgeben, um <bold>deine Partitur zu ändern</bold>.",
   "tuto.change-move": "Für 1 Studie <studies/> kannst du <bold>eine Note</bold> um eine Zeile <bold>nach oben oder unten verschieben</bold>. Holz <wood/> oben und Restaurierung <restoration/> unten sind Nachbarn.\nZum Beispiel kann deine Studie-Note <study/> zu Fertigung <crafting/> oder zu Holz <wood/> wechseln.",

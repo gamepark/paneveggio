@@ -420,7 +420,7 @@
   "tuto.board-contacts": "Encima del tablero, tus 4 pilas de <bold>Contactos</bold>: tu agenda de direcciones, de la que podrás robar cartas.",
   "tuto.board-partners": "A la derecha, tus <bold>músicos Socios</bold>: fabricarás violines para ellos, que te darán su Prestigio.\nDebajo vendrán tus <bold>aprendices Socios</bold>: te ayudan durante tus acciones y dan PP <pp/> al final de la partida.",
   "tuto.board-hand": "Abajo, tu <bold>mano</bold>: cartas para descartar y reforzar tus acciones, o para colocar como Socios.",
-  "tuto.sheet-music": "Tu Taller toca tu <bold>partitura</bold>. Tiene <bold>7 tiempos</bold>, que se leen de izquierda a derecha.",
+  "tuto.sheet-music": "Una secuencia de Taller juega las acciones de tu <bold>partitura</bold>. Tiene <bold>7 tiempos</bold>, que se leen de izquierda a derecha.",
   "tuto.action-lines": "Cada fila es una acción:\n<wood/> Madera\n<study/> Estudio\n<crafting/> Fabricación\n<relation/> Relación\n<restoration/> Restauración\nLa fila de una nota indica la acción que se juega en su tiempo.",
   "tuto.change-sheet-music": "Vuelve a ser tu turno.\nAntes de elegir Taller o Conservación, puedes gastar estudios <studies/> para <bold>modificar tu partitura</bold>.",
   "tuto.change-move": "Pagando 1 estudio <studies/>, puedes <bold>subir o bajar una nota</bold> una fila. Madera <wood/>, arriba, y Restauración <restoration/>, abajo, son vecinas.\nPor ejemplo, tu nota Estudio <study/> puede pasar a Fabricación <crafting/> o a Madera <wood/>.",

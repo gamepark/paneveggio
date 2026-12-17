@@ -420,7 +420,7 @@
   "tuto.board-contacts": "Sopra la plancia, le tue 4 pile di <bold>Contatti</bold>: la tua rubrica, da cui potrai pescare carte.",
   "tuto.board-partners": "A destra, i tuoi <bold>musicisti Partner</bold>: costruirai violini per loro, che ti daranno il loro Prestigio.\nSotto arriveranno i tuoi <bold>apprendisti Partner</bold>: ti aiutano durante le tue azioni e danno PP <pp/> a fine partita.",
   "tuto.board-hand": "In basso, la tua <bold>mano</bold>: carte da scartare per rafforzare le tue azioni, o da posare come Partner.",
-  "tuto.sheet-music": "La tua Bottega suona il tuo <bold>spartito</bold>. Ha <bold>7 tempi</bold>, letti da sinistra a destra.",
+  "tuto.sheet-music": "Una sequenza Bottega gioca le azioni del tuo <bold>spartito</bold>. Ha <bold>7 tempi</bold>, letti da sinistra a destra.",
   "tuto.action-lines": "Ogni riga è un’azione:\n<wood/> Legno\n<study/> Studio\n<crafting/> Costruzione\n<relation/> Relazione\n<restoration/> Restauro\nLa riga di una nota indica l’azione giocata nel suo tempo.",
   "tuto.change-sheet-music": "Tocca di nuovo a te.\nPrima di scegliere Bottega o Conservazione, puoi spendere studi <studies/> per <bold>modificare il tuo spartito</bold>.",
   "tuto.change-move": "Pagando 1 studio <studies/>, puoi <bold>alzare o abbassare una nota</bold> di una riga. Legno <wood/>, in alto, e Restauro <restoration/>, in basso, sono vicine.\nPer esempio, la tua nota Studio <study/> può passare a Costruzione <crafting/> o a Legno <wood/>.",
