@@ -26,10 +26,11 @@ Voici votre **plateau**, et les cartes qui l’entourent.
 Au-dessus du plateau, vos 4 piles de **Contacts** : votre carnet d’adresses, vous pourrez y piocher des cartes.
 (zone éclairée : les Contacts du joueur)
 
-À droite, vos **musiciens Partenaires** ; en dessous d’eux viendront vos **apprentis Partenaires**.
+À droite, vos **musiciens Partenaires** : vous leur confectionnerez des violons, qui vous rapportent leur Prestige.
+En dessous viendront vos **apprentis Partenaires** : ils vous aident pendant vos actions et rapportent des PP <pp/> en fin de partie.
 (zone éclairée : les musiciens et apprentis Partenaires)
 
-En bas, votre **main**.
+En bas, votre **main** : des cartes à défausser pour renforcer vos actions, ou à poser comme Partenaires.
 (zone éclairée : la main du joueur)
 
 Voici votre **partition**. Elle compte **7 temps**, lus de gauche à droite.

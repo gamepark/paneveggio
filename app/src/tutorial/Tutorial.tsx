@@ -46,7 +46,6 @@ const ON_TOP = { margin: { top: 2, bottom: 24, left: 4, right: 4 } }
 const BELOW = { position: { y: 26 }, size: { width: 90 } }
 /** Something at the bottom of the table (the hand): the popup above it */
 const ON_BOTTOM = { margin: { top: 24, bottom: 2, left: 4, right: 4 } }
-const ABOVE = { position: { y: 4 }, size: { width: 90 } }
 /** Something across the player area (a note and the partners): the popup at the top of the screen */
 const ON_MIDDLE = { margin: { top: 26, bottom: 2, left: 4, right: 4 } }
 const TOP = { position: { y: -27 }, size: { width: 90 } }
@@ -63,6 +62,8 @@ const NEAR_NOBLE = { position: { x: 20, y: 12 }, ...width }
 /** Next to the panel of Lionel, the second one of the column on the left of the screen */
 const BESIDE_PANELS = { position: { x: -42, y: -12 }, size: { width: 60 } }
 const CENTRE = width
+/** The same width for the popups that present the parts of the player area, one after the other (Romain, 17/12/2026) */
+const AREA_WIDTH = { size: { width: 60 } }
 
 const isCustom = (type: CustomMoveType, data?: unknown) => (move: Move) =>
   isCustomMoveType(type)(move) && (data === undefined || move.data === data)
@@ -344,15 +345,15 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: (game) => ({ staticItems: this.board(me), materials: [this.area(game)], ...ON_AREA })
     },
     {
-      popup: { text: text('board-contacts'), position: { y: 13 }, size: { width: 80 } },
+      popup: { text: text('board-contacts'), position: { y: 13 }, ...AREA_WIDTH },
       focus: (game) => ({ materials: [this.contacts(game)], margin: { top: 2, bottom: 14, left: 4, right: 4 } })
     },
     {
-      popup: { text: text('board-partners'), ...LEFT },
+      popup: { text: text('board-partners'), position: { x: 19, y: 4 }, ...AREA_WIDTH },
       focus: (game) => ({ materials: [this.cards(game, LocationType.PartnerMusicians), this.cards(game, LocationType.PartnerApprentices)], ...ON_RIGHT })
     },
     {
-      popup: { text: text('board-hand'), ...ABOVE },
+      popup: { text: text('board-hand'), position: { y: 4 }, ...AREA_WIDTH },
       focus: (game) => ({ materials: [this.cards(game, LocationType.PlayerHand)], ...ON_BOTTOM })
     },
 
