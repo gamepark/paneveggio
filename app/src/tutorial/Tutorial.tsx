@@ -362,16 +362,6 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     this.onSheetMusic('action-lines', [mark(TutorialMark.SheetMusic), mark(TutorialMark.ActionLines)]),
     this.onSheetMusic('note-strength', [], [0, 1]),
 
-    // ---------------------------------------------------------------- changing the sheet music, one example for each change
-    this.onSheetMusic('change-sheet-music', [mark(TutorialMark.SheetMusic), mark(TutorialMark.Studies)]),
-    this.onSheetMusic('change-move', [mark(TutorialMark.NoteUpDown, { x: studyBeat, y: studyLine })], [studyBeat, studyBeat]),
-    this.onSheetMusic('change-swap', [mark(TutorialMark.NoteSwap, { x: studyBeat, y: studyLine, z: craftingLine })], [studyBeat, studyBeat + 1]),
-    this.onSheetMusic('change-shift', [mark(TutorialMark.SheetMusic), mark(TutorialMark.NotesShift)]),
-    {
-      popup: { text: text('change-none'), ...RIGHT },
-      focus: () => ({ locations: [mark(TutorialMark.Studies)], ...ON_LEFT })
-    },
-
     // ---------------------------------------------------------------- the Lutherie tokens, one area after the other
     {
       popup: { text: text('tokens'), ...RIGHT },
@@ -677,6 +667,13 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       FAR_RIGHT,
       [isCustom(CustomMoveType.Pass)]
     ),
+
+    // ---------------------------------------------------------------- the turn 3 of the player: changing the sheet music, one example for each change
+    // At the end, with a study to spend and the actions known (Romain, 17/12/2026)
+    this.onSheetMusic('change-sheet-music', [mark(TutorialMark.SheetMusic), mark(TutorialMark.Studies)]),
+    this.onSheetMusic('change-move', [mark(TutorialMark.NoteUpDown, { x: studyBeat, y: studyLine })], [studyBeat, studyBeat]),
+    this.onSheetMusic('change-swap', [mark(TutorialMark.NoteSwap, { x: studyBeat, y: studyLine, z: craftingLine })], [studyBeat, studyBeat + 1]),
+    this.onSheetMusic('change-shift', [mark(TutorialMark.SheetMusic), mark(TutorialMark.NotesShift)]),
 
     // ---------------------------------------------------------------- the end of the game
     { popup: { text: text('end-of-game'), ...CENTRE } },

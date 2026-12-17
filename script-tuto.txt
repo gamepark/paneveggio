@@ -49,24 +49,6 @@ Des notes qui se suivent sur la même ligne forment une seule action plus forte.
 Ici, vos 2 premières notes forment une action Bois <wood/> de **2 temps**.
 (zone éclairée : les colonnes des temps 1 et 2, avec leurs 2 notes Bois)
 
-Au début de votre tour, vous pouvez **modifier votre partition**. Chaque modification coûte 1 étude <studies/>.
-Cliquez sur une **note** pour faire apparaître les flèches qui la modifient.
-(zone éclairée : la partition et la zone Études)
-
-**Monter ou descendre une note** d’une ligne. Les lignes Bois <wood/> et Restauration <restoration/> sont considérées comme voisines.
-Exemple : votre note Étude <study/> peut passer sur la ligne Confection <crafting/> ou Bois <wood/>.
-(exemple dessiné : la note Étude (temps 3), une flèche vers la ligne Confection et une vers la ligne Bois, la place d'arrivée en pointillés)
-
-**Échanger 2 notes qui se suivent** : chacune garde sa ligne. La première et la dernière note se suivent aussi.
-Exemple : votre Étude <study/> passe au 4e temps, votre Confection <crafting/> au 3e.
-(exemple dessiné : les notes Étude et Confection (temps 3 et 4) échangent leurs temps, chacune sur sa ligne, flèches et places d'arrivée en pointillés)
-
-**Décaler toutes les notes** d’un temps vers la droite (souligné en jaune) : la dernière devient la première. Ou vers la gauche (souligné en bleu) : la première devient la dernière.
-(exemple dessiné, encadré et lumineux : une rangée de flèches dorées vers la droite sur le haut de la partition, et au-dessus une rangée de flèches bleues en pointillés vers la gauche)
-
-Vous n’avez pas encore d’étude <studies/> : gardez votre partition telle quelle.
-(zone éclairée : la zone Études, vide)
-
 Vos 14 **jetons Lutherie** <lutherie/> sont vos ressources. Ceux que vous n’utilisez pas attendent dans votre **réserve**.
 (zone éclairée : la réserve du joueur)
 
@@ -255,6 +237,21 @@ Il choisit une **Conservation** : son violon, de qualité 1, se casserait à sa 
 
 Lionel ne forme pas d'apprenti et ne pose pas de musicien : il garde ses cartes en main et termine sa Conservation.
 (zones éclairées : son Patrimoine et sa main ; Lionel termine, fin de son tour ; retour sur la table du joueur, au début de son 3e tour)
+
+C’est à nouveau votre tour.
+Avant de choisir Atelier ou Conservation, vous pouvez dépenser des études <studies/> pour **modifier votre partition**.
+(retour sur la table du joueur ; zones éclairées : la partition et la zone Études, avec ses 2 études)
+
+En payant 1 étude <studies/>, vous pouvez **monter ou descendre une note** d’une ligne. Bois <wood/>, en haut, et Restauration <restoration/>, en bas, sont voisines.
+Par exemple, votre note Étude <study/> peut passer en Confection <crafting/> ou en Bois <wood/>.
+(exemple dessiné : la note Étude (temps 3), une flèche vers la ligne Confection et une vers la ligne Bois, la place d'arrivée en pointillés)
+
+Pour 1 étude <studies/>, vous pouvez aussi **échanger 2 notes voisines** : elles échangent leurs temps, et chacune reste sur sa ligne. La dernière note et la première sont voisines aussi.
+Par exemple, votre Étude <study/> passe au 4e temps, et votre Confection <crafting/> au 3e.
+(exemple dessiné : les notes Étude et Confection (temps 3 et 4) échangent leurs temps, chacune sur sa ligne, flèches et places d'arrivée en pointillés)
+
+Enfin, pour 1 étude <studies/>, vous pouvez également **décaler toutes les notes** d’un temps : vers la droite (souligné en jaune), la dernière revient en premier ; vers la gauche (souligné en bleu), la première passe en dernier.
+(exemple dessiné, encadré et lumineux : une rangée de flèches dorées vers la droite sur le haut de la partition, et au-dessus une rangée de flèches bleues en pointillés vers la gauche)
 
 Quand un joueur a confectionné ses 12 violons, on termine le tour de table, puis chacun a une dernière chance de modifier sa partition et de former des apprentis.
 
