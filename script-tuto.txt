@@ -36,7 +36,12 @@ En bas, votre **main** : des cartes à défausser pour renforcer vos actions, ou
 Voici votre **partition**. Elle compte **7 temps**, lus de gauche à droite.
 (zone éclairée : la partition ; les temps numérotés de 1 à 7 au-dessus, avec une flèche de gauche à droite)
 
-Chaque ligne est une action : Bois <wood/>, Étude <study/>, Confection <crafting/>, Relation <relation/>, Restauration <restoration/>.
+Chaque ligne est une action :
+<wood/> Bois
+<study/> Étude
+<crafting/> Confection
+<relation/> Relation
+<restoration/> Restauration
 La ligne d’une note indique l’action jouée à son temps.
 (zones éclairées : la partition, ses 5 lignes d'action, leurs icônes et le résumé de leurs effets)
 

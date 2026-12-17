@@ -421,7 +421,7 @@
   "tuto.board-partners": "On the right, your <bold>Partner musicians</bold>: you will craft violins for them, which earn you their Prestige.\nBelow them will come your <bold>Partner apprentices</bold>: they help you during your actions and earn PP <pp/> at the end of the game.",
   "tuto.board-hand": "At the bottom, your <bold>hand</bold>: cards to discard to strengthen your actions, or to place as Partners.",
   "tuto.sheet-music": "This is your <bold>sheet music</bold>. It has <bold>7 beats</bold>, read from left to right.",
-  "tuto.action-lines": "Each line is an action: Wood <wood/>, Study <study/>, Crafting <crafting/>, Relation <relation/>, Restoration <restoration/>.\nThe line of a note tells the action played on its beat.",
+  "tuto.action-lines": "Each line is an action:\n<wood/> Wood\n<study/> Study\n<crafting/> Crafting\n<relation/> Relation\n<restoration/> Restoration\nThe line of a note tells the action played on its beat.",
   "tuto.note-strength": "Consecutive notes on the same line form a single, stronger action.\nHere, your first 2 notes form a Wood <wood/> action of <bold>2 time</bold>.",
   "tuto.change-sheet-music": "At the start of your turn, you may <bold>change your sheet music</bold>. Each change costs 1 study <studies/>.\nDrag a <bold>note</bold>, or click the button above it to show the arrows that move it.",
   "tuto.change-move": "<bold>Move a note up or down</bold> one line. The Wood <wood/> and Restoration <restoration/> lines count as neighbours.\nExample: your Study <study/> note can go to the Crafting <crafting/> or the Wood <wood/> line.",

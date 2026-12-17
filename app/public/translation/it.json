@@ -421,7 +421,7 @@
   "tuto.board-partners": "A destra, i tuoi <bold>musicisti Partner</bold>: costruirai violini per loro, che ti daranno il loro Prestigio.\nSotto arriveranno i tuoi <bold>apprendisti Partner</bold>: ti aiutano durante le tue azioni e danno PP <pp/> a fine partita.",
   "tuto.board-hand": "In basso, la tua <bold>mano</bold>: carte da scartare per rafforzare le tue azioni, o da posare come Partner.",
   "tuto.sheet-music": "Ecco il tuo <bold>spartito</bold>. Ha <bold>7 tempi</bold>, letti da sinistra a destra.",
-  "tuto.action-lines": "Ogni riga è un’azione: Legno <wood/>, Studio <study/>, Costruzione <crafting/>, Relazione <relation/>, Restauro <restoration/>.\nLa riga di una nota indica l’azione giocata nel suo tempo.",
+  "tuto.action-lines": "Ogni riga è un’azione:\n<wood/> Legno\n<study/> Studio\n<crafting/> Costruzione\n<relation/> Relazione\n<restoration/> Restauro\nLa riga di una nota indica l’azione giocata nel suo tempo.",
   "tuto.note-strength": "Note consecutive sulla stessa riga formano un’unica azione più forte.\nQui, le tue prime 2 note formano un’azione Legno <wood/> di <bold>2 tempi</bold>.",
   "tuto.change-sheet-music": "All’inizio del tuo turno puoi <bold>modificare il tuo spartito</bold>. Ogni modifica costa 1 studio <studies/>.\nTrascina una <bold>nota</bold>, oppure clicca sul pulsante sopra di essa per far comparire le frecce che la spostano.",
   "tuto.change-move": "<bold>Alzare o abbassare una nota</bold> di una riga. Le righe Legno <wood/> e Restauro <restoration/> sono considerate vicine.\nEsempio: la tua nota Studio <study/> può passare sulla riga Costruzione <crafting/> o Legno <wood/>.",

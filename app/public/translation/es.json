@@ -421,7 +421,7 @@
   "tuto.board-partners": "A la derecha, tus <bold>músicos Socios</bold>: fabricarás violines para ellos, que te darán su Prestigio.\nDebajo vendrán tus <bold>aprendices Socios</bold>: te ayudan durante tus acciones y dan PP <pp/> al final de la partida.",
   "tuto.board-hand": "Abajo, tu <bold>mano</bold>: cartas para descartar y reforzar tus acciones, o para colocar como Socios.",
   "tuto.sheet-music": "Esta es tu <bold>partitura</bold>. Tiene <bold>7 tiempos</bold>, que se leen de izquierda a derecha.",
-  "tuto.action-lines": "Cada fila es una acción: Madera <wood/>, Estudio <study/>, Fabricación <crafting/>, Relación <relation/>, Restauración <restoration/>.\nLa fila de una nota indica la acción que se juega en su tiempo.",
+  "tuto.action-lines": "Cada fila es una acción:\n<wood/> Madera\n<study/> Estudio\n<crafting/> Fabricación\n<relation/> Relación\n<restoration/> Restauración\nLa fila de una nota indica la acción que se juega en su tiempo.",
   "tuto.note-strength": "Las notas seguidas en la misma fila forman una sola acción más fuerte.\nAquí, tus 2 primeras notas forman una acción de Madera <wood/> de <bold>2 tiempos</bold>.",
   "tuto.change-sheet-music": "Al principio de tu turno, puedes <bold>modificar tu partitura</bold>. Cada modificación cuesta 1 estudio <studies/>.\nArrastra una <bold>nota</bold>, o haz clic en el botón que tiene encima para que aparezcan las flechas que la mueven.",
   "tuto.change-move": "<bold>Subir o bajar una nota</bold> una fila. Las filas Madera <wood/> y Restauración <restoration/> se consideran vecinas.\nEjemplo: tu nota de Estudio <study/> puede pasar a la fila Fabricación <crafting/> o Madera <wood/>.",

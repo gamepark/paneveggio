@@ -421,7 +421,7 @@
   "tuto.board-partners": "À droite, vos <bold>musiciens Partenaires</bold> : vous leur confectionnerez des violons, qui vous rapportent leur Prestige.\nEn dessous viendront vos <bold>apprentis Partenaires</bold> : ils vous aident pendant vos actions et rapportent des PP <pp/> en fin de partie.",
   "tuto.board-hand": "En bas, votre <bold>main</bold> : des cartes à défausser pour renforcer vos actions, ou à poser comme Partenaires.",
   "tuto.sheet-music": "Voici votre <bold>partition</bold>. Elle compte <bold>7 temps</bold>, lus de gauche à droite.",
-  "tuto.action-lines": "Chaque ligne est une action : Bois <wood/>, Étude <study/>, Confection <crafting/>, Relation <relation/>, Restauration <restoration/>.\nLa ligne d’une note indique l’action jouée à son temps.",
+  "tuto.action-lines": "Chaque ligne est une action :\n<wood/> Bois\n<study/> Étude\n<crafting/> Confection\n<relation/> Relation\n<restoration/> Restauration\nLa ligne d’une note indique l’action jouée à son temps.",
   "tuto.note-strength": "Des notes qui se suivent sur la même ligne forment une seule action plus forte.\nIci, vos 2 premières notes forment une action Bois <wood/> de <bold>2 temps</bold>.",
   "tuto.change-sheet-music": "Au début de votre tour, vous pouvez <bold>modifier votre partition</bold>. Chaque modification coûte 1 étude <studies/>.\nFaites glisser une <bold>note</bold>, ou cliquez sur le bouton au-dessus d’elle pour faire apparaître les flèches qui la déplacent.",
   "tuto.change-move": "<bold>Monter ou descendre une note</bold> d’une ligne. Les lignes Bois <wood/> et Restauration <restoration/> sont considérées comme voisines.\nExemple : votre note Étude <study/> peut passer sur la ligne Confection <crafting/> ou Bois <wood/>.",
