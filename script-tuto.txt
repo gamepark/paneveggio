@@ -13,8 +13,8 @@ Mise en place imposée :
 - le reste (la pioche) : au hasard.
 
 Bienvenue dans **Paneveggio** !
-Vous êtes un apprenti luthier. Confectionnez des violons pour des musiciens et gagnez des **points de Prestige** <pp/>.
-La partie s’arrête quand un joueur a confectionné ses **12 violons**.
+Vous êtes un jeune luthier qui ouvre son propre atelier. Confectionnez des violons pour des musiciens et gagnez des **points de Prestige** <pp/>.
+La fin de partie est déclenchée quand un joueur a confectionné ses **12 violons**.
 
 En 1700, les épicéas de la forêt de Paneveggio, en Italie, donnent le bois le plus recherché par les luthiers, comme Stradivari.
 Vous allez confectionner, restaurer et conserver des violons, et vous entourer de musiciens et d’apprentis.
@@ -90,8 +90,8 @@ Ne la résolvez pas tout de suite : vous allez d’abord la renforcer.
 Pour l’instant, vous avez votre ducat <ducat/> : inutile de demander de l’aide.
 (zone éclairée : la zone d'aide du plateau du Maître Luthier)
 
-Avant de résoudre une action, vous pouvez **défausser des cartes** de votre main du même type : chacune ajoute 1 temps à l’action.
-Défaussez la carte **n°4** (type Bois <wood/>) : cliquez sur la **poubelle** [icône poubelle] au-dessus de la carte. Votre action Bois <wood/> passe à 3 temps.
+Avant de résoudre une action, vous pouvez **défausser des cartes** de votre main affiliées à la même action : chacune ajoute 1 temps à l’action.
+Défaussez la carte **n°4** (affiliée Bois <wood/>) : cliquez sur la **poubelle** [icône poubelle] au-dessus de la carte. Votre action Bois <wood/> passe à 3 temps.
 (zone éclairée : la carte n°4 et les 2 notes Bois ; le bouton poubelle de la carte brille ; le joueur défausse la carte)
 
 Cliquez sur **Résoudre** [icône ✓] : vous payez votre ducat <ducat/> et recevez un bois de qualité 3.
@@ -127,7 +127,7 @@ Chaque emplacement donne un **bonus** : celui-ci, 1 ducat <ducat/>.
 Votre bois est devenu un **violon**. Il vaut le Prestige de son musicien : 1 <pp/>.
 (zone éclairée : le Noble et son violon)
 
-Vous pouvez aussi confectionner pour un musicien adverse qui porte l’un de vos jetons, ou pour les musiciens du **Maître Luthier** : ils coûtent autant d’études <studies/> que leur Prestige.
+Vous pouvez aussi confectionner pour un musicien adverse qui porte l’un de vos jetons, ou pour les musiciens du **Maître Luthier** : ils coûtent en plus autant d’études <studies/> que leur Prestige.
 (zone éclairée : les 4 musiciens du Maître Luthier et leur coût)
 
 Nouvelle action **Bois** <wood/>, de 1 temps : avec le ducat <ducat/> que vous venez de gagner, achetez un bois de qualité 1.
@@ -138,7 +138,7 @@ Action **Relation** <relation/> : piochez autant de cartes que le temps de l’a
 Cliquez sur **Résoudre** [icône ✓].
 (zone éclairée : la note Relation ; le joueur résout l'action)
 
-Avant de prendre une carte, choisissez de **piocher** : cliquez sur **Piocher** [icône main].
+Ici, piochez plutôt que d’utiliser un effet Relation <relation/> : cliquez sur **Piocher** [icône main].
 Vous choisirez ensuite où piocher : dans la pioche, dans vos Contacts, ou en échangeant une carte de votre main avec un Contact adverse.
 (le joueur choisit de piocher)
 
@@ -155,7 +155,7 @@ Cliquez sur le bouton de votre violon pour y ajouter un jeton : sa qualité pass
 
 Votre partition est jouée. La suite de votre **Atelier** est imprimée en bas de votre plateau : suivez-la de gauche à droite.
 - effet de fin de tour ;
-- compléments des Contacts ;
+- piles de Contacts complétées ;
 - répartition des cartes défaussées ;
 - usure des violons ;
 - vieillissement du bois.
@@ -165,7 +165,7 @@ Votre partition est jouée. La suite de votre **Atelier** est imprimée en bas d
 Votre Noble n’a pas d’effet de fin de tour : rien à faire ici.
 (case « Effet de fin de tour » éclairée, avec le Noble)
 
-Toute votre partition est jouée. Tant que vous n’avez pas validé, vous pouvez encore annuler votre dernière action.
+Tant que vous n’avez pas validé, vous pouvez encore annuler votre dernière action.
 Validez la fin de l’Atelier : vos piles de Contacts vides sont alors complétées depuis la pioche.
 (case « Compléments des contacts » éclairée, avec les Contacts ; le joueur valide)
 
@@ -173,7 +173,7 @@ Les cartes défaussées ce tour-ci sont réparties sur vos piles de Contacts : v
 Posez la carte n°4 sur la pile de votre choix.
 (case « Répartition des défausses » éclairée, avec la carte n°4, les Contacts, le Noble et son violon, et le stock de bois, pour voir le violon s'user puis le bois vieillir : dans le tutoriel, ces jetons bougent lentement ; le joueur la pose, puis la fin de son tour se valide toute seule)
 
-Dès la carte posée, votre violon **s’est usé** : son jeton Lutherie du dessus est retourné dans votre réserve. Un violon sans jeton Lutherie se casse.
+Dès la carte posée, votre violon **s’est usé** : son jeton Lutherie du dessus est revenu dans votre réserve. Un violon sans jeton Lutherie se casse.
 (case « Usure des violons » éclairée, avec le Noble et son violon)
 
 Puis le bois de votre stock **a vieilli** : un jeton Lutherie de votre réserve (ici, celui de votre violon) s’est posé dessus, +1 qualité.

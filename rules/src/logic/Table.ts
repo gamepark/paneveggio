@@ -10,6 +10,10 @@ export type GameMaterial = { material(type: MaterialType): Material<PlayerColor,
 
 export const MAX_QUALITY = 4
 export const HAND_LIMIT = 10
+/**
+ * At most 6 apprentices placed at the same time (RULES p. 16 says "sur la partie"): one taken back into the hand frees a
+ * place for another (Ludo, 17/12/2026: "on doit avoir de posé maximum 6 apprentis").
+ */
 export const MAX_APPRENTICES = 6
 
 /**
