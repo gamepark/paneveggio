@@ -33,10 +33,10 @@ En dessous viendront vos **apprentis Partenaires** : ils vous aident pendant vos
 En bas, votre **main** : des cartes à défausser pour renforcer vos actions, ou à poser comme Partenaires.
 (zone éclairée : la main du joueur)
 
-Choisissez maintenant votre séquence :
-- **Atelier** : jouez les actions de votre partition ;
-- **Conservation** : mettez vos violons en Patrimoine et posez des cartes de votre main.
-Choisissez **Atelier**.
+À chaque tour, vous devez choisir une séquence :
+<workshop/> **Atelier** : pour jouer toutes les actions de votre partition ;
+<conservation/> **Conservation** : pour transformer vos violons en Patrimoine afin de marquer des points et jouer des cartes de votre main.
+À ce tour, choisissez **Atelier**.
 (la main du joueur descend pour dégager l'aide imprimée en bas du plateau ; lignes éclairées : Atelier et Conservation ; le joueur choisit Atelier)
 
 Votre Atelier joue votre **partition**. Elle compte **7 temps**, lus de gauche à droite.

@@ -1,5 +1,5 @@
 import { css } from '@emotion/react'
-import { faCheck, faHand, faTrashCan } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faHand, faMusic, faTrashCan } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { usePlayerId } from '@gamepark/react-game'
@@ -21,6 +21,13 @@ import {
 import { gold, shiftLeftColor } from '../tutorial/tutorialColors'
 
 const Icon = ({ image }: { image: string }) => <img src={image} alt="" css={icon} />
+
+/** The shape of an image in a button icon, as the glyphs of the buttons (MenuButton glyph) */
+const GlyphIcon = ({ image }: { image: string }) => (
+  <span css={[buttonIcon, glyphBox]}>
+    <i css={glyph} style={{ maskImage: `url("${image}")`, WebkitMaskImage: `url("${image}")` }} />
+  </span>
+)
 
 /** A token in the colour of the player who reads the text. */
 const TokenIcon = ({ images }: { images: Record<PlayerColor, string> }) => <Icon image={images[usePlayerId<PlayerColor>() ?? PlayerColor.Red]} />
@@ -65,6 +72,9 @@ const components = {
   resolve: <FontAwesomeIcon icon={faCheck} css={buttonIcon} />,
   /** The buttons that draw or take a card (CardMenu, header) */
   hand: <FontAwesomeIcon icon={faHand} css={buttonIcon} />,
+  /** The buttons that choose the sequence of the turn (SequenceButtons): a music note for the Workshop, a violin for the Conservation */
+  workshop: <FontAwesomeIcon icon={faMusic} css={buttonIcon} />,
+  conservation: <GlyphIcon image={ActionCrafting} />,
   /** The words "right" and "left" of the shift of the notes, in the colours of its arrows (TutorialMarkContent NotesShift) */
   right: <span css={shiftWord(gold)} />,
   left: <span css={shiftWord(shiftLeftColor)} />
@@ -91,6 +101,21 @@ export const GameText = ({ id, values, gaps }: { id: string; values?: Record<str
     <Trans i18nKey={id} values={values} components={components} />
   )
 }
+
+const glyphBox = css`
+  display: inline-flex;
+  vertical-align: -0.2em;
+`
+
+const glyph = css`
+  display: block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+`
 
 const icon = css`
   height: 1.2em;
