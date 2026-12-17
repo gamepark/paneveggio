@@ -33,7 +33,13 @@ En dessous viendront vos **apprentis Partenaires** : ils vous aident pendant vos
 En bas, votre **main** : des cartes à défausser pour renforcer vos actions, ou à poser comme Partenaires.
 (zone éclairée : la main du joueur)
 
-Voici votre **partition**. Elle compte **7 temps**, lus de gauche à droite.
+Choisissez maintenant votre séquence :
+- **Atelier** : jouez les actions de votre partition ;
+- **Conservation** : mettez vos violons en Patrimoine et posez des cartes de votre main.
+Choisissez **Atelier**.
+(la main du joueur descend pour dégager l'aide imprimée en bas du plateau ; lignes éclairées : Atelier et Conservation ; le joueur choisit Atelier)
+
+Votre Atelier joue votre **partition**. Elle compte **7 temps**, lus de gauche à droite.
 (zone éclairée : la partition ; les temps numérotés de 1 à 7 au-dessus, avec une flèche de gauche à droite)
 
 Chaque ligne est une action :
@@ -45,34 +51,12 @@ Chaque ligne est une action :
 La ligne d’une note indique l’action jouée à son temps.
 (zones éclairées : la partition, ses 5 lignes d'action, leurs icônes et le résumé de leurs effets)
 
-Des notes qui se suivent sur la même ligne forment une seule action plus forte.
-Ici, vos 2 premières notes forment une action Bois <wood/> de **2 temps**.
+Des notes qui se suivent sur la même ligne forment une seule action plus forte : votre première action est donc **Bois** <wood/>, de **2 temps**.
 (zone éclairée : les colonnes des temps 1 et 2, avec leurs 2 notes Bois)
 
-Vos 14 **jetons Lutherie** <lutherie/> sont vos ressources. Ceux que vous n’utilisez pas attendent dans votre **réserve**.
-(zone éclairée : la réserve du joueur)
-
-En zone **Ducats**, chaque jeton vaut 1 ducat <ducat/>. Vous commencez avec 1 ducat <ducat/>.
-(zone éclairée : la zone Ducats et son ducat)
-
-En zone **Études**, chaque jeton vaut 1 étude <studies/>.
-(zone éclairée : la zone Études)
-
-Dans votre **stock de bois**, les jetons indiquent la qualité de chaque bois.
-(zone éclairée : le stock de bois)
-
-Choisissez maintenant votre séquence :
-- **Atelier** : jouez les actions de votre partition ;
-- **Conservation** : mettez vos violons en Patrimoine et posez des cartes de votre main.
-Choisissez **Atelier**.
-(la main du joueur descend pour dégager l'aide imprimée en bas du plateau ; lignes éclairées : Atelier et Conservation ; le joueur choisit Atelier)
-
-Votre première action est **Bois** <wood/>, de 2 temps.
-(zone éclairée : les 2 notes Bois)
-
-Action Bois <wood/> : payez 1 ducat <ducat/> pour ajouter un bois à votre stock. Sa qualité est égale au temps de l’action (4 au maximum).
-Ne la résolvez pas tout de suite : vous allez d’abord la renforcer.
-(zones éclairées : les 2 notes Bois, la zone Ducats et le stock de bois)
+Action Bois <wood/> : payez 1 ducat <ducat/> pour ajouter un bois à votre **stock de bois**. Sa qualité est égale au temps de l’action (4 au maximum).
+Vous commencez avec 1 ducat <ducat/>, dans votre zone **Ducats**. Ne résolvez pas l’action tout de suite : vous allez d’abord la renforcer.
+(zones éclairées : les 2 notes Bois, la zone Ducats et son ducat, et le stock de bois)
 
 À tout moment de la partie, s’il vous manque un ducat <ducat/> ou une étude <studies/>, vous pourrez cliquer sur le bouton de la zone d’aide du **Maître Luthier** : vous recevez 1 ducat <ducat/> ou 1 étude <studies/>, mais l’un de vos jetons y reste bloqué jusqu’à la fin de la partie (−1 PP <pp/>).
 Pour l’instant, vous avez votre ducat <ducat/> : inutile de demander de l’aide.
@@ -82,8 +66,9 @@ Avant de résoudre une action, vous pouvez **défausser des cartes** de votre ma
 Défaussez la carte **n°4** (affiliée Bois <wood/>) : cliquez sur la **poubelle** [icône poubelle] au-dessus de la carte. Votre action Bois <wood/> passe à 3 temps.
 (zone éclairée : la carte n°4 et les 2 notes Bois ; le bouton poubelle de la carte brille ; le joueur défausse la carte)
 
-Cliquez sur **Résoudre** [icône ✓] : vous payez votre ducat <ducat/> et recevez un bois de qualité 3.
-(zones éclairées : les notes Bois, la zone Ducats et le stock de bois ; le joueur résout l'action)
+Vos 14 **jetons Lutherie** <lutherie/> sont vos ressources. Ceux que vous n’utilisez pas attendent dans votre **réserve**.
+Cliquez sur **Résoudre** [icône ✓] : votre ducat <ducat/> y retourne, et votre bois de qualité 3 en sort.
+(zones éclairées : les notes Bois, la zone Ducats, la réserve et le stock de bois ; le joueur résout l'action)
 
 Votre bois est dans votre stock : 1 jeton Violon <violin/> et 2 jetons Lutherie <lutherie/>, soit une **qualité de 3**.
 (zone éclairée : le stock de bois et son bois)
@@ -97,8 +82,8 @@ Mais un violon **s’use** à chaque fin d’Atelier : plus son bois est de qual
 Et un bois laissé en stock **vieillit** : il gagne 1 qualité à chaque fin d’Atelier.
 (zone éclairée : le stock de bois et son bois)
 
-Action **Étude** <study/> : placez dans votre zone Études <studies/> autant de jetons Lutherie <lutherie/> que le temps de l’action.
-(zones éclairées : la note Étude et la zone Études)
+Action **Étude** <study/> : placez dans votre zone **Études** autant de jetons Lutherie <lutherie/> de votre réserve que le temps de l’action. Chacun y vaut 1 étude <studies/>.
+(zones éclairées : la note Étude, la réserve et la zone Études)
 
 Les études <studies/> paient les modifications de partition et les musiciens du Maître Luthier.
 Cliquez sur **Résoudre** [icône ✓].

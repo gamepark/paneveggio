@@ -357,35 +357,18 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: (game) => ({ materials: [this.cards(game, LocationType.PlayerHand)], ...ON_BOTTOM })
     },
 
-    // ---------------------------------------------------------------- the sheet music: beats, lines, strength
-    this.onSheetMusic('sheet-music', [mark(TutorialMark.SheetMusic), mark(TutorialMark.Beats)]),
-    this.onSheetMusic('action-lines', [mark(TutorialMark.SheetMusic), mark(TutorialMark.ActionLines)]),
-    this.onSheetMusic('note-strength', [], [0, 1]),
-
-    // ---------------------------------------------------------------- the Lutherie tokens, one area after the other
-    {
-      popup: { text: text('tokens'), ...RIGHT },
-      focus: (game) => ({ materials: [this.tokens(game, LocationType.Reserve)], ...ON_LEFT })
-    },
-    {
-      popup: { text: text('tokens-ducats'), ...RIGHT },
-      focus: (game) => ({ materials: [this.tokens(game, LocationType.Ducats)], locations: [mark(TutorialMark.Ducats)], ...ON_LEFT })
-    },
-    {
-      popup: { text: text('tokens-studies'), ...RIGHT },
-      focus: () => ({ locations: [mark(TutorialMark.Studies)], ...ON_LEFT })
-    },
-    {
-      popup: { text: text('tokens-wood'), ...RIGHT },
-      focus: () => ({ locations: [mark(TutorialMark.WoodStock)], ...ON_LEFT })
-    },
     lowerHand({
       popup: { text: text('sequence'), ...UNDER_HEADER },
       focus: () => ({ locations: [mark(TutorialMark.WorkshopSummary), mark(TutorialMark.ConservationSummary)], ...ON_BOTTOM }),
       move: { filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Workshop) }
     }),
 
-    // ---------------------------------------------------------------- Workshop: Wood, boosted by a card
+    // ---------------------------------------------------------------- Workshop: the sheet music it plays, then Wood, boosted by a card
+    // Each concept is told when the next action shows it (Romain, 17/12/2026): the sheet music once the Workshop is chosen, the
+    // Ducats and the wood stock with the Wood action, the Lutherie tokens and the reserve with its resolution, the Studies with
+    // the Study action
+    this.onSheetMusic('sheet-music', [mark(TutorialMark.SheetMusic), mark(TutorialMark.Beats)]),
+    this.onSheetMusic('action-lines', [mark(TutorialMark.SheetMusic), mark(TutorialMark.ActionLines)]),
     this.onSheetMusic('wood', [], [0, 1]),
     {
       popup: { text: text('wood-effect'), ...RIGHT },
@@ -405,7 +388,15 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: (game) => ({ materials: [this.card(game, 4), this.notes(game).location(beats(0, 1))], ...ON_LEFT }),
       move: { filter: this.isCard(4, LocationType.TurnDiscard) }
     },
-    this.resolve('resolve-wood', 0, 1, [TutorialMark.Ducats, TutorialMark.WoodStock]),
+    {
+      popup: { text: text('resolve-wood'), ...RIGHT },
+      focus: (game) => ({
+        materials: [this.notes(game).location(beats(0, 1)), this.tokens(game, LocationType.Reserve)],
+        locations: [mark(TutorialMark.Ducats), mark(TutorialMark.WoodStock)],
+        ...ON_LEFT
+      }),
+      move: { filter: isCustom(CustomMoveType.Resolve) }
+    },
     {
       popup: { text: text('wood-stock'), ...RIGHT },
       focus: (game) => ({ materials: [this.woods(game)], locations: [mark(TutorialMark.WoodStock)], ...ON_LEFT })
@@ -422,7 +413,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     // ---------------------------------------------------------------- Study, Crafting
     {
       popup: { text: text('study'), ...RIGHT },
-      focus: (game) => ({ materials: [this.notes(game).location(beats(2))], locations: [mark(TutorialMark.Studies)], ...ON_LEFT })
+      focus: (game) => ({ materials: [this.notes(game).location(beats(2)), this.tokens(game, LocationType.Reserve)], locations: [mark(TutorialMark.Studies)], ...ON_LEFT })
     },
     this.resolve('study-use', 2, 2, [TutorialMark.Studies]),
     {
