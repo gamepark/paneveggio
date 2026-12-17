@@ -24,7 +24,7 @@
   "button.resolve-split": "Ausführen als {a} + {b} Takte",
   "button.resolve-study": "Ausführen ({time} Takte), gegen 1 Studie",
   "header.crafting": "{player} fertigt eine Violine",
-  "header.crafting.you": "Lege ein Holz auf einen Musiker mit Prestige {time} oder weniger, oder <pass>passe</pass>",
+  "header.crafting.you": "Fertige eine Violine mit Prestige {time} oder <pass>passe</pass>",
   "header.relation": "{player} führt eine Beziehungsaktion aus",
   "header.relation.you": "<draw>Ziehe {time, plural, one {# Karte} other {# Karten}}</draw> oder aktiviere einen Beziehungseffekt, oder <pass>passe</pass>",
   "header.draw": "{player} zieht eine Karte",

@@ -24,7 +24,7 @@
   "button.resolve-split": "Résoudre en {a} + {b} temps",
   "button.resolve-study": "Résoudre ({time} temps), en payant une étude",
   "header.crafting": "{player} confectionne un violon",
-  "header.crafting.you": "Placez un bois chez un musicien de Prestige {time} ou moins, ou <pass>passez</pass>",
+  "header.crafting.you": "Confectionnez un violon de Prestige {time} ou <pass>passez</pass>",
   "header.relation": "{player} résout une action Relation",
   "header.relation.you": "<draw>Piochez {time, plural, one {# carte} other {# cartes}}</draw> ou activez un effet Relation, ou <pass>passez</pass>",
   "header.draw": "{player} pioche une carte",

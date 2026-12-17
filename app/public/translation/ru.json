@@ -24,7 +24,7 @@
   "button.resolve-split": "Разыграть по частям: {a} + {b}",
   "button.resolve-study": "Разыграть ({time, plural, one {# доля} few {# доли} many {# долей} other {# доли}}), заплатив этюд",
   "header.crafting": "{player} изготавливает скрипку",
-  "header.crafting.you": "Поместите заготовку к музыканту с Престижем {time} или ниже, или <pass>спасуйте</pass>",
+  "header.crafting.you": "Изготовьте скрипку с Престижем {time} или <pass>спасуйте</pass>",
   "header.relation": "{player} разыгрывает действие Связи",
   "header.relation.you": "<draw>Возьмите {time, plural, one {# карту} few {# карты} many {# карт} other {# карты}}</draw> или активируйте эффект Связей, или <pass>спасуйте</pass>",
   "header.draw": "{player} берёт карту",

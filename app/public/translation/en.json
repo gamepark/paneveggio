@@ -24,7 +24,7 @@
   "button.resolve-split": "Resolve as {a} + {b} time",
   "button.resolve-study": "Resolve ({time} time), paying one study",
   "header.crafting": "{player} is crafting a violin",
-  "header.crafting.you": "Place a wood on a musician of Prestige {time} or less, or <pass>pass</pass>",
+  "header.crafting.you": "Craft a Prestige {time} violin or <pass>pass</pass>",
   "header.relation": "{player} is resolving a Relation action",
   "header.relation.you": "<draw>Draw {time, plural, one {# card} other {# cards}}</draw> or activate a Relation effect, or <pass>pass</pass>",
   "header.draw": "{player} is drawing a card",
