@@ -3,6 +3,7 @@ import { usePlayerId, useRules } from '@gamepark/react-game'
 import { MaterialMove, MaterialRules } from '@gamepark/rules-api'
 import { gold } from '../theme'
 import { Tutorial } from './Tutorial'
+import { panelShiningSteps } from './TutorialMark'
 
 let tutorial: Tutorial | undefined
 
@@ -19,6 +20,15 @@ export const useTutorialShine = (moves: (MaterialMove | undefined)[]): boolean =
   const expected = tutorial.steps[state.step]?.move
   if (!expected?.filter || expected.auto || (expected.player ?? me) !== me) return false
   return moves.some((move) => move !== undefined && expected.filter!(move as Parameters<typeof expected.filter>[0], game))
+}
+
+/** The player whose panel shines during the current step of the tutorial: it shows where to click to display their area */
+export const useTutorialShiningPanel = (): number | undefined => {
+  const state = useRules<MaterialRules>()?.game?.tutorial
+  if (!state) return undefined
+  tutorial ??= new Tutorial()
+  const step = tutorial.steps[state.step]
+  return step && panelShiningSteps.get(step)
 }
 
 /** The button the tutorial waits for: it pulses with a golden glow */

@@ -1,13 +1,13 @@
 Code le tutoriel de Paneveggio.
 Partie à 2 joueurs, mise en place « Decks de démarrage » (RULES p. 6) : le joueur (premier joueur) contre un adversaire joué par le bot, « Lionel » (l'auteur, Lionel Graveleau ; avatar cheveux courts bruns, lunettes, barbe légère, veste grise).
-Fais une distribution aléatoire, sauf pour les decks et les cartes nécessaires au scénario des 2 premiers tours du joueur.
-Les coups de l'adversaire sont imposés pendant le scénario.
+Fais une distribution aléatoire, sauf pour les decks et les cartes nécessaires au scénario des 2 premiers tours de chaque joueur.
+Les coups de l'adversaire sont imposés pendant le scénario : ce sont ceux que joue le bot dans cette position (Atelier au tour 1, Conservation imposée au tour 2).
 Améliore les textes ci-dessous à partir des règles, et ajoute du gras et des icônes.
 Une bulle = une idée : éclaire exactement (les notes avec la partition sous elles) la zone du plateau, les notes, les cartes ou les jetons dont elle parle (jamais assombrir ce qui est décrit), et dessine des flèches quand elle décrit un mouvement.
 
 Mise en place imposée :
 - le joueur reçoit le deck de démarrage Bois (sa partition joue toutes les actions dans son premier Atelier : Bois 2 temps, Étude, Confection, Bois 1 temps, Relation, Restauration) ;
-- Lionel reçoit le deck de démarrage Étude ;
+- Lionel reçoit le deck de démarrage Étude (sa partition : Relation, Bois, Étude 2 temps, Confection, Relation, Restauration ; la carte n°3 en main, Bach n°25 dans ses Contacts) ;
 - le Maître Luthier reçoit le musicien du deck de démarrage Confection ;
 - dans la main du joueur : la carte n°4 (type Bois) ; dans ses Contacts : Tessarini (n°9) ; l'apprenti n°15 (Confection, Bois, Relation) ;
 - le reste (la pioche) : au hasard.
@@ -179,14 +179,53 @@ Dès la carte posée, votre violon **s’est usé** : son jeton Lutherie du dess
 Puis le bois de votre stock **a vieilli** : un jeton Lutherie de votre réserve (ici, celui de votre violon) s’est posé dessus, +1 qualité.
 (case « Vieillissement du bois » éclairée, avec le stock de bois)
 
-Au tour de **Lionel**. Il choisit une Conservation et forme un apprenti.
-(vue sur la table de Lionel : il choisit Conservation, pose l'apprenti n°26 et passe)
+C'est maintenant au tour de **Lionel**.
+À tout moment, cliquez sur son **panneau de joueur**, à gauche, pour voir son plateau ; cliquez sur le vôtre pour revenir au vôtre.
+(vue sur la table du joueur ; bulle à côté des panneaux ; le panneau de Lionel brille)
+
+Voici le plateau de Lionel. Il choisit un **Atelier** : suivez ses actions.
+(vue sur la table de Lionel ; lignes éclairées : Atelier ; Lionel choisit Atelier)
+
+Sa première action est **Relation** <relation/>, de 1 temps. Lionel l'**ignore** : vous pouvez toujours ignorer une action.
+(zone éclairée : la note Relation du temps 1 de Lionel ; Lionel ignore l'action)
+
+Action **Bois** <wood/>, de 1 temps : Lionel défausse la carte **n°3**, affiliée Bois <wood/>, pour la renforcer à 2 temps.
+(zones éclairées : la note Bois du temps 2 et la carte n°3 ; Lionel la défausse)
+
+Il paie son ducat <ducat/> et reçoit un bois de **qualité 2**.
+(zones éclairées : la note Bois, sa zone Ducats et son stock de bois ; Lionel résout l'action)
+
+Action **Étude** <study/>, de 2 temps : il place 2 jetons Lutherie <lutherie/> dans sa zone Études <studies/>.
+(zones éclairées : les notes Étude des temps 3 et 4 et sa zone Études ; Lionel résout l'action)
+
+Action **Confection** <crafting/>, de 1 temps : il confectionne un violon pour son **Maître de Chapelle** n°16, de Prestige 1, sur l'emplacement du bas : bonus 1 ducat <ducat/>.
+(zones éclairées : la note Confection, son bois et le Maître de Chapelle ; Lionel résout l'action, puis pose son bois sur l'emplacement du bas)
+
+Action **Relation** <relation/>, de 1 temps : cette fois, il pioche 1 carte. Il prend **Bach** (n°25) dans ses Contacts.
+(zones éclairées : la note Relation du temps 6 et ses Contacts ; Lionel résout l'action, choisit de piocher et prend Bach)
+
+Action **Restauration** <restoration/>, de 1 temps. Rappel : vous pouvez restaurer n’importe quel violon, même ceux de vos adversaires.
+Lionel va restaurer **votre** violon : passons sur votre plateau.
+(zone éclairée : la note Restauration du temps 7 de Lionel ; Lionel résout l'action)
+
+Lionel restaure votre violon : il y pose un jeton Lutherie <lutherie/>, et sa qualité passe à 4.
+(vue sur la table du joueur ; zones éclairées : le Noble, son violon et ses jetons ; Lionel restaure le violon du joueur, le jeton arrive dessus)
+
+Grâce à ce jeton, Lionel pourra désormais confectionner des violons pour votre Noble !
+*À présent, on retourne au plateau de Lionel.*
+(mêmes zones éclairées)
+
+Fin de l'Atelier de Lionel : sa pile de Contacts vide est complétée depuis la pioche, puis il pose la carte n°3, défaussée ce tour-ci, sur la pile de son choix.
+(vue sur la table de Lionel ; zones éclairées : ses Contacts et la carte n°3 ; Lionel valide, puis pose la carte n°3 sur une pile)
+
+Enfin, son violon **s'use** : il repasse en qualité 1.
+(zones éclairées : le Maître de Chapelle et le violon de Lionel ; Lionel valide, fin de son tour)
 
 À vous. Cette fois, choisissez **Conservation**.
 (la main descend ; ligne éclairée : Conservation, sans les notes des apprentis ; le joueur choisit Conservation)
 
 Votre violon passe en **Patrimoine** : il ne s’use plus et compte toujours pour son Prestige.
-Ses jetons Lutherie <lutherie/> vous reviennent.
+Ses jetons Lutherie <lutherie/> reviennent à leurs propriétaires : 2 pour vous, et 1 pour Lionel.
 (la main descend ; zones éclairées : le Patrimoine, le violon qui y arrive, les jetons qui reviennent et la case « Patrimoine » de la ligne Conservation imprimée)
 
 Chaque jeton qui vous revient devient, au choix, un ducat <ducat/> ou une étude <studies/>.
@@ -201,6 +240,15 @@ Posez-le.
 Vous pourriez aussi poser des **musiciens** dont vous respectez les prérequis, ou reprendre en main des Partenaires.
 Terminez votre Conservation.
 (la main descend ; zones éclairées : les musiciens Partenaires et la case « Partenariat ou reprise des musiciens » ; le joueur termine ; fin de son tour)
+
+Au tour de **Lionel**. Il reçoit d'abord le jeton Lutherie <lutherie/> qui était sur votre violon : il en fait un ducat <ducat/>.
+(vue sur la table de Lionel ; zones éclairées : ses jetons qui reviennent et sa zone Ducats ; Lionel place le jeton en Ducats)
+
+Il choisit une **Conservation** : son violon, de qualité 1, se casserait à sa prochaine usure. Il le met à l'abri en **Patrimoine**.
+(lignes éclairées : Conservation ; zones éclairées : le Maître de Chapelle et le violon de Lionel ; Lionel choisit Conservation, son violon passe en Patrimoine)
+
+Lionel ne forme pas d'apprenti et ne pose pas de musicien : il garde ses cartes en main et termine sa Conservation.
+(zones éclairées : son Patrimoine et sa main ; Lionel termine, fin de son tour ; retour sur la table du joueur, au début de son 3e tour)
 
 Quand un joueur a confectionné ses 12 violons, on termine le tour de table, puis chacun a une dernière chance de modifier sa partition et de former des apprentis.
 

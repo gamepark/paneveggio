@@ -61,8 +61,12 @@ describe('Tutorial', () => {
     const cards = (location: LocationType, player: number) =>
       game.items[MaterialType.CharacterCard]!.filter((item) => item.location.type === location && item.location.player === player).map((item) => item.id)
     expect(cards(LocationType.PartnerApprentices, me)).toEqual([15])
-    expect(cards(LocationType.PartnerApprentices, lionel)).toEqual([26])
-    expect(game.items[MaterialType.ViolinToken]!.filter((item) => item.id === me && item.location.type === LocationType.Heritage)).toHaveLength(1)
-    expect(game.rule).toMatchObject({ id: RuleId.SheetMusic, player: lionel })
+    expect(cards(LocationType.PartnerApprentices, lionel)).toEqual([])
+    expect(cards(LocationType.PlayerHand, lionel)).toContain(25)
+    const heritage = (player: number) => game.items[MaterialType.ViolinToken]!.filter((item) => item.id === player && item.location.type === LocationType.Heritage)
+    expect(heritage(me)).toHaveLength(1)
+    expect(heritage(lionel)).toHaveLength(1)
+    // The tutorial ends at the start of the 3rd turn of the player
+    expect(game.rule).toMatchObject({ id: RuleId.SheetMusic, player: me })
   })
 })

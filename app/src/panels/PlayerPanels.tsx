@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { targetArea } from '../locators/AreaOwner'
 import { getDisplayedPlayer } from '../locators/TableLayout'
 import { ink, parchment } from '../theme'
+import { useTutorialShiningPanel } from '../tutorial/useTutorialShine'
 
 /**
  * The panels are in a column on the left of the screen (review of Romain, 10/12/2026).
@@ -34,6 +35,7 @@ export const PlayerPanels = () => {
   const play = usePlay()
   const context = useMaterialContext<PlayerColor, MaterialType, LocationType>()
   const legalMoves = useLegalMoves<MaterialMove<PlayerColor, MaterialType, LocationType>>()
+  const shiningPanel = useTutorialShiningPanel()
   const root = document.getElementById('root')
   if (!root || !rules) {
     return null
@@ -43,7 +45,8 @@ export const PlayerPanels = () => {
   const table = new Table(rules)
   const over = rules.isOver()
   const targets = new Set(legalMoves.map((move) => targetArea(move, context)))
-  const isTarget = (player: PlayerColor) => player !== me && player !== displayed && targets.has(player)
+  // The tutorial makes a panel glow the same way, to show where to click to display an area
+  const isTarget = (player: PlayerColor) => player !== me && player !== displayed && (targets.has(player) || player === shiningPanel)
   const display = (player: PlayerColor) => play(MaterialMoveBuilder.changeView(player), { transient: true })
 
   return createPortal(

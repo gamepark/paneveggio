@@ -8,7 +8,7 @@ import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { MaterialTutorial, TutorialStep } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType, Location, MaterialGame, MaterialMove } from '@gamepark/rules-api'
 import { GameText } from '../material/GameText'
-import { handLoweredSteps, TutorialMark } from './TutorialMark'
+import { handLoweredSteps, panelShiningSteps, TutorialMark } from './TutorialMark'
 import { lionel, me, TutorialSetup } from './TutorialSetup'
 
 type Step = TutorialStep<PlayerColor, MaterialType, LocationType, PlayerColor>
@@ -50,10 +50,18 @@ const ABOVE = { position: { y: 4 }, size: { width: 90 } }
 /** Something across the player area (a note and the partners): the popup at the top of the screen */
 const ON_MIDDLE = { margin: { top: 26, bottom: 2, left: 4, right: 4 } }
 const TOP = { position: { y: -27 }, size: { width: 90 } }
-/** Narrow, on the right of the player area focused ON_LEFT: the whole height of the board stays in sight */
-const FAR_RIGHT = { position: { x: 60 }, size: { width: 40 } }
+/**
+ * On the right edge of the screen, the player area focused ON_LEFT: the whole height of the board stays in sight. 50 em wide
+ * at least, for the 2 buttons to stay on one line in every language (Romain, 17/12/2026); on a 16:10 screen, it covers the
+ * partners: the steps about them have their popup over the Master Luthier board.
+ */
+const FAR_RIGHT = { position: { x: 55 }, size: { width: 50 } }
 /** A popup with no focus: under the header, which holds the buttons it asks for */
 const UNDER_HEADER = { position: { y: -18 }, ...width }
+/** Closer to the partners than LEFT, still clear of them: the token Lionel puts on the violin of the Noble (Romain, 17/12/2026) */
+const NEAR_NOBLE = { position: { x: 20, y: 12 }, ...width }
+/** Next to the panel of Lionel, the second one of the column on the left of the screen */
+const BESIDE_PANELS = { position: { x: -42, y: -12 }, size: { width: 60 } }
 const CENTRE = width
 
 const isCustom = (type: CustomMoveType, data?: unknown) => (move: Move) =>
@@ -78,22 +86,27 @@ const lightNotes = (steps: Step[]): Step[] =>
       focus: (game, context) => {
         const result = focus(game, context)
         const materials = result.materials ?? []
-        const beats = materials
-          .filter((material) => material.type === MaterialType.NoteToken)
-          .flatMap((material) => material.getItems().map((item) => item.location.x!))
-          .sort((a, b) => a - b)
-        if (!beats.length) return result
+        const notes = materials.filter((material) => material.type === MaterialType.NoteToken).flatMap((material) => material.getItems())
+        if (!notes.length) return result
         const columns: Loc[] = []
-        for (const beat of beats) {
-          const last = columns[columns.length - 1]
-          if (last && last.z === beat - 1) last.z = beat
-          else if (!last || last.z !== beat) columns.push(mark(TutorialMark.NoteColumns, { x: beat, z: beat }))
+        for (const player of new Set(notes.map((note) => note.location.player!))) {
+          const beats = notes
+            .filter((note) => note.location.player === player)
+            .map((note) => note.location.x!)
+            .sort((a, b) => a - b)
+          let last: Loc | undefined
+          for (const beat of beats) {
+            if (last && last.z === beat - 1) last.z = beat
+            else if (!last || last.z !== beat) columns.push((last = mark(TutorialMark.NoteColumns, { player, x: beat, z: beat })))
+          }
         }
         return { ...result, locations: [...(result.locations ?? []), ...columns] }
       }
     }
     const drop = handLoweredSteps.get(step)
     if (drop !== undefined) handLoweredSteps.set(lit, drop)
+    const panel = panelShiningSteps.get(step)
+    if (panel !== undefined) panelShiningSteps.set(lit, panel)
     return lit
   })
 
@@ -111,8 +124,8 @@ const craftingLine = getSheetMusicLine(Action.Crafting)
 /**
  * The tutorial: the scenario of script-tuto.txt (written from the scenario of Ludo for BGA, misc/docs/TUTORIAL.md). A first
  * game with the starting decks: the player plays a whole Workshop with the Wood deck, whose sheet music goes through every
- * action, then Lionel a Conservation, then the player a Conservation where they train an apprentice. Then the game goes on
- * against the AI. Each popup tells one thing, and lights what it tells about: a part of the board (TutorialMark), the
+ * action, then Lionel a Workshop, told step by step, then the player a Conservation where they train an apprentice, then
+ * Lionel a Conservation. The tutorial ends at the start of the 3rd turn of the player; the game goes on against the AI. Each popup tells one thing, and lights what it tells about: a part of the board (TutorialMark), the
  * notes, the cards or the tokens concerned; an arrow shows the examples.
  */
 export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, LocationType, PlayerColor> {
@@ -152,40 +165,56 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     return this.material(game, MaterialType.CharacterCard).location((location) => around.includes(location.type)).player(me)
   }
 
-  notes(game: Game) {
-    return this.material(game, MaterialType.NoteToken).location(LocationType.SheetMusic).player(me)
+  notes(game: Game, player = me) {
+    return this.material(game, MaterialType.NoteToken).location(LocationType.SheetMusic).player(player)
   }
 
-  cards(game: Game, type: LocationType) {
-    return this.material(game, MaterialType.CharacterCard).location(type).player(me)
+  cards(game: Game, type: LocationType, player = me) {
+    return this.material(game, MaterialType.CharacterCard).location(type).player(player)
   }
 
   card(game: Game, id: number) {
     return this.material(game, MaterialType.CharacterCard).id(id)
   }
 
-  contacts(game: Game) {
-    return this.cards(game, LocationType.Contacts)
+  contacts(game: Game, player = me) {
+    return this.cards(game, LocationType.Contacts, player)
   }
 
-  tokens(game: Game, type: LocationType) {
-    return this.material(game, MaterialType.LutherieToken).location(type).player(me)
+  tokens(game: Game, type: LocationType, player = me) {
+    return this.material(game, MaterialType.LutherieToken).location(type).player(player)
   }
 
-  woods(game: Game) {
-    return this.material(game, MaterialType.ViolinToken).location(LocationType.WoodStock).player(me)
+  woods(game: Game, player = me) {
+    return this.material(game, MaterialType.ViolinToken).location(LocationType.WoodStock).player(player)
   }
 
   partners(game: Game, player = me) {
     return this.material(game, MaterialType.CharacterCard).location(LocationType.PartnerMusicians).player(player)
   }
 
-  violins(game: Game) {
-    return this.material(game, MaterialType.ViolinToken).id(me).location(LocationType.MusicianSlot)
+  /** The Lutherie tokens on the woods in stock of a player: their quality */
+  tokensOnWoods(game: Game, player: PlayerColor) {
+    const woods = this.woods(game, player).getIndexes()
+    return this.material(game, MaterialType.LutherieToken)
+      .location(LocationType.OnViolin)
+      .parent((parent) => woods.includes(parent!))
   }
 
-  heritage(game: Game) {
-    return this.material(game, MaterialType.ViolinToken).location(LocationType.Heritage).player(me)
+  /** The Lutherie tokens on the violins of a player on musicians: their quality, whoever put them there */
+  tokensOnViolins(game: Game, player: PlayerColor) {
+    const violins = this.violins(game, player).getIndexes()
+    return this.material(game, MaterialType.LutherieToken)
+      .location(LocationType.OnViolin)
+      .parent((parent) => violins.includes(parent!))
+  }
+
+  violins(game: Game, player = me) {
+    return this.material(game, MaterialType.ViolinToken).id(player).location(LocationType.MusicianSlot)
+  }
+
+  heritage(game: Game, player = me) {
+    return this.material(game, MaterialType.ViolinToken).location(LocationType.Heritage).player(player)
   }
 
   /** The lowest slot of the Noble n°1, the partner of the player: its bonus is a ducat. */
@@ -219,6 +248,33 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     )
   }
 
+  /** Lionel restores the violin of the player: a Lutherie token of his on it */
+  isRestoringMyViolin(move: Move, game: Game) {
+    return (
+      isMoveItemType(MaterialType.LutherieToken)(move) &&
+      move.location.type === LocationType.OnViolin &&
+      this.material(game, MaterialType.ViolinToken).getItem(move.location.parent!).id === me
+    )
+  }
+
+  /** Lionel crafts on the lowest slot of his Maître de Chapelle n°16: its bonus is a ducat. */
+  isCraftingOnChapelMaster(move: Move, game: Game) {
+    return (
+      isMoveItemType(MaterialType.ViolinToken)(move) &&
+      move.location.type === LocationType.MusicianSlot &&
+      move.location.id === 2 &&
+      this.material(game, MaterialType.CharacterCard).getItem(move.location.parent!).id === 16
+    )
+  }
+
+  /**
+   * A move of Lionel, on his area. His moves are steps of their own, without popup: the framework plays them at once, and
+   * a popup could not be closed (only the player can). They keep the focus of the popup that tells them.
+   */
+  lionelMove(filter: (move: Move, game: Game) => boolean, focus?: Step['focus'], view = lionel): Step {
+    return { view, focus, move: { player: lionel, filter } }
+  }
+
   /** An action of the sheet music, its notes focused (and what it changes): the player resolves it with its button */
   resolve(key: string, from: number, to = from, marks: TutorialMark[] = []): Step {
     return {
@@ -247,6 +303,33 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
         ...ON_LEFT
       })
     }
+  }
+
+  /**
+   * A popup about what Lionel does, on his area, then his moves, the focus kept. `lowered`: the hand lowered, for the help
+   * printed at the bottom of his board.
+   */
+  lionelSteps(
+    key: string,
+    focus: Step['focus'],
+    popup: Partial<Omit<NonNullable<Step['popup']>, 'text'>>,
+    moves: ((move: Move, game: Game) => boolean)[],
+    lowered = false,
+    view = lionel
+  ): Step[] {
+    const steps: Step[] = [{ view, popup: { text: text(key), ...popup }, focus }, ...moves.map((filter) => this.lionelMove(filter, focus, view))]
+    return lowered ? steps.map((step) => lowerHand(step)) : steps
+  }
+
+  /** A step during which the panel of a player shines: there, a click displays their area */
+  shinePanel(step: Step, player: PlayerColor): Step {
+    panelShiningSteps.set(step, player)
+    return step
+  }
+
+  /** The Maître de Chapelle of Lionel and his violin on it */
+  lionelViolin(game: Game) {
+    return { materials: [this.card(game, 16), this.violins(game, lionel)], ...ON_RIGHT }
   }
 
   // ------------------------------------------------------------------ the scenario
@@ -408,7 +491,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: () => ({ locations: [mark(TutorialMark.WorkshopSummary)], ...ON_LEFT })
     }),
     lowerHand({
-      popup: { text: text('end-of-turn-effect'), ...FAR_RIGHT },
+      popup: { text: text('end-of-turn-effect'), ...OVER_MASTER_BOARD },
       focus: (game) => ({ materials: [this.card(game, 1)], locations: [mark(TutorialMark.EndOfTurnEffect)], ...ON_LEFT })
     }),
     lowerHand({
@@ -417,7 +500,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       move: { filter: isCustom(CustomMoveType.Pass) }
     }),
     lowerHand({
-      popup: { text: text('spread'), ...FAR_RIGHT },
+      popup: { text: text('spread'), ...OVER_MASTER_BOARD },
       focus: (game) => this.endOfWorkshop(game),
       move: { filter: this.isCard(4, LocationType.Contacts) }
     }),
@@ -425,7 +508,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     // the player to see them change in that order (Ludo, 11/12/2026: "le bois a vieilli avant que les violons s'usent").
     { focus: (game) => this.endOfWorkshop(game), move: { filter: isCustom(CustomMoveType.Pass), auto: true } },
     lowerHand({
-      popup: { text: text('wear'), ...FAR_RIGHT },
+      popup: { text: text('wear'), ...OVER_MASTER_BOARD },
       focus: (game) => ({ materials: [this.card(game, 1), this.violins(game)], locations: [mark(TutorialMark.Wear)], ...ON_LEFT })
     }),
     lowerHand({
@@ -433,11 +516,91 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: (game) => ({ materials: [this.woods(game)], locations: [mark(TutorialMark.WoodStock), mark(TutorialMark.Aging)], ...ON_LEFT })
     }),
 
-    // ---------------------------------------------------------------- Lionel: a Conservation, seen on his own area
-    { popup: { text: text('opponent'), ...CENTRE } },
-    { view: lionel, move: { player: lionel, filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation) } },
-    { view: lionel, move: { player: lionel, filter: this.isCard(26, LocationType.PartnerApprentices) } },
-    { view: lionel, move: { player: lionel, filter: isCustom(CustomMoveType.Pass) } },
+    // ---------------------------------------------------------------- Lionel: a Workshop, seen on his own area
+    // First on the area of the player: where to click to display the area of Lionel, his panel shining (Romain, 17/12/2026)
+    this.shinePanel({ popup: { text: text('opponent-turn'), ...BESIDE_PANELS } }, lionel),
+    // His moves are the ones the bot plays in this position (PaneveggioAI, measured on 17/12/2026), the Workshop imposed.
+    ...this.lionelSteps(
+      'opponent',
+      () => ({ locations: [mark(TutorialMark.WorkshopSummary, { player: lionel })], ...ON_BOTTOM }),
+      UNDER_HEADER, [isCustom(CustomMoveType.ChooseSequence, Sequence.Workshop)], true),
+    ...this.lionelSteps('opponent-skip', (game) => ({ materials: [this.notes(game, lionel).location(beats(0))], ...ON_LEFT }), RIGHT, [isCustom(CustomMoveType.Pass)]),
+    // The cards of his hand are hidden: the card is told once discarded, face up
+    this.lionelMove(this.isCard(3, LocationType.TurnDiscard), (game) => ({ materials: [this.notes(game, lionel).location(beats(1)), this.cards(game, LocationType.PlayerHand, lionel)], ...ON_LEFT })),
+    ...this.lionelSteps(
+      'opponent-boost',
+      (game) => ({ materials: [this.notes(game, lionel).location(beats(1)), this.card(game, 3)], ...ON_LEFT }),
+      RIGHT,
+      []
+    ),
+    ...this.lionelSteps(
+      'opponent-wood',
+      (game) => ({
+        materials: [this.notes(game, lionel).location(beats(1)), this.tokens(game, LocationType.Ducats, lionel), this.woods(game, lionel)],
+        locations: [mark(TutorialMark.Ducats, { player: lionel }), mark(TutorialMark.WoodStock, { player: lionel })],
+        ...ON_LEFT
+      }),
+      RIGHT,
+      [isCustom(CustomMoveType.Resolve)]
+    ),
+    ...this.lionelSteps(
+      'opponent-study',
+      (game) => ({ materials: [this.notes(game, lionel).location(beats(2, 3))], locations: [mark(TutorialMark.Studies, { player: lionel })], ...ON_LEFT }),
+      RIGHT,
+      [isCustom(CustomMoveType.Resolve)]
+    ),
+    ...this.lionelSteps(
+      'opponent-crafting',
+      (game) => ({
+        materials: [this.notes(game, lionel).location(beats(4)), this.woods(game, lionel), this.tokensOnWoods(game, lionel), this.card(game, 16), this.violins(game, lionel)],
+        ...ON_MIDDLE
+      }),
+      TOP,
+      [isCustom(CustomMoveType.Resolve), (move, game) => this.isCraftingOnChapelMaster(move, game)]
+    ),
+    ...this.lionelSteps(
+      'opponent-relation',
+      (game) => ({ materials: [this.notes(game, lionel).location(beats(5)), this.contacts(game, lionel)], ...ON_TOP }),
+      BELOW,
+      [isCustom(CustomMoveType.Resolve), isCustom(CustomMoveType.DrawCards), this.isCard(25, LocationType.PlayerHand)]
+    ),
+    // The Restoration in 3 steps (Romain, 17/12/2026): what Lionel is about to do, on his area; then the token he puts on
+    // the violin of the player, on their area; then what that token gives him
+    ...this.lionelSteps(
+      'opponent-restoration',
+      (game) => ({ materials: [this.notes(game, lionel).location(beats(6))], ...ON_LEFT }),
+      RIGHT,
+      [isCustom(CustomMoveType.Resolve)]
+    ),
+    ...this.lionelSteps(
+      'opponent-restore',
+      (game) => ({ materials: [this.card(game, 1), this.violins(game), this.tokensOnViolins(game, me)], ...ON_RIGHT }),
+      NEAR_NOBLE,
+      [(move, game) => this.isRestoringMyViolin(move, game)],
+      false,
+      me
+    ),
+    {
+      view: me,
+      popup: { text: text('opponent-token'), ...NEAR_NOBLE },
+      focus: (game) => ({ materials: [this.card(game, 1), this.violins(game), this.tokensOnViolins(game, me)], ...ON_RIGHT })
+    },
+    // The end of turn effect is passed, then the empty pile of Contacts refilled on its own; the card goes on that pile
+    ...this.lionelSteps(
+      'opponent-end',
+      (game) => ({
+        materials: [this.contacts(game, lionel), this.cards(game, LocationType.TurnDiscard, lionel)],
+        locations: [mark(TutorialMark.ContactsRefill, { player: lionel }), mark(TutorialMark.SpreadDiscards, { player: lionel })],
+        // Zoomed as much as possible, the cards just in sight; the popup over the board (Romain, 17/12/2026). Margins in em of the table: they grow with the zoom
+        margin: { top: 0, bottom: 1, left: 1, right: 6 }
+      }),
+      { position: { x: 62, y: 10 }, size: { width: 60 } },
+      [isCustom(CustomMoveType.Pass), (move, game) => this.isCard(3, LocationType.Contacts)(move, game) && isMoveItemType(MaterialType.CharacterCard)(move) && move.location.id === 1],
+      true
+    ),
+    // His violin wears once the popup is closed (Romain, 17/12/2026): he validates, in sight of the violin
+    { view: lionel, popup: { text: text('opponent-wear'), position: { x: 36, y: 5 }, size: { width: 50 } }, focus: (game) => this.lionelViolin(game) },
+    this.lionelMove(isCustom(CustomMoveType.Pass), (game) => this.lionelViolin(game)),
 
     // ---------------------------------------------------------------- the player: a Conservation
     lowerHand({
@@ -475,10 +638,44 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       move: { filter: this.isCard(15, LocationType.PartnerApprentices) }
     }, 3.5),
     lowerHand({
-      popup: { text: text('musicians'), ...FAR_RIGHT },
+      popup: { text: text('musicians'), ...OVER_MASTER_BOARD },
       focus: (game) => ({ materials: [this.partners(game)], locations: [mark(TutorialMark.MusiciansSummary)], ...ON_LEFT }),
       move: { filter: isCustom(CustomMoveType.Pass) }
     }),
+
+    // ---------------------------------------------------------------- Lionel: a Conservation (imposed: the bot would play a Workshop)
+    ...this.lionelSteps(
+      'opponent-returned',
+      (game) => ({
+        materials: [this.tokens(game, LocationType.ReturnedTokens, lionel), this.tokens(game, LocationType.Ducats, lionel)],
+        locations: [mark(TutorialMark.Ducats, { player: lionel })],
+        ...ON_LEFT
+      }),
+      RIGHT,
+      [(move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Ducats]
+    ),
+    ...this.lionelSteps(
+      'opponent-conservation',
+      (game) => ({
+        materials: [this.card(game, 16), this.violins(game, lionel), this.heritage(game, lionel)],
+        locations: [mark(TutorialMark.ConservationSummary, { player: lionel }), mark(TutorialMark.Heritage, { player: lionel })],
+        ...ON_LEFT
+      }),
+      // Over the Master Luthier board: a popup on the right would hide the Maître de Chapelle and the violin it talks about
+      OVER_MASTER_BOARD,
+      [isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation)],
+      true
+    ),
+    ...this.lionelSteps(
+      'opponent-keep',
+      (game) => ({
+        materials: [this.heritage(game, lionel), this.cards(game, LocationType.PlayerHand, lionel)],
+        locations: [mark(TutorialMark.Heritage, { player: lionel })],
+        ...ON_LEFT
+      }),
+      FAR_RIGHT,
+      [isCustom(CustomMoveType.Pass)]
+    ),
 
     // ---------------------------------------------------------------- the end of the game
     { popup: { text: text('end-of-game'), ...CENTRE } },

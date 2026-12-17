@@ -106,3 +106,6 @@ export const isArea = (id: unknown) => id !== TutorialMark.NoteUpDown && id !== 
  * the bottom of the board (Ludo, 11/12/2026: when choosing between Workshop and Conservation, "les cartes de la main gênent")
  */
 export const handLoweredSteps = new WeakMap<object, number>()
+
+/** The steps of the tutorial during which the panel of a player shines, to show where to click to display their area */
+export const panelShiningSteps = new WeakMap<object, number>()
