@@ -149,31 +149,31 @@ Restaurer un violon d’un autre joueur vous permettra de gagner un ducat <ducat
 Restaurez votre violon pour passer sa **qualité à 4**.
 (zone éclairée : le Noble et le violon ; le joueur restaure le violon)
 
-Votre partition est jouée. La suite de votre **Atelier** est imprimée en bas de votre plateau : suivez-la de gauche à droite.
+Les actions de votre partition sont terminées. C’est maintenant la fin de tour de votre séquence **Atelier** :
 - effet de fin de tour ;
 - piles de Contacts complétées ;
 - répartition des cartes défaussées ;
 - usure des violons ;
 - vieillissement du bois.
-(la main descend ; toute la ligne Atelier imprimée en bas du plateau est éclairée ; bulle à droite du plateau)
+(la main descend ; toute la ligne Atelier imprimée en bas du plateau est éclairée, zoomée au maximum ; bulle large au-dessus)
 
-**Effet de fin de tour** : activez l’effet ‖ d’**un seul** musicien qui porte l’un de vos violons <violin/>.
-Votre Noble n’a pas d’effet de fin de tour : rien à faire ici.
-(case « Effet de fin de tour » éclairée, avec le Noble)
+Certains musiciens ont un **effet de fin de tour**. Si vous leur avez confectionné un violon, vous pouvez activer 1 (et **un seul** !) effet de fin de tour.
+(zone éclairée : les 2 musiciens du Maître Luthier qui ont un effet de fin de tour)
 
-Tant que vous n’avez pas validé, vous pouvez encore annuler votre dernière action.
-Validez la fin de l’Atelier : vos piles de Contacts vides sont alors complétées depuis la pioche.
-(case « Compléments des contacts » éclairée, avec les Contacts ; le joueur valide)
+(la fin de l’Atelier est validée automatiquement, sans bulle ; le complément des Contacts est interrompu jusqu’à la bulle suivante)
+
+Ensuite, votre zone de **Contacts** est complétée.
+(zones éclairées : les Contacts et la case « Compléments des contacts » ; à la fermeture de la bulle, les piles vides sont complétées depuis la pioche)
 
 Les cartes défaussées ce tour-ci sont réparties sur vos piles de Contacts : vous pourrez les piocher plus tard.
 Placez la carte n°4 sur la pile de votre choix.
 (case « Répartition des défausses » éclairée, avec la carte n°4, les Contacts, le Noble et son violon, et le stock de bois, pour voir le violon s'user puis le bois vieillir : dans le tutoriel, ces jetons bougent lentement ; le joueur la pose, puis la fin de son tour se valide toute seule)
 
-Dès la carte posée, votre violon **s’est usé** : son jeton Lutherie <lutherie/> du dessus est revenu dans votre réserve. Un violon sans jeton Lutherie <lutherie/> se casse.
-(case « Usure des violons » éclairée, avec le Noble et son violon)
+Ensuite, chacun de vos violons **s’use** : son jeton Lutherie <lutherie/> du dessus revient dans votre réserve. Un violon sans jeton Lutherie <lutherie/> se casse.
+(case « Usure des violons » éclairée, avec le Noble, son violon et ses jetons ; l’usure est interrompue avant la bulle : à sa fermeture, le jeton du dessus revient dans la réserve)
 
-Puis le bois de votre stock **a vieilli** : un jeton Lutherie <lutherie/> de votre réserve (ici, celui de votre violon) s’est posé dessus, +1 qualité.
-(case « Vieillissement du bois » éclairée, avec le stock de bois)
+Ensuite, le bois de votre stock **vieillit** : un jeton Lutherie <lutherie/> de votre réserve va dessus, augmentant sa qualité de 1.
+(case « Vieillissement du bois » éclairée, avec le stock de bois et ses jetons ; le vieillissement est interrompu avant la bulle : à sa fermeture, un jeton se pose sur le bois)
 
 C’est maintenant au tour de **Lionel**.
 À tout moment, cliquez sur son **panneau de joueur**, à gauche, pour voir son plateau ; cliquez sur le vôtre pour revenir au vôtre.

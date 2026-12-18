@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { AccessoriesType, ClotheType, EyebrowType, EyeType, FacialHairType, MouthType, TopType } from '@gamepark/avataaars'
 import { Action, getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
-import { countSlots, getPrestige } from '@gamepark/paneveggio/material/CharacterCard'
+import { countSlots, getPrestige, musicians } from '@gamepark/paneveggio/material/CharacterCard'
 import { CustomMoveType, Sequence } from '@gamepark/paneveggio/material/CustomMoveType'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
@@ -69,6 +69,9 @@ const FAR_RIGHT = { position: { x: 55 }, size: { width: 50 } }
 const UNDER_HEADER = { position: { y: -18 }, ...width }
 /** Over the sheet music, the partner focused ON_RIGHT: the wood stock below stays in sight (Romain, 18/12/2026) */
 const OVER_SHEET_MUSIC = { position: { x: -15, y: -10 }, ...width }
+/** The help of the Workshop printed at the bottom of the board, zoomed in as much as possible, the popup wide and above it (Romain, 18/12/2026) */
+const ON_WORKSHOP_SUMMARY = { margin: { top: 6, bottom: 1, left: 1, right: 1 } }
+const OVER_WORKSHOP_SUMMARY = { position: { y: -20 }, size: { width: 120 } }
 /** The partner focused ON_RIGHT, the popup right next to it, on its left (Romain, 18/12/2026) */
 const NEXT_TO_PARTNER = { position: { x: 32, y: 5 }, ...width }
 /** Closer to the partners than LEFT, still clear of them: the token Lionel puts on the violin of the Noble (Romain, 17/12/2026) */
@@ -85,6 +88,9 @@ const isCustom = (type: CustomMoveType, data?: unknown) => (move: Move) =>
 /** Lutherie tokens put on a Violin token: the quality of a wood or a violin */
 const isOnViolin = (move: Move) =>
   (isMoveItemType(MaterialType.LutherieToken)(move) || isMoveItemTypeAtOnce(MaterialType.LutherieToken)(move)) && move.location.type === LocationType.OnViolin
+
+/** A Lutherie token back in the reserve: the top token of a violin, which wears */
+const isWearing = (move: Move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Reserve
 
 /** A Lutherie token put in the Ducats area: a ducat gained */
 const isGainingDucat = (move: Move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Ducats
@@ -199,6 +205,10 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     return this.material(game, MaterialType.CharacterCard).id(id)
   }
 
+  deck(game: Game) {
+    return this.material(game, MaterialType.CharacterCard).location(LocationType.Deck)
+  }
+
   contacts(game: Game, player = me) {
     return this.cards(game, LocationType.Contacts, player)
   }
@@ -262,8 +272,8 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
   }
 
   /** The Prestige of some musicians, outlined at the top right of their cards */
-  prestigeMarks(musicians: Material<PlayerColor, MaterialType, LocationType>): Loc[] {
-    return musicians.getIndexes().map((parent) => ({ type: LocationType.TutorialCardMark, parent, id: CardMark.Prestige }))
+  prestigeMarks(cards: Material<PlayerColor, MaterialType, LocationType>): Loc[] {
+    return cards.getIndexes().map((parent) => ({ type: LocationType.TutorialCardMark, parent, id: CardMark.Prestige }))
   }
 
   /** The slots of the Noble n°1, from top to bottom */
@@ -549,7 +559,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       // 25 em to the right of BELOW and 5 em higher (Romain, 18/12/2026)
       popup: { text: text('contacts'), ...BELOW, position: { x: 25, y: BELOW.position.y - 5 } },
       // The deck, on the left of the Contacts, lit with them: the popup tells about both
-      focus: (game) => ({ materials: [this.material(game, MaterialType.CharacterCard).location(LocationType.Deck), this.contacts(game)], ...ON_TOP }),
+      focus: (game) => ({ materials: [this.deck(game), this.contacts(game)], ...ON_TOP }),
       move: { filter: this.isCard(9, LocationType.PlayerHand) }
     },
     {
@@ -579,33 +589,46 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     // Every operation that follows the sheet music is shown on the help printed at the bottom of the board, the hand of the
     // player lowered, so that the players follow the whole Workshop on their board (Ludo, 11/12/2026).
     lowerHand({
-      popup: { text: text('workshop-end'), ...FAR_RIGHT },
-      focus: () => ({ locations: [mark(TutorialMark.WorkshopSummary)], ...ON_LEFT })
+      popup: { text: text('workshop-end'), ...OVER_WORKSHOP_SUMMARY },
+      focus: () => ({ locations: [mark(TutorialMark.WorkshopSummary)], ...ON_WORKSHOP_SUMMARY })
     }),
     lowerHand({
-      popup: { text: text('end-of-turn-effect'), ...OVER_MASTER_BOARD },
-      focus: (game) => ({ materials: [this.card(game, 1)], locations: [mark(TutorialMark.EndOfTurnEffect)], ...ON_LEFT })
+      // The 2 musicians of the Master Luthier with an end of turn effect (Romain, 18/12/2026)
+      // Zoomed in on them, the popup on their left (Romain, 18/12/2026)
+      popup: { text: text('end-of-turn-effect'), position: { x: -6, y: -19 }, ...width },
+      focus: (game) => ({
+        materials: [this.masterMusicians(game).id((id) => musicians[id as number]?.relation === undefined)],
+        margin: { top: 2, bottom: 2, left: 2, right: 2 }
+      })
     }),
+    // The end of the Workshop is validated on its own, without a popup (Romain, 18/12/2026); the refill of the Contacts waits
+    // for the popup that tells it, and is played when it is closed (a step with a move)
     lowerHand({
-      popup: { text: text('end-workshop'), ...FAR_RIGHT },
       focus: (game) => ({ materials: [this.contacts(game)], locations: [mark(TutorialMark.ContactsRefill)], ...ON_LEFT }),
-      move: { filter: isCustom(CustomMoveType.Pass) }
+      move: { filter: isCustom(CustomMoveType.Pass), auto: true, interrupt: (move) => isMoveItemType(MaterialType.CharacterCard)(move) && move.location.type === LocationType.Contacts }
+    }),
+    lowerHand({
+      popup: { text: text('contacts-refill'), ...FAR_RIGHT },
+      focus: (game) => ({ materials: [this.deck(game), this.contacts(game)], locations: [mark(TutorialMark.ContactsRefill)], ...ON_LEFT }),
+      move: {}
     }),
     lowerHand({
       popup: { text: text('spread'), ...OVER_MASTER_BOARD },
       focus: (game) => this.endOfWorkshop(game),
       move: { filter: this.isCard(4, LocationType.Contacts) }
     }),
-    // Once the card is placed, the violins wear then the woods age on their own: the violin and the wood stay in sight, for
-    // the player to see them change in that order (Ludo, 11/12/2026: "le bois a vieilli avant que les violons s'usent").
-    { focus: (game) => this.endOfWorkshop(game), move: { filter: isCustom(CustomMoveType.Pass), auto: true } },
+    // Once the card is placed, the violins wear then the woods age on their own (Ludo, 11/12/2026: "le bois a vieilli avant
+    // que les violons s'usent"). Each one waits for the popup that tells it, and is played when it is closed (Romain, 18/12/2026)
+    { focus: (game) => this.endOfWorkshop(game), move: { filter: isCustom(CustomMoveType.Pass), auto: true, interrupt: isWearing } },
     lowerHand({
       popup: { text: text('wear'), ...OVER_MASTER_BOARD },
-      focus: (game) => ({ materials: [this.card(game, 1), this.violins(game)], locations: [mark(TutorialMark.Wear)], ...ON_LEFT })
+      focus: (game) => ({ materials: [this.card(game, 1), this.violins(game), this.tokensOnViolins(game, me)], locations: [mark(TutorialMark.Wear)], ...ON_LEFT }),
+      move: { interrupt: isOnViolin }
     }),
     lowerHand({
       popup: { text: text('aging'), ...FAR_RIGHT },
-      focus: (game) => ({ materials: [this.woods(game)], locations: [mark(TutorialMark.WoodStock), mark(TutorialMark.Aging)], ...ON_LEFT })
+      focus: (game) => ({ materials: [this.woods(game), this.tokensOnWoods(game, me)], locations: [mark(TutorialMark.WoodStock), mark(TutorialMark.Aging)], ...ON_LEFT }),
+      move: {}
     }),
 
     // ---------------------------------------------------------------- Lionel: a Workshop, seen on his own area
