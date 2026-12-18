@@ -363,7 +363,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
   }
 
   /** An action of the sheet music, its notes focused (and what it changes): the player resolves it with its button */
-  resolve(key: string, from: number, to = from, marks: TutorialMark[] = [], place: Partial<typeof RIGHT> = RIGHT): Step {
+  resolve(key: string, from: number, to = from, marks: TutorialMark[] = [], place: { position?: { x?: number; y?: number }; size?: { width: number } } = RIGHT): Step {
     return {
       popup: { text: text(key), ...place },
       focus: (game) => ({ materials: [this.notes(game).location(beats(from, to))], locations: marks.map((id) => mark(id)), ...ON_LEFT }),
