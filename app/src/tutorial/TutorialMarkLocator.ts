@@ -67,21 +67,42 @@ export class TutorialMasterMarkLocator extends Locator<PlayerColor, MaterialType
   locationDescription = new TutorialMasterMarkDescription()
 }
 
-/**
- * The affiliation icon of a character card, at its top left corner, outlined in gold by the tutorial. Measured on the images
- * of the cards (570 × 870 px for 5.7 × 8.7 cm): the box of the icon is about 78 × 72 px, from the corner.
- */
-const affiliationIcon = { x: 0.39, y: 0.36, width: 0.9, height: 0.84 }
-
-class TutorialCardMarkDescription extends LocationDescription<PlayerColor, MaterialType, LocationType> {
-  width = affiliationIcon.width
-  height = affiliationIcon.height
-  extraCss = [notClickable, outlined]
+/** What the tutorial outlines in gold on a character card (LocationType.TutorialCardMark, id) */
+export enum CardMark {
+  /** The affiliation icon, at the top left corner */
+  Affiliation = 1,
+  /** The Prestige of a musician, its notes on the staff at the top right corner */
+  Prestige
 }
 
-/** The marks of the tutorial on a character card: only its affiliation icon */
+/**
+ * The parts of a character card, measured on its images (570 × 870 px for 5.7 × 8.7 cm), in cm: their centre and size. The
+ * box of the affiliation icon is about 78 × 72 px from the corner; the staff of the Prestige runs from 420 to 555 px, its notes
+ * from 15 to 60 px high.
+ */
+const cardMarks: Record<CardMark, { x: number; y: number; width: number; height: number }> = {
+  [CardMark.Affiliation]: { x: 0.39, y: 0.36, width: 0.9, height: 0.84 },
+  [CardMark.Prestige]: { x: 4.87, y: 0.38, width: 1.6, height: 0.7 }
+}
+
+const cardMark = (location: Location) => cardMarks[(location.id as CardMark | undefined) ?? CardMark.Affiliation]
+
+class TutorialCardMarkDescription extends LocationDescription<PlayerColor, MaterialType, LocationType> {
+  extraCss = [notClickable, outlined]
+
+  getLocationSize(location: Location) {
+    const { width, height } = cardMark(location)
+    return { width, height }
+  }
+}
+
+/** The marks of the tutorial on a character card: its affiliation icon, or its Prestige (id: CardMark) */
 export class TutorialCardMarkLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.CharacterCard
-  positionOnParent = { x: (affiliationIcon.x / cardWidth) * 100, y: (affiliationIcon.y / cardHeight) * 100 }
   locationDescription = new TutorialCardMarkDescription()
+
+  getPositionOnParent(location: Location) {
+    const { x, y } = cardMark(location)
+    return { x: (x / cardWidth) * 100, y: (y / cardHeight) * 100 }
+  }
 }

@@ -1,13 +1,15 @@
 /** @jsxImportSource @emotion/react */
 import { AccessoriesType, ClotheType, EyebrowType, EyeType, FacialHairType, MouthType, TopType } from '@gamepark/avataaars'
 import { Action, getSheetMusicLine } from '@gamepark/paneveggio/material/Action'
+import { countSlots, getPrestige } from '@gamepark/paneveggio/material/CharacterCard'
 import { CustomMoveType, Sequence } from '@gamepark/paneveggio/material/CustomMoveType'
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { MaterialTutorial, TutorialStep } from '@gamepark/react-game'
-import { isCustomMoveType, isMoveItemType, isMoveItemTypeAtOnce, Location, MaterialGame, MaterialMove } from '@gamepark/rules-api'
+import { isCustomMoveType, isMoveItemType, isMoveItemTypeAtOnce, Location, Material, MaterialGame, MaterialMove } from '@gamepark/rules-api'
 import { GameText } from '../material/GameText'
+import { CardMark } from './TutorialMarkLocator'
 import { handLoweredSteps, panelShiningSteps, TutorialMark } from './TutorialMark'
 import { lionel, me, TutorialSetup } from './TutorialSetup'
 
@@ -65,6 +67,10 @@ const TOP = { position: { y: -27 }, size: { width: 90 } }
 const FAR_RIGHT = { position: { x: 55 }, size: { width: 50 } }
 /** A popup with no focus: under the header, which holds the buttons it asks for */
 const UNDER_HEADER = { position: { y: -18 }, ...width }
+/** Over the sheet music, the partner focused ON_RIGHT: the wood stock below stays in sight (Romain, 18/12/2026) */
+const OVER_SHEET_MUSIC = { position: { x: -15, y: -10 }, ...width }
+/** The partner focused ON_RIGHT, the popup right next to it, on its left (Romain, 18/12/2026) */
+const NEXT_TO_PARTNER = { position: { x: 32, y: 5 }, ...width }
 /** Closer to the partners than LEFT, still clear of them: the token Lionel puts on the violin of the Noble (Romain, 17/12/2026) */
 const NEAR_NOBLE = { position: { x: 20, y: 12 }, ...width }
 /** Next to the panel of Lionel, the second one of the column on the left of the screen */
@@ -79,6 +85,9 @@ const isCustom = (type: CustomMoveType, data?: unknown) => (move: Move) =>
 /** Lutherie tokens put on a Violin token: the quality of a wood or a violin */
 const isOnViolin = (move: Move) =>
   (isMoveItemType(MaterialType.LutherieToken)(move) || isMoveItemTypeAtOnce(MaterialType.LutherieToken)(move)) && move.location.type === LocationType.OnViolin
+
+/** A Lutherie token put in the Ducats area: a ducat gained */
+const isGainingDucat = (move: Move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Ducats
 
 /** The beats of the sheet music of the player (x from 0 to 6): Wood, Wood, Study, Crafting, Wood, Relation, Restoration */
 const beats = (from: number, to = from) => (location: { x?: number }) => location.x! >= from && location.x! <= to
@@ -245,6 +254,29 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     return this.material(game, MaterialType.CharacterCard).location(LocationType.MasterMusician)
   }
 
+  /** The musicians the player can craft for: their partners and those of the Master Luthier */
+  musicians(game: Game) {
+    return this.material(game, MaterialType.CharacterCard).location(
+      (location) => location.type === LocationType.MasterMusician || (location.type === LocationType.PartnerMusicians && location.player === me)
+    )
+  }
+
+  /** The Prestige of some musicians, outlined at the top right of their cards */
+  prestigeMarks(musicians: Material<PlayerColor, MaterialType, LocationType>): Loc[] {
+    return musicians.getIndexes().map((parent) => ({ type: LocationType.TutorialCardMark, parent, id: CardMark.Prestige }))
+  }
+
+  /** The slots of the Noble n°1, from top to bottom */
+  nobleSlots(game: Game): Loc[] {
+    const parent = this.card(game, 1).getIndex()
+    return Array.from({ length: countSlots(1) }, (_, id) => ({ type: LocationType.MusicianSlot, parent, id }))
+  }
+
+  /** The wood, the Noble and its lowest slot, where the violin goes */
+  craftingOnNoble(game: Game) {
+    return { materials: [this.woods(game), this.card(game, 1)], locations: [this.nobleSlot(game)], ...ON_RIGHT }
+  }
+
   masterCosts(): Loc[] {
     return [1, 2, 3, 4].map((id) => ({ type: LocationType.MasterMusician, id }))
   }
@@ -393,7 +425,7 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       popup: { text: text('affiliation'), ...TOP },
       focus: (game) => {
         const hand = this.cards(game, LocationType.PlayerHand)
-        return { materials: [hand], locations: hand.getIndexes().map((parent) => ({ type: LocationType.TutorialCardMark, parent })), ...ON_HAND }
+        return { materials: [hand], locations: hand.getIndexes().map((parent) => ({ type: LocationType.TutorialCardMark, parent, id: CardMark.Affiliation })), ...ON_HAND }
       }
     },
     {
@@ -447,23 +479,54 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: (game) => ({ materials: [this.notes(game).location(beats(2)), this.tokens(game, LocationType.Reserve)], locations: [mark(TutorialMark.Studies)], ...ON_LEFT }),
       move: { filter: isCustom(CustomMoveType.Resolve) }
     },
+    // Crafting told one thing at a time (Romain, 18/12/2026): what it does, the Prestige of the musicians, the time it needs,
+    // the musicians of the Master Luthier and the partners, their slots; the action is then resolved on its own, and the player
+    // only crafts the violin
     {
-      popup: { text: text('crafting'), ...TOP },
-      focus: (game) => ({ materials: [this.notes(game).location(beats(3)), this.woods(game), this.partners(game)], ...ON_MIDDLE }),
-      move: { filter: isCustom(CustomMoveType.Resolve) }
+      popup: { text: text('crafting'), ...RIGHT },
+      focus: (game) => ({ materials: [this.notes(game).location(beats(3))], ...ON_LEFT })
     },
     {
-      popup: { text: text('crafting-slot'), ...LEFT },
-      focus: (game) => ({ materials: [this.woods(game), this.card(game, 1)], locations: [this.nobleSlot(game)], ...ON_RIGHT }),
-      move: { filter: (move, game) => this.isCraftingOnNoble(move, game) }
+      // Zoomed in on the 5 cards, the popup right next to them (Romain, 18/12/2026)
+      popup: { text: text('crafting-prestige'), position: { x: -2, y: 3.5 }, ...width },
+      focus: (game) => ({ materials: [this.musicians(game)], locations: this.prestigeMarks(this.musicians(game)), margin: { top: 0.5, bottom: 0.5, left: 20, right: 1 } })
     },
     {
-      popup: { text: text('violin'), ...LEFT },
-      focus: (game) => ({ materials: [this.card(game, 1), this.violins(game)], ...ON_RIGHT })
+      // Below: the note on the board, the Noble on its right and the Master Luthier board above them stay in sight
+      popup: { text: text('crafting-time'), ...BELOW },
+      focus: (game) => {
+        const musicians = this.musicians(game).id((id) => getPrestige(id as number) === 1)
+        return { materials: [this.notes(game).location(beats(3)), musicians], locations: this.prestigeMarks(musicians), ...ON_TOP }
+      }
     },
     {
       popup: { text: text('master-luthier'), ...BELOW },
       focus: (game) => ({ materials: [this.masterMusicians(game)], locations: this.masterCosts(), ...ON_TOP })
+    },
+    {
+      popup: { text: text('crafting-partners'), ...NEXT_TO_PARTNER },
+      focus: (game) => ({ materials: [this.partners(game)], ...ON_RIGHT })
+    },
+    {
+      popup: { text: text('crafting-slots'), ...NEXT_TO_PARTNER },
+      focus: (game) => ({ materials: [this.card(game, 1)], locations: this.nobleSlots(game), ...ON_RIGHT })
+    },
+    { focus: (game) => this.craftingOnNoble(game), move: { filter: isCustom(CustomMoveType.Resolve), auto: true } },
+    {
+      popup: { text: text('crafting-slot'), ...OVER_SHEET_MUSIC },
+      focus: (game) => this.craftingOnNoble(game),
+      // The bonus of the slot waits for the next popup, which tells it (Romain, 18/12/2026)
+      move: { filter: (move, game) => this.isCraftingOnNoble(move, game), interrupt: (move) => isGainingDucat(move) }
+    },
+    // Closing the popup gains the ducat (a step with a move, for the framework to play the interrupted moves)
+    {
+      popup: { text: text('violin'), ...OVER_SHEET_MUSIC },
+      focus: (game) => ({
+        materials: [this.card(game, 1), this.violins(game), this.tokens(game, LocationType.Ducats)],
+        locations: [mark(TutorialMark.Ducats)],
+        ...ON_RIGHT
+      }),
+      move: {}
     },
 
     // ---------------------------------------------------------------- Wood again, Relation, Restoration
