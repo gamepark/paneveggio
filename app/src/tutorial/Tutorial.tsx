@@ -326,9 +326,9 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
   }
 
   /** An action of the sheet music, its notes focused (and what it changes): the player resolves it with its button */
-  resolve(key: string, from: number, to = from, marks: TutorialMark[] = []): Step {
+  resolve(key: string, from: number, to = from, marks: TutorialMark[] = [], place: Partial<typeof RIGHT> = RIGHT): Step {
     return {
-      popup: { text: text(key), ...RIGHT },
+      popup: { text: text(key), ...place },
       focus: (game) => ({ materials: [this.notes(game).location(beats(from, to))], locations: marks.map((id) => mark(id)), ...ON_LEFT }),
       move: { filter: isCustom(CustomMoveType.Resolve) }
     }
@@ -530,7 +530,8 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     },
 
     // ---------------------------------------------------------------- Wood again, Relation, Restoration
-    this.resolve('wood-again', 4, 4, [TutorialMark.Ducats, TutorialMark.WoodStock]),
+    // Higher than RIGHT, the Resolve button on the note and its label in sight (Romain, 18/12/2026)
+    this.resolve('wood-again', 4, 4, [TutorialMark.Ducats, TutorialMark.WoodStock], { position: { x: 48, y: -24 }, size: RIGHT.size }),
     {
       // The popup at the top: the partner musician whose Relation effect can be used stays in sight, lit (Ludo, 11/12/2026)
       popup: { text: text('relation'), ...TOP },
@@ -538,12 +539,17 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       move: { filter: isCustom(CustomMoveType.Resolve) }
     },
     {
-      popup: { text: text('draw'), ...UNDER_HEADER },
+      // The Noble and its violin, whose Relation effect needs a ducat, and the empty Ducats area (Romain, 18/12/2026)
+      // 3 em higher than UNDER_HEADER: the title of the Noble stays in sight (Romain, 18/12/2026)
+      popup: { text: text('draw'), ...UNDER_HEADER, position: { y: UNDER_HEADER.position.y - 3 } },
+      focus: (game) => ({ materials: [this.card(game, 1), this.violins(game)], locations: [mark(TutorialMark.Ducats)], ...ON_MIDDLE }),
       move: { filter: isCustom(CustomMoveType.DrawCards) }
     },
     {
-      popup: { text: text('contacts'), ...BELOW },
-      focus: (game) => ({ materials: [this.contacts(game)], ...ON_TOP }),
+      // 25 em to the right of BELOW and 5 em higher (Romain, 18/12/2026)
+      popup: { text: text('contacts'), ...BELOW, position: { x: 25, y: BELOW.position.y - 5 } },
+      // The deck, on the left of the Contacts, lit with them: the popup tells about both
+      focus: (game) => ({ materials: [this.material(game, MaterialType.CharacterCard).location(LocationType.Deck), this.contacts(game)], ...ON_TOP }),
       move: { filter: this.isCard(9, LocationType.PlayerHand) }
     },
     {

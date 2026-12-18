@@ -126,12 +126,15 @@ Action **Relation** <relation/> : piochez autant de cartes que le temps de l’a
 Cliquez sur **Résoudre** [icône ✓].
 (zone éclairée : la note Relation ; le joueur résout l'action)
 
-Ici, piochez plutôt que d’utiliser un effet Relation <relation/> : cliquez sur **Piochez 1 carte** dans le bandeau.
-Vous choisirez ensuite où piocher : dans la pioche, dans vos Contacts, ou en échangeant une carte de votre main avec un Contact adverse.
-(le joueur choisit de piocher)
+Vous avez un violon sur ce **Noble**, donc vous pourriez utiliser son action Relation <relation/> : acheter 1 bois de qualité 1.
+Cependant, vous n’avez pas de ducat <ducat/>. À la place, choisissez de **piocher des cartes**.
+(zones éclairées : le Noble, son violon et la zone Ducats vide ; le joueur choisit de piocher)
 
-Vous pouvez maintenant piocher dans vos **Contacts**.
-Pour ce tutoriel, prenez **Tessarini** : cliquez sur **Prendre** [icône main] sur sa carte.
+Vous pouvez au choix :
+- piocher la première carte de la **pioche**, au hasard ;
+- piocher l’un de vos 4 **Contacts** ;
+- échanger une carte de votre main contre l’un des 4 Contacts d’un adversaire.
+Prenez **Tessarini** dans vos Contacts.
 (zone éclairée : les Contacts ; le joueur prend Tessarini)
 
 Action **Restauration** <restoration/> : ajoutez des jetons Lutherie <lutherie/> sur n’importe quels violons, même ceux des adversaires (qualité 4 au plus). Les violons restaurés durent plus longtemps.
