@@ -137,11 +137,16 @@ Vous pouvez au choix :
 Prenez **Tessarini** dans vos Contacts.
 (zone éclairée : les Contacts ; le joueur prend Tessarini)
 
-Action **Restauration** <restoration/> : ajoutez des jetons Lutherie <lutherie/> sur n’importe quels violons, même ceux des adversaires (qualité 4 au plus). Les violons restaurés durent plus longtemps.
-Cliquez sur **Résoudre** [icône ✓].
+L’action **Restauration** <restoration/> vous permet d’ajouter vos jetons Lutherie <lutherie/> sur des violons (1 jeton par temps de l’action). Résolvez-la.
 (bulle en haut ; zones éclairées : la note Restauration, le Noble et le violon ; le joueur résout l'action)
 
-Cliquez sur **Restaurer** sur votre violon pour y ajouter un jeton : sa qualité passe à 4.
+Vous pouvez restaurer vos violons, mais aussi des violons **d’autres joueurs**, tant que le bois d’un violon ne dépasse pas la **qualité 4** (4 jetons).
+(zones éclairées : le Noble, son violon et ses jetons)
+
+Restaurer un violon d’un autre joueur vous permettra de gagner un ducat <ducat/> ou une étude <studies/>, mais vous permet aussi de **confectionner des violons pour ce musicien**. En contrepartie, vous améliorez la longévité du violon de l’adversaire…
+(zones éclairées : le Noble, son violon et ses jetons)
+
+Restaurez votre violon pour passer sa **qualité à 4**.
 (zone éclairée : le Noble et le violon ; le joueur restaure le violon)
 
 Votre partition est jouée. La suite de votre **Atelier** est imprimée en bas de votre plateau : suivez-la de gauche à droite.

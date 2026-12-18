@@ -557,8 +557,18 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: (game) => ({ materials: [this.notes(game).location(beats(6)), this.card(game, 1), this.violins(game)], ...ON_MIDDLE }),
       move: { filter: isCustom(CustomMoveType.Resolve) }
     },
+    // Restoration told one thing at a time (Romain, 18/12/2026): the violins it can restore, what restoring an opponent's
+    // violin gives, then the player restores theirs
     {
-      popup: { text: text('restore'), ...LEFT },
+      popup: { text: text('restoration-any'), ...NEXT_TO_PARTNER },
+      focus: (game) => ({ materials: [this.card(game, 1), this.violins(game), this.tokensOnViolins(game, me)], ...ON_RIGHT })
+    },
+    {
+      popup: { text: text('restoration-opponent'), ...NEXT_TO_PARTNER },
+      focus: (game) => ({ materials: [this.card(game, 1), this.violins(game), this.tokensOnViolins(game, me)], ...ON_RIGHT })
+    },
+    {
+      popup: { text: text('restore'), ...NEXT_TO_PARTNER },
       focus: (game) => ({ materials: [this.card(game, 1), this.violins(game)], ...ON_RIGHT }),
       move: { filter: (move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.OnViolin }
     },
