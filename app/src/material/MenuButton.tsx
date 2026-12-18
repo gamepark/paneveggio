@@ -134,7 +134,8 @@ const button = css`
     text-shadow: 0 0.05em 0.05em rgba(0, 0, 0, 0.8);
   }
 
-  /* The label: out of the way of the pointer while hidden, and well above the table once shown, over the next cards. */
+  /* The label: out of the way of the pointer while hidden, and well above the table once shown, over the next cards. Once shown,
+     it is part of the button: a click on it plays the button (it is in the button element). */
   > span {
     transform: translate(var(--label-x, 100%), -50%) translateZ(var(--label-z, 10em));
     padding: 0.2em 0.6em;
@@ -155,6 +156,10 @@ const button = css`
   &:focus-visible > span {
     opacity: 1;
   }
+
+  &:hover > span {
+    pointer-events: auto;
+  }
 `
 
 const visibleLabel = css`
@@ -162,6 +167,7 @@ const visibleLabel = css`
     /* Behind the disc, which it goes under a little. */
     --label-z: -0.1em;
     opacity: 1;
+    pointer-events: auto;
   }
 `
 
