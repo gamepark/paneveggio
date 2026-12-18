@@ -51,6 +51,11 @@ describe('Tutorial', () => {
         play(local(LocalMoveType.SetTutorialStep, game.tutorial!.step + 1))
         continue
       }
+      // Moves interrupted for a popup to tell them: they are played when the player closes it
+      if (game.tutorial!.interrupt?.length) {
+        play(local(LocalMoveType.CloseTutorialPopup))
+        continue
+      }
       const player = step.move.player ?? me
       const moves = rules.getLegalMoves(player).filter((move) => move.kind !== MoveKind.LocalMove)
       expect(moves.length, `step ${game.tutorial!.step} lets nothing through (rule ${RuleId[game.rule!.id]})`).toBeGreaterThan(0)

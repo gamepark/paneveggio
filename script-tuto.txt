@@ -39,7 +39,7 @@ En bas, votre **main** : des cartes à défausser pour renforcer vos actions, ou
 À ce tour, choisissez **Atelier**.
 (la main du joueur descend pour dégager l'aide imprimée en bas du plateau ; lignes éclairées : Atelier et Conservation ; le joueur choisit Atelier)
 
-Votre Atelier joue votre **partition**. Elle compte **7 temps**, lus de gauche à droite.
+Une séquence Atelier joue les actions de votre **Partition**. Elle compte **7 temps**, lus de gauche à droite.
 (zone éclairée : la partition ; les temps numérotés de 1 à 7 au-dessus, avec une flèche de gauche à droite)
 
 Chaque ligne est une action :
@@ -51,31 +51,37 @@ Chaque ligne est une action :
 La ligne d’une note indique l’action jouée à son temps.
 (zones éclairées : la partition, ses 5 lignes d'action, leurs icônes et le résumé de leurs effets)
 
-Des notes qui se suivent sur la même ligne forment une seule action plus forte : votre première action est donc **Bois** <wood/>, de **2 temps**.
+Des notes qui se suivent sur la même ligne forment une seule action plus forte : votre première action est donc **Bois** <wood/> en **2 temps**.
 (zone éclairée : les colonnes des temps 1 et 2, avec leurs 2 notes Bois)
 
-Action Bois <wood/> : payez 1 ducat <ducat/> pour ajouter un bois à votre **stock de bois**. Sa qualité est égale au temps de l’action (4 au maximum).
-Vous commencez avec 1 ducat <ducat/>, dans votre zone **Ducats**. Ne résolvez pas l’action tout de suite : vous allez d’abord la renforcer.
-(zones éclairées : les 2 notes Bois, la zone Ducats et son ducat, et le stock de bois)
+Chaque carte est **affiliée** à une action : son icône est en haut à gauche de la carte.
+Dans votre main, les cartes **n°4** et **n°15** sont affiliées à l’action **Bois** <wood/>, la carte n°64 à l’action Restauration <restoration/>.
+(zoom sur la main ; zones éclairées : les 3 cartes de la main et leur icône d'affiliation, en haut à gauche ; bulle en haut)
 
-À tout moment de la partie, s’il vous manque un ducat <ducat/> ou une étude <studies/>, vous pourrez cliquer sur le bouton de la zone d’aide du **Maître Luthier** : vous recevez 1 ducat <ducat/> ou 1 étude <studies/>, mais l’un de vos jetons y reste bloqué jusqu’à la fin de la partie (−1 PP <pp/>).
-Pour l’instant, vous avez votre ducat <ducat/> : inutile de demander de l’aide.
-(zone éclairée : la zone d'aide du plateau du Maître Luthier)
+Avant de résoudre une action, vous pouvez **défausser des cartes** de votre main affiliées à cette action : chacune ajoute 1 temps à l’action.
+Défaussez votre **Noble** pour améliorer votre action Bois <wood/>.
+(zone éclairée : la carte n°4 et les 2 notes Bois ; le bouton poubelle de la carte brille ; le joueur défausse la carte, son action Bois passe à 3 temps)
 
-Avant de résoudre une action, vous pouvez **défausser des cartes** de votre main affiliées à la même action : chacune ajoute 1 temps à l’action.
-Défaussez la carte **n°4** (affiliée Bois <wood/>) : cliquez sur la **poubelle** [icône poubelle] au-dessus de la carte. Votre action Bois <wood/> passe à 3 temps.
-(zone éclairée : la carte n°4 et les 2 notes Bois ; le bouton poubelle de la carte brille ; le joueur défausse la carte)
+L’action Bois <wood/> vous permet d’**acheter du bois**, en vue de confectionner plus tard un violon.
+(zones éclairées : les 2 notes Bois et le stock de bois)
 
-Vos 14 **jetons Lutherie** <lutherie/> sont vos ressources. Ceux que vous n’utilisez pas attendent dans votre **réserve**.
-Cliquez sur **Résoudre** [icône ✓] : votre ducat <ducat/> y retourne, et votre bois de qualité 3 en sort.
-(zones éclairées : les notes Bois, la zone Ducats, la réserve et le stock de bois ; le joueur résout l'action)
+Vous avez 2 types de jetons :
+- à gauche, 12 **jetons Violon** <violin/> ;
+- à droite, 13 **jetons Lutherie** <lutherie/>.
+(zone éclairée : les jetons Violon et Lutherie de la réserve, à gauche du plateau)
 
-Votre bois est dans votre stock : 1 jeton Violon <violin/> et 2 jetons Lutherie <lutherie/>, soit une **qualité de 3**.
-(zone éclairée : le stock de bois et son bois)
+Les jetons Lutherie <lutherie/> ont plusieurs usages. Par exemple, vous commencez la partie avec 1 **ducat** <ducat/>, représenté par ce jeton Lutherie placé dans votre zone **Ducats**.
+(zone éclairée : la zone Ducats et son jeton)
 
-Un bois est une **pile** : à sa base, 1 jeton Violon <violin/> donne la **qualité 1** ; chaque jeton Lutherie <lutherie/> posé dessus ajoute 1 qualité.
-La qualité maximale est **4** : 1 jeton Violon <violin/> et 3 jetons Lutherie <lutherie/>.
-(zone éclairée : le stock de bois et son bois)
+Pour acheter du bois, vous devez payer 1 ducat <ducat/> pour obtenir 1 bois.
+Résolvez l’action : cliquez sur **Résoudre** [icône ✓].
+(zones éclairées : les notes Bois, la zone Ducats et son ducat, les jetons Violon et le stock de bois ; le joueur résout l'action : son ducat retourne dans la réserve, un jeton Violon arrive dans le stock, et la suite est interrompue avant les jetons Lutherie)
+
+Le bois est toujours représenté par un **jeton Violon** <violin/>. Ensuite, on ajoute dessus des jetons Lutherie <lutherie/> pour marquer la **qualité** du bois.
+(zone éclairée : le stock de bois et son jeton Violon ; à la fermeture de la bulle, 2 jetons Lutherie se posent dessus)
+
+Ici, vous faites une action Bois <wood/> de 3 temps : vous obtenez un bois de **qualité 3**, vous ajoutez donc 2 jetons Lutherie <lutherie/> sur votre jeton Violon <violin/>.
+(zone éclairée : le stock de bois, son jeton Violon et ses 2 jetons Lutherie)
 
 La qualité ne change pas le Prestige du violon : il vaut toujours celui de son musicien.
 Mais un violon **s’use** à chaque fin d’Atelier : plus son bois est de qualité, plus il dure longtemps sur son musicien.
@@ -134,7 +140,7 @@ Votre partition est jouée. La suite de votre **Atelier** est imprimée en bas d
 - vieillissement du bois.
 (la main descend ; toute la ligne Atelier imprimée en bas du plateau est éclairée ; bulle à droite du plateau)
 
-**Effet de fin de tour** : activez l’effet ‖ d’**un seul** musicien qui porte l’un de vos violons.
+**Effet de fin de tour** : activez l’effet ‖ d’**un seul** musicien qui porte l’un de vos violons <violin/>.
 Votre Noble n’a pas d’effet de fin de tour : rien à faire ici.
 (case « Effet de fin de tour » éclairée, avec le Noble)
 
@@ -146,20 +152,20 @@ Les cartes défaussées ce tour-ci sont réparties sur vos piles de Contacts : v
 Placez la carte n°4 sur la pile de votre choix.
 (case « Répartition des défausses » éclairée, avec la carte n°4, les Contacts, le Noble et son violon, et le stock de bois, pour voir le violon s'user puis le bois vieillir : dans le tutoriel, ces jetons bougent lentement ; le joueur la pose, puis la fin de son tour se valide toute seule)
 
-Dès la carte posée, votre violon **s’est usé** : son jeton Lutherie du dessus est revenu dans votre réserve. Un violon sans jeton Lutherie se casse.
+Dès la carte posée, votre violon **s’est usé** : son jeton Lutherie <lutherie/> du dessus est revenu dans votre réserve. Un violon sans jeton Lutherie <lutherie/> se casse.
 (case « Usure des violons » éclairée, avec le Noble et son violon)
 
-Puis le bois de votre stock **a vieilli** : un jeton Lutherie de votre réserve (ici, celui de votre violon) s’est posé dessus, +1 qualité.
+Puis le bois de votre stock **a vieilli** : un jeton Lutherie <lutherie/> de votre réserve (ici, celui de votre violon) s’est posé dessus, +1 qualité.
 (case « Vieillissement du bois » éclairée, avec le stock de bois)
 
-C'est maintenant au tour de **Lionel**.
+C’est maintenant au tour de **Lionel**.
 À tout moment, cliquez sur son **panneau de joueur**, à gauche, pour voir son plateau ; cliquez sur le vôtre pour revenir au vôtre.
 (vue sur la table du joueur ; bulle à côté des panneaux ; le panneau de Lionel brille)
 
 Voici le plateau de Lionel. Il choisit un **Atelier** : suivez ses actions.
 (vue sur la table de Lionel ; lignes éclairées : Atelier ; Lionel choisit Atelier)
 
-Sa première action est **Relation** <relation/>, de 1 temps. Lionel l'**ignore** : vous pouvez toujours ignorer une action.
+Sa première action est **Relation** <relation/>, de 1 temps. Lionel l’**ignore** : vous pouvez toujours ignorer une action.
 (zone éclairée : la note Relation du temps 1 de Lionel ; Lionel ignore l'action)
 
 Action **Bois** <wood/>, de 1 temps : Lionel défausse la carte **n°3**, affiliée Bois <wood/>, pour la renforcer à 2 temps.
@@ -171,7 +177,7 @@ Il paie son ducat <ducat/> et reçoit un bois de **qualité 2**.
 Action **Étude** <study/>, de 2 temps : il place 2 jetons Lutherie <lutherie/> dans sa zone Études <studies/>.
 (zones éclairées : les notes Étude des temps 3 et 4 et sa zone Études ; Lionel résout l'action)
 
-Action **Confection** <crafting/>, de 1 temps : il confectionne un violon pour son **Maître de Chapelle** n°16, de Prestige 1, sur l'emplacement du bas : bonus 1 ducat <ducat/>.
+Action **Confection** <crafting/>, de 1 temps : il confectionne un violon pour son **Maître de Chapelle** n°16, de Prestige 1, sur l’emplacement du bas : bonus 1 ducat <ducat/>.
 (zones éclairées : la note Confection, son bois et le Maître de Chapelle ; Lionel résout l'action, puis pose son bois sur l'emplacement du bas)
 
 Action **Relation** <relation/>, de 1 temps : cette fois, il pioche 1 carte. Il prend **Bach** (n°25) dans ses Contacts.
@@ -188,10 +194,10 @@ Grâce à ce jeton, Lionel pourra désormais confectionner des violons pour votr
 *À présent, on retourne au plateau de Lionel.*
 (mêmes zones éclairées)
 
-Fin de l'Atelier de Lionel : sa pile de Contacts vide est complétée depuis la pioche, puis il pose la carte n°3, défaussée ce tour-ci, sur la pile de son choix.
+Fin de l’Atelier de Lionel : sa pile de Contacts vide est complétée depuis la pioche, puis il pose la carte n°3, défaussée ce tour-ci, sur la pile de son choix.
 (vue sur la table de Lionel ; zones éclairées : ses Contacts et la carte n°3 ; Lionel valide, puis pose la carte n°3 sur une pile)
 
-Enfin, son violon **s'use** : il repasse en qualité 1.
+Enfin, son violon **s’use** : il repasse en qualité 1.
 (zones éclairées : le Maître de Chapelle et le violon de Lionel ; Lionel valide, fin de son tour)
 
 À vous. Cette fois, choisissez **Conservation**.
@@ -205,7 +211,7 @@ Chaque jeton qui vous revient devient, au choix, un ducat <ducat/> ou une étude
 Prenez un ducat <ducat/>, puis une étude <studies/>.
 (la main descend ; zones éclairées : les jetons qui reviennent, les zones Ducats et Études, la case « Patrimoine » ; le joueur en met un en Ducats, puis un en Études)
 
-Vous pouvez maintenant former des apprentis : 3 actions consécutives de votre partition doivent respecter leur enchaînement. L’apprenti **n°15** demande Confection , Bois , Relation : c’est le cas.
+Vous pouvez maintenant former des apprentis : 3 actions consécutives de votre partition doivent respecter leur enchaînement. L’apprenti **n°15** demande Confection <crafting/>, Bois <wood/>, Relation <relation/> : c’est le cas.
 Attention : vous ne pouvez **jamais avoir plus de 6 apprentis** posés.
 Posez-le.
 (la main descend un peu ; zones éclairées : l'apprenti n°15, les notes des temps 4 à 6 et la case « Formation ou reprise des apprentis » ; le joueur le pose)
@@ -214,13 +220,13 @@ Vous pourriez aussi poser des **musiciens** dont vous respectez les prérequis, 
 Terminez votre Conservation.
 (la main descend ; zones éclairées : les musiciens Partenaires et la case « Partenariat ou reprise des musiciens » ; le joueur termine ; fin de son tour)
 
-Au tour de **Lionel**. Il reçoit d'abord le jeton Lutherie <lutherie/> qui était sur votre violon : il en fait un ducat <ducat/>.
+Au tour de **Lionel**. Il reçoit d’abord le jeton Lutherie <lutherie/> qui était sur votre violon : il en fait un ducat <ducat/>.
 (vue sur la table de Lionel ; zones éclairées : ses jetons qui reviennent et sa zone Ducats ; Lionel place le jeton en Ducats)
 
-Il choisit une **Conservation** : son violon, de qualité 1, se casserait à sa prochaine usure. Il le met à l'abri en **Patrimoine**.
+Il choisit une **Conservation** : son violon, de qualité 1, se casserait à sa prochaine usure. Il le met à l’abri en **Patrimoine**.
 (lignes éclairées : Conservation ; zones éclairées : le Maître de Chapelle et le violon de Lionel ; Lionel choisit Conservation, son violon passe en Patrimoine)
 
-Lionel ne forme pas d'apprenti et ne pose pas de musicien : il garde ses cartes en main et termine sa Conservation.
+Lionel ne forme pas d’apprenti et ne pose pas de musicien : il garde ses cartes en main et termine sa Conservation.
 (zones éclairées : son Patrimoine et sa main ; Lionel termine, fin de son tour ; retour sur la table du joueur, au début de son 3e tour)
 
 C’est à nouveau votre tour.
@@ -237,6 +243,9 @@ Par exemple, votre Étude <study/> passe au 4e temps, et votre Confection <craft
 
 Enfin, pour 1 étude <studies/>, vous pouvez également **décaler toutes les notes** d’un temps : vers la droite (souligné en jaune), la dernière revient en premier ; vers la gauche (souligné en bleu), la première passe en dernier.
 (exemple dessiné, encadré et lumineux : une rangée de flèches dorées vers la droite sur le haut de la partition, et au-dessus une rangée de flèches bleues en pointillés vers la gauche)
+
+À tout moment de la partie, s’il vous manque un ducat <ducat/> ou une étude <studies/>, vous pourrez cliquer sur le bouton de la zone d’aide du **Maître Luthier** : vous recevez 1 ducat <ducat/> ou 1 étude <studies/>, mais l’un de vos jetons y reste bloqué jusqu’à la fin de la partie (−1 PP <pp/>).
+(zone éclairée : la zone d'aide du plateau du Maître Luthier)
 
 Quand un joueur a confectionné ses 12 violons, on termine le tour de table, puis chacun a une dernière chance de modifier sa partition et de former des apprentis.
 

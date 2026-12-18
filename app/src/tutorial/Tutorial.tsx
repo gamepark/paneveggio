@@ -6,7 +6,7 @@ import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { MaterialTutorial, TutorialStep } from '@gamepark/react-game'
-import { isCustomMoveType, isMoveItemType, Location, MaterialGame, MaterialMove } from '@gamepark/rules-api'
+import { isCustomMoveType, isMoveItemType, isMoveItemTypeAtOnce, Location, MaterialGame, MaterialMove } from '@gamepark/rules-api'
 import { GameText } from '../material/GameText'
 import { handLoweredSteps, panelShiningSteps, TutorialMark } from './TutorialMark'
 import { lionel, me, TutorialSetup } from './TutorialSetup'
@@ -47,6 +47,12 @@ const BELOW = { position: { y: 26 }, size: { width: 90 } }
 /** Something at the bottom of the table (the hand): the popup above it */
 const ON_BOTTOM = { margin: { top: 24, bottom: 2, left: 4, right: 4 } }
 /** The hand, zoomed in for its cards to be read (their affiliation icon), the popup at the top of the screen (TOP) */
+/**
+ * Something on the board of the player, zoomed in, the popup right next to it (Romain, 18/12/2026): a small thing (some
+ * tokens, the wood stock) stays at the largest zoom, on the left of the screen, its popup closer to the centre (x)
+ */
+const ZOOMED = { margin: { top: 3, bottom: 3, left: 3, right: 24 } }
+const nextTo = (x = 30, y = 0) => ({ position: { x, y }, size: { width: 50 } })
 const ON_HAND = { margin: { top: 9, bottom: 1, left: 4, right: 4 } }
 /** Something across the player area (a note and the partners): the popup at the top of the screen */
 const ON_MIDDLE = { margin: { top: 26, bottom: 2, left: 4, right: 4 } }
@@ -69,6 +75,10 @@ const AREA_WIDTH = { size: { width: 60 } }
 
 const isCustom = (type: CustomMoveType, data?: unknown) => (move: Move) =>
   isCustomMoveType(type)(move) && (data === undefined || move.data === data)
+
+/** Lutherie tokens put on a Violin token: the quality of a wood or a violin */
+const isOnViolin = (move: Move) =>
+  (isMoveItemType(MaterialType.LutherieToken)(move) || isMoveItemTypeAtOnce(MaterialType.LutherieToken)(move)) && move.location.type === LocationType.OnViolin
 
 /** The beats of the sheet music of the player (x from 0 to 6): Wood, Wood, Study, Crafting, Wood, Relation, Restoration */
 const beats = (from: number, to = from) => (location: { x?: number }) => location.x! >= from && location.x! <= to
@@ -186,6 +196,11 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
 
   tokens(game: Game, type: LocationType, player = me) {
     return this.material(game, MaterialType.LutherieToken).location(type).player(player)
+  }
+
+  /** The Violin tokens of a player not used yet, next to their board */
+  violinReserve(game: Game, player = me) {
+    return this.material(game, MaterialType.ViolinToken).location(LocationType.Reserve).player(player)
   }
 
   woods(game: Game, player = me) {
@@ -386,39 +401,44 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       focus: (game) => ({ materials: [this.card(game, 4), this.notes(game).location(beats(0, 1))], ...ON_LEFT }),
       move: { filter: this.isCard(4, LocationType.TurnDiscard) }
     },
+    // The Wood action told one thing at a time (Romain, 18/12/2026): what it is for, the 2 kinds of tokens, the ducat that is
+    // a Lutherie token, the purchase; the resolution stops before the Lutherie tokens go on the wood, told by their own popup
     {
-      popup: { text: text('wood-effect'), ...RIGHT },
-      focus: (game) => ({
-        materials: [this.notes(game).location(beats(0, 1)), this.tokens(game, LocationType.Ducats)],
-        locations: [mark(TutorialMark.Ducats), mark(TutorialMark.WoodStock)],
-        ...ON_LEFT
-      })
-    },
-    // The help of the Master Luthier, told at the first purchase: the first time a ducat is spent (Ludo, 11/12/2026)
-    {
-      popup: { text: text('help-area'), ...BELOW },
-      focus: () => ({ locations: [{ type: LocationType.TutorialMasterMark }], ...ON_TOP })
+      popup: { text: text('wood-effect'), ...nextTo() },
+      focus: (game) => ({ materials: [this.notes(game).location(beats(0, 1))], locations: [mark(TutorialMark.WoodStock)], ...ZOOMED })
     },
     {
-      popup: { text: text('resolve-wood'), ...RIGHT },
+      popup: { text: text('tokens'), ...nextTo(-8) },
+      focus: (game) => ({ materials: [this.violinReserve(game), this.tokens(game, LocationType.Reserve)], ...ZOOMED })
+    },
+    {
+      popup: { text: text('ducats'), ...nextTo() },
+      focus: (game) => ({ materials: [this.tokens(game, LocationType.Ducats)], locations: [mark(TutorialMark.Ducats)], ...ZOOMED })
+    },
+    {
+      // Above the Resolve button on the notes and its label
+      popup: { text: text('resolve-wood'), ...nextTo(36, -18) },
       focus: (game) => ({
-        materials: [this.notes(game).location(beats(0, 1)), this.tokens(game, LocationType.Reserve)],
+        materials: [this.notes(game).location(beats(0, 1)), this.tokens(game, LocationType.Ducats), this.violinReserve(game)],
         locations: [mark(TutorialMark.Ducats), mark(TutorialMark.WoodStock)],
-        ...ON_LEFT
+        ...ZOOMED
       }),
-      move: { filter: isCustom(CustomMoveType.Resolve) }
+      move: { filter: isCustom(CustomMoveType.Resolve), interrupt: (move) => isOnViolin(move) }
+    },
+    // The Lutherie tokens wait on the reserve while the popup is open: closing it puts them on the wood (a step with a move,
+    // for the framework to play the interrupted moves when its popup is closed)
+    {
+      popup: { text: text('wood-stock'), ...nextTo(16) },
+      focus: (game) => ({ materials: [this.woods(game)], locations: [mark(TutorialMark.WoodStock)], ...ZOOMED }),
+      move: {}
     },
     {
-      popup: { text: text('wood-stock'), ...RIGHT },
-      focus: (game) => ({ materials: [this.woods(game)], locations: [mark(TutorialMark.WoodStock)], ...ON_LEFT })
+      popup: { text: text('wood-quality'), ...nextTo(16) },
+      focus: (game) => ({ materials: [this.woods(game), this.tokensOnWoods(game, me)], locations: [mark(TutorialMark.WoodStock)], ...ZOOMED })
     },
     {
-      popup: { text: text('wood-quality'), ...RIGHT },
-      focus: (game) => ({ materials: [this.woods(game)], locations: [mark(TutorialMark.WoodStock)], ...ON_LEFT })
-    },
-    {
-      popup: { text: text('wood-durability'), ...RIGHT },
-      focus: (game) => ({ materials: [this.woods(game)], locations: [mark(TutorialMark.WoodStock)], ...ON_LEFT })
+      popup: { text: text('wood-durability'), ...nextTo(16) },
+      focus: (game) => ({ materials: [this.woods(game)], locations: [mark(TutorialMark.WoodStock)], ...ZOOMED })
     },
 
     // ---------------------------------------------------------------- Study, Crafting
@@ -676,6 +696,11 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     this.onSheetMusic('change-move', [mark(TutorialMark.NoteUpDown, { x: studyBeat, y: studyLine })], [studyBeat, studyBeat]),
     this.onSheetMusic('change-swap', [mark(TutorialMark.NoteSwap, { x: studyBeat, y: studyLine, z: craftingLine })], [studyBeat, studyBeat + 1]),
     this.onSheetMusic('change-shift', [mark(TutorialMark.SheetMusic), mark(TutorialMark.NotesShift)]),
+    // The help of the Master Luthier, for a ducat or a study missing, after the studies are spent on the sheet music (Romain, 18/12/2026)
+    {
+      popup: { text: text('help-area'), ...BELOW },
+      focus: () => ({ locations: [{ type: LocationType.TutorialMasterMark }], ...ON_TOP })
+    },
 
     // ---------------------------------------------------------------- the end of the game
     { popup: { text: text('end-of-game'), ...CENTRE } },
