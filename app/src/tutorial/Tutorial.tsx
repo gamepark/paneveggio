@@ -868,7 +868,8 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     this.onSheetMusic('change-shift', [mark(TutorialMark.SheetMusic), mark(TutorialMark.NotesShift)]),
     // The help of the Master Luthier, for a ducat or a study missing, after the studies are spent on the sheet music (Romain, 18/12/2026)
     {
-      popup: { text: text('help-area'), ...BELOW },
+      // 20 em to the left of BELOW and 20 em higher (Romain, 18/12/2026)
+      popup: { text: text('help-area'), ...BELOW, position: { x: -20, y: BELOW.position.y - 20 } },
       focus: () => ({ locations: [{ type: LocationType.TutorialMasterMark }], ...ON_TOP })
     },
 
