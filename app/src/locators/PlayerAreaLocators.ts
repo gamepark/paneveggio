@@ -251,12 +251,15 @@ export class StartingCardsLocator extends DeckLocator<PlayerColor, MaterialType,
 const startingPileSpread = 8 * 0.05
 const startingPilesGap = 0.5
 
-/** The tokens given back by another player, waiting to become ducats or studies (D2): under the frame of the resources. */
+/**
+ * The tokens given back to a player, waiting to become ducats or studies (D2): in the discard area of the player, empty
+ * during a Conservation (Romain, 18/12/2026), spread over the size of a card.
+ */
 export class ReturnedTokensLocator extends PileLocator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
-  positionOnParent = { x: 45, y: 67 }
-  radius = { x: 2, y: 0.3 }
+  coordinates = { x: turnDiscardX, y: musiciansY, z: 1 }
+  radius = { x: 1.5, y: 2.5 }
   /** Not turned: the tokens are cylinders seen with a tilt. */
   maxAngle = 0
 }

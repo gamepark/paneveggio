@@ -220,9 +220,11 @@ Enfin, son violon **s’use** : il repasse en qualité 1.
 À vous. Cette fois, choisissez **Conservation**.
 (la main descend ; ligne éclairée : Conservation, sans les notes des apprentis ; le joueur choisit Conservation)
 
-Votre violon passe en **Patrimoine** : il ne s’use plus et compte toujours pour son Prestige.
-Ses jetons Lutherie <lutherie/> reviennent à leurs propriétaires : 2 pour vous, et 1 pour Lionel.
-(la main descend ; zones éclairées : le Patrimoine, le violon qui y arrive, les jetons qui reviennent et la case « Patrimoine » de la ligne Conservation imprimée)
+Votre violon va passer en **Patrimoine**. D’abord, ses jetons Lutherie <lutherie/> vont revenir à leurs propriétaires : 2 pour vous, et 1 pour Lionel.
+(le choix de la Conservation est interrompu avant le retour des jetons ; zones éclairées : le violon et ses jetons ; à la fermeture de la bulle, les jetons reviennent à leurs propriétaires)
+
+Puis votre violon va passer en **Patrimoine** : il ne s’usera plus et comptera toujours pour son Prestige.
+(zones éclairées : le violon, les jetons revenus et la zone Patrimoine ; à la fermeture de la bulle, le violon passe en Patrimoine)
 
 Chaque jeton qui vous revient devient, au choix, un ducat <ducat/> ou une étude <studies/>.
 Prenez un ducat <ducat/>, puis une étude <studies/>.

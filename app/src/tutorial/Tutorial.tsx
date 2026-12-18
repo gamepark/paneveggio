@@ -72,6 +72,10 @@ const OVER_SHEET_MUSIC = { position: { x: -15, y: -10 }, ...width }
 /** The help of the Workshop printed at the bottom of the board, zoomed in as much as possible, the popup wide and above it (Romain, 18/12/2026) */
 const ON_WORKSHOP_SUMMARY = { margin: { top: 6, bottom: 1, left: 1, right: 1 } }
 const OVER_WORKSHOP_SUMMARY = { position: { y: -20 }, size: { width: 120 } }
+/** At the top middle of the screen: the violin on the Noble and the discard area, where the tokens given back wait, stay in sight (Romain, 18/12/2026) */
+const TOP_MIDDLE = { position: { y: -30 }, ...width }
+/** From the discard area to the Noble, down to the help printed at the bottom of the board, zoomed in under TOP_MIDDLE (Romain, 18/12/2026) */
+const ON_HERITAGE = { margin: { top: 7, bottom: 0.5, left: 0.5, right: 0.5 } }
 /** The partner focused ON_RIGHT, the popup right next to it, on its left (Romain, 18/12/2026) */
 const NEXT_TO_PARTNER = { position: { x: 32, y: 5 }, ...width }
 /** Closer to the partners than LEFT, still clear of them: the token Lionel puts on the violin of the Noble (Romain, 17/12/2026) */
@@ -91,6 +95,10 @@ const isOnViolin = (move: Move) =>
 
 /** A Lutherie token back in the reserve: the top token of a violin, which wears */
 const isWearing = (move: Move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Reserve
+
+/** A Lutherie token going back to its owner, from a violin put in Heritage */
+const isReturningToken = (move: Move) =>
+  (isMoveItemType(MaterialType.LutherieToken)(move) || isMoveItemTypeAtOnce(MaterialType.LutherieToken)(move)) && move.location.type === LocationType.ReturnedTokens
 
 /** A Lutherie token put in the Ducats area: a ducat gained */
 const isGainingDucat = (move: Move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Ducats
@@ -721,24 +729,37 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     lowerHand({
       popup: { text: text('conservation'), ...UNDER_HEADER },
       focus: () => ({ locations: [mark(TutorialMark.ConservationSummary)], ...ON_BOTTOM }),
-      move: { filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation) }
+      // The violin goes to Heritage once chosen: its tokens go back first, then the violin. Each one waits for the popup that
+      // tells what is going to happen, and is played when it is closed (Romain, 18/12/2026)
+      move: { filter: isCustom(CustomMoveType.ChooseSequence, Sequence.Conservation), interrupt: isReturningToken }
     }),
     // Each operation of the Conservation lights its box of the help printed at the bottom of the board, the hand lowered
     // (Ludo, 11/12/2026: "pour la phase conservation il faut que les joueurs voient le plateau joueur").
     lowerHand({
-      popup: { text: text('heritage'), ...FAR_RIGHT },
+      popup: { text: text('heritage-tokens'), ...TOP_MIDDLE },
       focus: (game) => ({
-        materials: [this.heritage(game), this.tokens(game, LocationType.ReturnedTokens)],
-        locations: [mark(TutorialMark.Heritage), mark(TutorialMark.HeritageSummary)],
-        ...ON_LEFT
-      })
+        materials: [this.card(game, 1), this.violins(game), this.tokensOnViolins(game, me)],
+        locations: [{ type: LocationType.TurnDiscard, player: me }, mark(TutorialMark.HeritageSummary)],
+        ...ON_HERITAGE
+      }),
+      move: { interrupt: (move) => isMoveItemType(MaterialType.ViolinToken)(move) && move.location.type === LocationType.Heritage }
     }),
     lowerHand({
-      popup: { text: text('returned-tokens'), ...FAR_RIGHT },
+      popup: { text: text('heritage'), ...TOP_MIDDLE },
+      focus: (game) => ({
+        materials: [this.card(game, 1), this.violins(game), this.tokens(game, LocationType.ReturnedTokens)],
+        locations: [{ type: LocationType.TurnDiscard, player: me }, mark(TutorialMark.Heritage), mark(TutorialMark.HeritageSummary)],
+        ...ON_HERITAGE
+      }),
+      move: {}
+    }),
+    lowerHand({
+      // Zoomed in, the popup above the Ducats and Studies areas (Romain, 18/12/2026)
+      popup: { text: text('returned-tokens'), position: { x: 21, y: -26 }, size: { width: 110 } },
       focus: (game) => ({
         materials: [this.tokens(game, LocationType.ReturnedTokens), this.tokens(game, LocationType.Ducats), this.tokens(game, LocationType.Studies)],
         locations: [mark(TutorialMark.Ducats), mark(TutorialMark.Studies), mark(TutorialMark.HeritageSummary)],
-        ...ON_LEFT
+        margin: { top: 1, bottom: 0.5, left: 0.5, right: 0.5 }
       }),
       move: { filter: (move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Ducats }
     }),

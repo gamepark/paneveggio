@@ -29,6 +29,7 @@ import {
   ActionRestoration,
   CardBack,
   characterImagesEn,
+  Ducat,
   characterImagesFr,
   FirstPlayerCard,
   lutherieImages,
@@ -40,6 +41,7 @@ import {
   soloBoardsFr,
   startingImagesEn,
   startingImagesFr,
+  Study,
   violinImages
 } from '../images/Images'
 import { isMusicianTarget, isOnRightOfTable } from '../locators/CardHover'
@@ -69,6 +71,7 @@ import {
 } from '../locators/TableLayout'
 import { stradivarius } from '@gamepark/paneveggio/logic/Solo'
 import { isFocusAwayFromNotes } from '../tutorial/tutorialFocus'
+import { markArea, TutorialMark } from '../tutorial/TutorialMark'
 
 /**
  * The English images are the default ones, shown in every language but French (decision of 09/11/2026 on BGA):
@@ -271,9 +274,37 @@ class PlayerBoardDescription extends BoardDescription<PlayerColor, MaterialType,
     const help =
       (rule === RuleId.SheetMusic || rule === RuleId.FinalSheetMusic) && noStudy && study.length > 0 &&
       createElement(HelpMenu, { key: 'help', moves: study, x: boardWidth * (studiesPosition.x / 100 - 0.5), y: boardHeight * (studiesPosition.y / 100 - 0.5) })
-    return createElement(Fragment, null, name, piles, sequences, (left || right) && createElement(ShiftMenu, { key: 'shift', left, right }), help)
+    return createElement(Fragment, null, name, piles, sequences, (left || right) && createElement(ShiftMenu, { key: 'shift', left, right }), help, ...resourceButtons(legalMoves))
   }
 }
+
+/**
+ * A Lutherie token that becomes a ducat or a study (the tokens given back, a gain to choose): a button on the right edge of
+ * the Ducats area, and of the Studies area, as in the header (Romain, 18/12/2026). The frames of the areas are the ones the
+ * tutorial lights (TutorialMark).
+ */
+const resourceButtons = (legalMoves: MaterialMove[]) =>
+  [
+    { area: TutorialMark.Ducats, type: LocationType.Ducats, icon: Ducat, label: 'board.action.ducat' },
+    { area: TutorialMark.Studies, type: LocationType.Studies, icon: Study, label: 'board.action.study' }
+  ].map(({ area, type, icon, label }) => {
+    const move = legalMoves.find((move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === type)
+    if (!move) return undefined
+    const frame = markArea({ id: area })
+    return createElement(MenuButton, {
+      key: label,
+      move,
+      icon,
+      label,
+      // Astride the right edge of the area, its label always written (Romain, 18/12/2026)
+      x: boardWidth * (frame.x / 100 - 0.5) + frame.width / 2,
+      y: boardHeight * (frame.y / 100 - 0.5),
+      size: resourceButtonSize,
+      labelVisible: true
+    })
+  })
+
+const resourceButtonSize = 1.6
 
 class FrenchPlayerBoardDescription extends PlayerBoardDescription {
   image = PlayerBoardFr
