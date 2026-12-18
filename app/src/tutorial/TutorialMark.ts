@@ -102,10 +102,11 @@ export function markArea({ id, x = 0, y = 0, z = 0 }: MarkLocation): Area {
 export const isArea = (id: unknown) => id !== TutorialMark.NoteUpDown && id !== TutorialMark.NoteSwap && id !== TutorialMark.Beats
 
 /**
- * The steps of the tutorial during which the hand of the player is lowered, and by how many cm, so that it does not hide the help printed at
- * the bottom of the board (Ludo, 11/12/2026: when choosing between Workshop and Conservation, "les cartes de la main gênent")
+ * The steps of the tutorial during which the hand of the player is moved, and by how many cm, so that it does not hide the help printed at
+ * the bottom of the board (Ludo, 11/12/2026: when choosing between Workshop and Conservation, "les cartes de la main gênent"): lowered
+ * (y), or shifted to the left (x) when its cards must stay readable (Romain, 18/12/2026: the apprentice to train)
  */
-export const handLoweredSteps = new WeakMap<object, number>()
+export const handMovedSteps = new WeakMap<object, { x?: number; y?: number }>()
 
 /** The steps of the tutorial during which the panel of a player shines, to show where to click to display their area */
 export const panelShiningSteps = new WeakMap<object, number>()

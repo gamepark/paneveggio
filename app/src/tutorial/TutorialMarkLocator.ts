@@ -72,17 +72,20 @@ export enum CardMark {
   /** The affiliation icon, at the top left corner */
   Affiliation = 1,
   /** The Prestige of a musician, its notes on the staff at the top right corner */
-  Prestige
+  Prestige,
+  /** The training conditions of an apprentice, the 3 notes on the staff under its affiliation icon */
+  Conditions
 }
 
 /**
  * The parts of a character card, measured on its images (570 × 870 px for 5.7 × 8.7 cm), in cm: their centre and size. The
  * box of the affiliation icon is about 78 × 72 px from the corner; the staff of the Prestige runs from 420 to 555 px, its notes
- * from 15 to 60 px high.
+ * from 15 to 60 px high. The staff of the conditions of an apprentice runs from 10 to 170 px, from 100 to 205 px high.
  */
 const cardMarks: Record<CardMark, { x: number; y: number; width: number; height: number }> = {
   [CardMark.Affiliation]: { x: 0.39, y: 0.36, width: 0.9, height: 0.84 },
-  [CardMark.Prestige]: { x: 4.87, y: 0.38, width: 1.6, height: 0.7 }
+  [CardMark.Prestige]: { x: 4.87, y: 0.38, width: 1.6, height: 0.7 },
+  [CardMark.Conditions]: { x: 0.9, y: 1.52, width: 1.6, height: 1.05 }
 }
 
 const cardMark = (location: Location) => cardMarks[(location.id as CardMark | undefined) ?? CardMark.Affiliation]
@@ -96,7 +99,7 @@ class TutorialCardMarkDescription extends LocationDescription<PlayerColor, Mater
   }
 }
 
-/** The marks of the tutorial on a character card: its affiliation icon, or its Prestige (id: CardMark) */
+/** The marks of the tutorial on a character card: its affiliation icon, its Prestige or its conditions (id: CardMark) */
 export class TutorialCardMarkLocator extends Locator<PlayerColor, MaterialType, LocationType> {
   parentItemType = MaterialType.CharacterCard
   locationDescription = new TutorialCardMarkDescription()

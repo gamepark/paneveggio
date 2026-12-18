@@ -10,7 +10,7 @@ import { MaterialTutorial, TutorialStep } from '@gamepark/react-game'
 import { isCustomMoveType, isMoveItemType, isMoveItemTypeAtOnce, Location, Material, MaterialGame, MaterialMove } from '@gamepark/rules-api'
 import { GameText } from '../material/GameText'
 import { CardMark } from './TutorialMarkLocator'
-import { handLoweredSteps, panelShiningSteps, TutorialMark } from './TutorialMark'
+import { handMovedSteps, panelShiningSteps, TutorialMark } from './TutorialMark'
 import { lionel, me, TutorialSetup } from './TutorialSetup'
 
 type Step = TutorialStep<PlayerColor, MaterialType, LocationType, PlayerColor>
@@ -80,6 +80,12 @@ const ON_HERITAGE = { margin: { top: 7, bottom: 0.5, left: 0.5, right: 0.5 } }
 const NEXT_TO_PARTNER = { position: { x: 32, y: 5 }, ...width }
 /** Closer to the partners than LEFT, still clear of them: the token Lionel puts on the violin of the Noble (Romain, 17/12/2026) */
 const NEAR_NOBLE = { position: { x: 20, y: 12 }, ...width }
+/**
+ * The apprentice to train, in the hand shifted to the left, and the notes of the sheet music it asks for, zoomed in: the
+ * popup above the hand, on the left of those notes (Romain, 18/12/2026)
+ */
+const ON_APPRENTICE = { margin: { top: 1.2, bottom: 0.5, left: 0.5, right: 2 } }
+const OVER_HAND = { position: { x: -15, y: -8 }, size: { width: 50 } }
 /** Next to the panel of Lionel, the second one of the column on the left of the screen */
 const BESIDE_PANELS = { position: { x: -42, y: -12 }, size: { width: 60 } }
 const CENTRE = width
@@ -139,8 +145,8 @@ const lightNotes = (steps: Step[]): Step[] =>
         return { ...result, locations: [...(result.locations ?? []), ...columns] }
       }
     }
-    const drop = handLoweredSteps.get(step)
-    if (drop !== undefined) handLoweredSteps.set(lit, drop)
+    const move = handMovedSteps.get(step)
+    if (move !== undefined) handMovedSteps.set(lit, move)
     const panel = panelShiningSteps.get(step)
     if (panel !== undefined) panelShiningSteps.set(lit, panel)
     return lit
@@ -148,9 +154,19 @@ const lightNotes = (steps: Step[]): Step[] =>
 
 /** A step that lowers the hand of the player (by `drop` cm), for the help printed at the bottom of the board to be seen */
 const lowerHand = (step: Step, drop = 6.5): Step => {
-  handLoweredSteps.set(step, drop)
+  handMovedSteps.set(step, { y: drop })
   return step
 }
+
+/**
+ * A step that shifts the hand of the player to the left (by `shift` cm): the help printed at the bottom of the board is
+ * seen, and the cards of the hand stay readable (Romain, 18/12/2026: the apprentice to train)
+ */
+const shiftHand = (step: Step, shift = HAND_SHIFT): Step => {
+  handMovedSteps.set(step, { x: -shift })
+  return step
+}
+const HAND_SHIFT = 10
 
 /** The examples of the changes of the sheet music, on the 3rd note (Study) and the 4th one (Crafting) of the Wood deck */
 const studyBeat = 2
@@ -764,16 +780,28 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       move: { filter: (move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Ducats }
     }),
     lowerHand({ move: { filter: (move) => isMoveItemType(MaterialType.LutherieToken)(move) && move.location.type === LocationType.Studies } }),
-    lowerHand({
-      popup: { text: text('apprentice'), ...FAR_RIGHT },
-      focus: (game) => ({
-        materials: [this.card(game, 15), this.notes(game).location(beats(3, 5))],
-        locations: [mark(TutorialMark.ApprenticesSummary)],
-        ...ON_LEFT
-      }),
+    // The apprentice told one thing at a time (Romain, 18/12/2026): where it comes from, its conditions, the sheet music that
+    // meets them, then what it brings. The hand is shifted to the left, its cards readable, from there to the end of the turn
+    shiftHand({
+      popup: { text: text('apprentice'), ...OVER_HAND },
+      focus: (game) => ({ materials: [this.cards(game, LocationType.PlayerHand)], locations: [mark(TutorialMark.ApprenticesSummary)], ...ON_APPRENTICE })
+    }),
+    shiftHand({
+      popup: { text: text('apprentice-conditions'), ...OVER_HAND },
+      // Only the conditions of the apprentice, not the whole card (Romain, 18/12/2026)
+      focus: (game) => ({ locations: [{ type: LocationType.TutorialCardMark, parent: this.card(game, 15).getIndex(), id: CardMark.Conditions }], ...ON_APPRENTICE })
+    }),
+    shiftHand({
+      // 10 em further left than OVER_HAND (Romain, 18/12/2026)
+      popup: { text: text('apprentice-train'), ...OVER_HAND, position: { x: OVER_HAND.position.x - 10, y: OVER_HAND.position.y } },
+      focus: (game) => ({ materials: [this.card(game, 15), this.notes(game).location(beats(3, 5))], ...ON_APPRENTICE }),
       move: { filter: this.isCard(15, LocationType.PartnerApprentices) }
-    }, 3.5),
-    lowerHand({
+    }),
+    shiftHand({
+      popup: { text: text('apprentice-effect'), ...NEXT_TO_PARTNER },
+      focus: (game) => ({ materials: [this.card(game, 15)], ...ON_RIGHT })
+    }),
+    shiftHand({
       popup: { text: text('musicians'), ...OVER_MASTER_BOARD },
       focus: (game) => ({ materials: [this.partners(game)], locations: [mark(TutorialMark.MusiciansSummary)], ...ON_LEFT }),
       move: { filter: isCustom(CustomMoveType.Pass) }

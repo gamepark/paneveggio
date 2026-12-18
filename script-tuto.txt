@@ -230,14 +230,23 @@ Chaque jeton qui vous revient devient, au choix, un ducat <ducat/> ou une étude
 Prenez un ducat <ducat/>, puis une étude <studies/>.
 (la main descend ; zones éclairées : les jetons qui reviennent, les zones Ducats et Études, la case « Patrimoine » ; le joueur en met un en Ducats, puis un en Études)
 
-Vous pouvez maintenant former des apprentis : 3 actions consécutives de votre partition doivent respecter leur enchaînement. L’apprenti **n°15** demande Confection <crafting/>, Bois <wood/>, Relation <relation/> : c’est le cas.
-Attention : vous ne pouvez **jamais avoir plus de 6 apprentis** posés.
-Posez-le.
-(la main descend un peu ; zones éclairées : l'apprenti n°15, les notes des temps 4 à 6 et la case « Formation ou reprise des apprentis » ; le joueur le pose)
+Vous pouvez maintenant former des apprentis de votre main de cartes.
+(la main se décale à gauche, jusqu’à la fin du tour ; vue zoomée sur la main et la partition, la bulle au-dessus de la main, à gauche des notes des temps 4 à 6 ; zones éclairées : la main et la case « Formation ou reprise des apprentis »)
+
+Chaque apprenti a des conditions de formation : un enchaînement de 3 actions que votre partition doit présenter.
+(même vue zoomée ; zone éclairée : les conditions de formation de l’apprenti n°15, dans la main, pas toute la carte)
+
+Votre partition respecte cet enchaînement : vous pouvez poser cet apprenti. Faites-le.
+(même vue zoomée ; zones éclairées : les notes des temps 4 à 6 et l’apprenti n°15 ; le joueur le pose)
+
+Votre apprenti améliore l’action Bois <wood/>, et a aussi un effet de fin de partie.
+*Cliquez dessus pour en savoir plus.*
+Vous ne pouvez pas avoir plus de 6 apprentis Partenaires.
+(zone éclairée : l’apprenti n°15 parmi les Partenaires)
 
 Vous pourriez aussi poser des **musiciens** dont vous respectez les prérequis, ou reprendre en main des Partenaires.
 Terminez votre Conservation.
-(la main descend ; zones éclairées : les musiciens Partenaires et la case « Partenariat ou reprise des musiciens » ; le joueur termine ; fin de son tour)
+(la main décalée à gauche ; zones éclairées : les musiciens Partenaires et la case « Partenariat ou reprise des musiciens » ; le joueur termine ; fin de son tour)
 
 Au tour de **Lionel**. Il reçoit d’abord le jeton Lutherie <lutherie/> qui était sur votre violon : il en fait un ducat <ducat/>.
 (vue sur la table de Lionel ; zones éclairées : ses jetons qui reviennent et sa zone Ducats ; Lionel place le jeton en Ducats)
