@@ -444,9 +444,9 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
     // ---------------------------------------------------------------- Study, Crafting
     {
       popup: { text: text('study'), ...RIGHT },
-      focus: (game) => ({ materials: [this.notes(game).location(beats(2)), this.tokens(game, LocationType.Reserve)], locations: [mark(TutorialMark.Studies)], ...ON_LEFT })
+      focus: (game) => ({ materials: [this.notes(game).location(beats(2)), this.tokens(game, LocationType.Reserve)], locations: [mark(TutorialMark.Studies)], ...ON_LEFT }),
+      move: { filter: isCustom(CustomMoveType.Resolve) }
     },
-    this.resolve('study-use', 2, 2, [TutorialMark.Studies]),
     {
       popup: { text: text('crafting'), ...TOP },
       focus: (game) => ({ materials: [this.notes(game).location(beats(3)), this.woods(game), this.partners(game)], ...ON_MIDDLE }),
