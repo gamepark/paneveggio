@@ -244,9 +244,16 @@ Votre apprenti améliore l’action Bois <wood/>, et a aussi un effet de fin de 
 Vous ne pouvez pas avoir plus de 6 apprentis Partenaires.
 (zone éclairée : l’apprenti n°15 parmi les Partenaires)
 
-Vous pourriez aussi poser des **musiciens** dont vous respectez les prérequis, ou reprendre en main des Partenaires.
-Terminez votre Conservation.
-(la main décalée à gauche ; zones éclairées : les musiciens Partenaires et la case « Partenariat ou reprise des musiciens » ; le joueur termine ; fin de son tour)
+Vous pouvez ensuite jouer des **musiciens** Partenaires de votre main.
+(la main décalée à gauche ; vue zoomée sur les 2 musiciens de la main, la bulle au-dessus)
+
+Le prérequis des musiciens concerne le Prestige de tous vos violons en jeu (sur des musiciens ou en Patrimoine).
+Vous pourrez par exemple jouer le **Bourgeois** lorsque vous aurez 3 violons de Prestige 1 ou plus (vous n’en avez qu’un seul pour l’instant).
+**Tessarini**, lui, requiert 2 violons de Prestige 3+, 3 violons de Prestige 2+ et 3 violons de Prestige 1+ (des violons différents, donc au moins 8 violons en tout !)
+(même vue ; zones éclairées : les prérequis des 2 musiciens, la colonne de chiffres sous leur icône d’affiliation)
+
+À présent, terminez votre séquence de Conservation.
+(la main décalée à gauche ; ligne éclairée : Conservation ; le joueur termine ; fin de son tour)
 
 Au tour de **Lionel**. Il reçoit d’abord le jeton Lutherie <lutherie/> qui était sur votre violon : il en fait un ducat <ducat/>.
 (vue sur la table de Lionel ; zones éclairées : ses jetons qui reviennent et sa zone Ducats ; Lionel place le jeton en Ducats)

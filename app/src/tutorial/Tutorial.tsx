@@ -86,6 +86,9 @@ const NEAR_NOBLE = { position: { x: 20, y: 12 }, ...width }
  */
 const ON_APPRENTICE = { margin: { top: 1.2, bottom: 0.5, left: 0.5, right: 2 } }
 const OVER_HAND = { position: { x: -15, y: -8 }, size: { width: 50 } }
+/** The musicians of the hand, shifted to the left, zoomed in, the popup above them (Romain, 18/12/2026) */
+const ON_MUSICIANS = { margin: { top: 2, bottom: 0.5, left: 0.5, right: 0.5 } }
+const OVER_MUSICIANS = { position: { x: -40, y: -14 }, size: { width: 60 } }
 /** Next to the panel of Lionel, the second one of the column on the left of the screen */
 const BESIDE_PANELS = { position: { x: -42, y: -12 }, size: { width: 60 } }
 const CENTRE = width
@@ -801,9 +804,25 @@ export class Tutorial extends MaterialTutorial<PlayerColor, MaterialType, Locati
       popup: { text: text('apprentice-effect'), ...NEXT_TO_PARTNER },
       focus: (game) => ({ materials: [this.card(game, 15)], ...ON_RIGHT })
     }),
+    // The musicians of the hand, zoomed in, the popup above them (Romain, 18/12/2026): then their prerequisites
     shiftHand({
-      popup: { text: text('musicians'), ...OVER_MASTER_BOARD },
-      focus: (game) => ({ materials: [this.partners(game)], locations: [mark(TutorialMark.MusiciansSummary)], ...ON_LEFT }),
+      popup: { text: text('musicians'), ...OVER_MUSICIANS },
+      focus: (game) => ({ materials: [this.cards(game, LocationType.PlayerHand)], ...ON_MUSICIANS })
+    }),
+    shiftHand({
+      // A longer text: higher and wider, the prerequisites in sight
+      popup: { text: text('musicians-prerequisites'), position: { x: -38, y: -22 }, size: { width: 72 } },
+      focus: (game) => ({
+        locations: this.cards(game, LocationType.PlayerHand)
+          .getIndexes()
+          .map((parent) => ({ type: LocationType.TutorialCardMark, parent, id: CardMark.Prerequisites })),
+        ...ON_MUSICIANS
+      })
+    }),
+    shiftHand({
+      // 16 em lower than UNDER_HEADER (Romain, 18/12/2026)
+      popup: { text: text('musicians-end'), ...UNDER_HEADER, position: { y: UNDER_HEADER.position.y + 16 } },
+      focus: () => ({ locations: [mark(TutorialMark.ConservationSummary)], ...ON_BOTTOM }),
       move: { filter: isCustom(CustomMoveType.Pass) }
     }),
 
