@@ -1,5 +1,6 @@
 import {
   CompetitiveScore,
+  FillGapStrategy,
   hideItemId,
   hideItemIdToOthers,
   isDeleteItemType,
@@ -141,6 +142,9 @@ export class PaneveggioRules
     },
     [MaterialType.LutherieToken]: {
       [LocationType.OnViolin]: new PositiveSequenceStrategy()
+    },
+    [MaterialType.NoteToken]: {
+      [LocationType.TurnDiscard]: new FillGapStrategy()
     }
   }
 

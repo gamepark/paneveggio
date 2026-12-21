@@ -23,7 +23,7 @@ import { HelpMenu } from './HelpMenu'
 import { MenuButton } from './MenuButton'
 import { FirstPlayerCardHelp, LutherieTokenHelp, MasterBoardHelp, NoteTokenHelp, PlayerBoardHelp, StartingCardHelp, ViolinTokenHelp } from './MaterialHelps'
 import { NoteMenu, ShiftMenu } from './NoteMenu'
-import { getNoteDestination } from './noteMoves'
+import { getNoteDestination, getNotePlacement } from './noteMoves'
 import { getCurrentPlacements, getPlacements, isSelected, needsSelection } from './selection'
 import {
   ActionRestoration,
@@ -399,9 +399,14 @@ class NoteTokenDescription extends WoodenTokenDescription<undefined> {
     return createElement(NoteMenu, { note: context.index, moves, selected: !!item.selected, otherSelected, study, resolve, time: task?.time })
   }
 
-  /** A note is dragged to the place where one of its moves takes it (SheetMusicLocator). */
+  /**
+   * A note is dragged to the place where one of its moves takes it (SheetMusicLocator). Setup: a note waiting in the turn
+   * discard is dragged onto the sheet music.
+   */
   canDrag(move: MaterialMove, context: ItemContext<PlayerColor, MaterialType, LocationType>) {
-    return context.rules.material(MaterialType.NoteToken).getItem(context.index).location.player === context.player && !!getNoteDestination(context.rules, move, context.index)
+    if (context.rules.material(MaterialType.NoteToken).getItem(context.index).location.player !== context.player) return false
+    if (isMoveItemType(MaterialType.NoteToken)(move) && move.itemIndex === context.index) return !!getNotePlacement(move)
+    return !!getNoteDestination(context.rules, move, context.index)
   }
 
   getMoveDropLocations(context: ItemContext<PlayerColor, MaterialType, LocationType>, move: MaterialMove) {

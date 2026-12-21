@@ -1,4 +1,5 @@
 import { CustomMove, isCreateItemType, isCustomMoveType, isDeleteItemType, isMoveItemTypeAtOnce, isMoveItemType, isShuffleItemType, ItemMove, MaterialMove, SimultaneousRule } from '@gamepark/rules-api'
+import { range } from 'es-toolkit'
 import { startingDeckMoves } from '../logic/StartingDecks'
 import { Action, actions } from '../material/Action'
 import { getAffiliation, getPrestige, isMusician } from '../material/CharacterCard'
@@ -224,6 +225,16 @@ export class ChooseStartingMusicianRule extends PaneveggioTurnRule {
  * veut les positionner." (RULES p. 5, 4 and 5)
  */
 export class ArrangeStartRule extends SimultaneousRule<PlayerColor, MaterialType, LocationType, RuleId> {
+  /**
+   * The 7 notes of each player wait in their turn discard, from where they are dragged onto the sheet music (bug report
+   * of 21/12/2026: nothing on the screen could place a note).
+   */
+  onRuleStart(): Move[] {
+    return this.game.players.map((player) =>
+      this.material(MaterialType.NoteToken).createItemsAtOnce(range(BEATS).map((x) => ({ location: { type: LocationType.TurnDiscard, player, x } })))
+    )
+  }
+
   getActivePlayerLegalMoves(player: PlayerColor): Move[] {
     const table = new Table(this)
     const moves: Move[] = []
@@ -233,10 +244,16 @@ export class ArrangeStartRule extends SimultaneousRule<PlayerColor, MaterialType
         if (!table.contactPile(player, pile).length) moves.push(...table.hand(player).moveItems({ type: LocationType.Contacts, player, id: pile, x: 0 }))
       }
     }
-    const notes = this.material(MaterialType.NoteToken).location(LocationType.SheetMusic).player(player)
-    const free = Array.from({ length: BEATS }, (_, beat) => beat).filter((beat) => !notes.location((location) => location.x === beat).length)
+    const placed = this.material(MaterialType.NoteToken).location(LocationType.SheetMusic).player(player)
+    const free = range(BEATS).filter((beat) => !placed.location((location) => location.x === beat).length)
+    const waiting = this.material(MaterialType.NoteToken).location(LocationType.TurnDiscard).player(player)
     for (const action of this.notesLeft(player)) {
-      moves.push(...free.map((x) => this.material(MaterialType.NoteToken).createItem({ location: { type: LocationType.SheetMusic, player, id: action, x } })))
+      for (const x of free) {
+        const location = { type: LocationType.SheetMusic, player, id: action, x }
+        // A game started before v1.0.1 has no notes waiting: they are created on the sheet music, as they were then.
+        if (waiting.length) moves.push(...waiting.moveItems(location))
+        else moves.push(this.material(MaterialType.NoteToken).createItem({ location }))
+      }
     }
     return moves
   }
@@ -255,7 +272,7 @@ export class ArrangeStartRule extends SimultaneousRule<PlayerColor, MaterialType
   afterItemMove(move: ItemMove<PlayerColor, MaterialType, LocationType>): Move[] {
     const player = isCreateItemType(MaterialType.NoteToken)(move)
       ? move.item.location.player
-      : isMoveItemType(MaterialType.CharacterCard)(move)
+      : isMoveItemType(MaterialType.CharacterCard)(move) || isMoveItemType(MaterialType.NoteToken)(move)
         ? move.location.player
         : undefined
     if (player === undefined) return []

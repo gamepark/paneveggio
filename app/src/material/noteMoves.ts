@@ -3,7 +3,8 @@ import { CustomMoveType, NoteMove, NoteMoveType } from '@gamepark/paneveggio/mat
 import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
-import { isCustomMoveType, Location, MaterialMove, MaterialRules } from '@gamepark/rules-api'
+import { isCreateItemType, isCustomMoveType, isMoveItemType, Location, MaterialMove, MaterialRules } from '@gamepark/rules-api'
+import { isEqual, uniqWith } from 'es-toolkit'
 
 type Rules = MaterialRules<PlayerColor, MaterialType, LocationType>
 
@@ -29,4 +30,36 @@ export const getNoteDestination = (rules: Rules, move: MaterialMove, note: numbe
   const { location } = rules.material(MaterialType.NoteToken).getItem(note)
   if (location.type !== LocationType.SheetMusic) return undefined
   return getNoteDestinations(rules, move, location.player!).find((destination) => destination.note === note)?.location
+}
+
+/**
+ * Setup (ArrangeStart): where a note goes on the sheet music, when the move places one. A note waiting in the turn discard
+ * moves there; in a game started before v1.0.1, the note is created there.
+ */
+export const getNotePlacement = (move: MaterialMove): Location<PlayerColor, LocationType> | undefined => {
+  if (isMoveItemType<PlayerColor, MaterialType, LocationType>(MaterialType.NoteToken)(move) && move.location.type === LocationType.SheetMusic) {
+    return move.location as Location<PlayerColor, LocationType>
+  }
+  if (isCreateItemType<PlayerColor, MaterialType, LocationType>(MaterialType.NoteToken)(move) && move.item.location.type === LocationType.SheetMusic) {
+    return move.item.location
+  }
+  return undefined
+}
+
+/** Setup: the places of the sheet music where the player can put a note. */
+export const getNotePlacements = (rules: Rules, player?: PlayerColor): Location<PlayerColor, LocationType>[] => {
+  if (player === undefined || !rules.isTurnToPlay(player)) return []
+  const locations = rules.getLegalMoves(player).flatMap((move) => getNotePlacement(move) ?? [])
+  return uniqWith(locations, isEqual)
+}
+
+/**
+ * Setup: the move a click on a place of the sheet music plays: the first note waiting in the turn discard goes there (all
+ * of them can go, the click needs one move), or the note is created there.
+ */
+export const isNotePlacementClick = (rules: Rules, move: MaterialMove, location: Location<PlayerColor, LocationType>): boolean => {
+  if (!isEqual(getNotePlacement(move), location)) return false
+  if (!isMoveItemType(MaterialType.NoteToken)(move)) return true
+  const first = rules.material(MaterialType.NoteToken).location(LocationType.TurnDiscard).player(location.player).minBy((item) => item.location.x!)
+  return move.itemIndex === first.getIndex()
 }

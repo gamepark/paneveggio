@@ -5,9 +5,9 @@ import { LocationType } from '@gamepark/paneveggio/material/LocationType'
 import { MaterialType } from '@gamepark/paneveggio/material/MaterialType'
 import { PlayerColor } from '@gamepark/paneveggio/PlayerColor'
 import { DeckLocator, DropAreaDescription, HandLocator, ItemContext, ListLocator, Locator, MaterialContext, PileLocator } from '@gamepark/react-game'
-import { Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
+import { isMoveItemType, Location, MaterialItem, MaterialMove } from '@gamepark/rules-api'
 import { isEqual } from 'es-toolkit'
-import { getNoteDestination, getNoteDestinations } from '../material/noteMoves'
+import { getNoteDestination, getNoteDestinations, getNotePlacement, getNotePlacements, isNotePlacementClick } from '../material/noteMoves'
 import {
   apprenticesY,
   boardWidth,
@@ -152,9 +152,18 @@ export class TurnDiscardLocator extends ListLocator<PlayerColor, MaterialType, L
   }
 
   getHoverTransform(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
-    return cardHoverTransform(item, context)
+    return context.type === MaterialType.NoteToken ? [] : cardHoverTransform(item, context)
+  }
+
+  /** Setup: the 7 notes waiting to go onto the sheet music, in 2 columns over the place of a card. */
+  getItemCoordinates(item: MaterialItem<PlayerColor, LocationType>, context: ItemCtx) {
+    if (context.type !== MaterialType.NoteToken) return super.getItemCoordinates(item, context)
+    const index = item.location.x ?? 0
+    return { x: turnDiscardX + ((index % 2) - 0.5) * waitingNoteGap.x, y: musiciansY + (Math.floor(index / 2) - 1.5) * waitingNoteGap.y, z: 0.1 }
   }
 }
+
+const waitingNoteGap = { x: 2.4, y: 1.9 }
 
 /** Beyond 5 musicians they overlap, each one over the next: their violins are on their right edge. */
 export class PartnerMusiciansLocator extends CardListLocator {
@@ -313,14 +322,24 @@ class NoteDropDescription extends DropAreaDescription<PlayerColor, MaterialType,
   }
 
   isMoveToLocation(move: MaterialMove<PlayerColor, MaterialType, LocationType>, location: Loc, context: Context) {
-    return getNoteDestinations(context.rules, move, location.player!).some((destination) => isEqual(destination.location, location))
+    return (
+      isEqual(getNotePlacement(move), location) ||
+      getNoteDestinations(context.rules, move, location.player!).some((destination) => isEqual(destination.location, location))
+    )
   }
 
   canDrop(move: MaterialMove<PlayerColor, MaterialType, LocationType>, location: Loc, context: ItemCtx) {
-    return context.type === MaterialType.NoteToken && isEqual(getNoteDestination(context.rules, move, context.index), location)
+    if (context.type !== MaterialType.NoteToken) return false
+    if (isMoveItemType(MaterialType.NoteToken)(move) && move.itemIndex === context.index) return isEqual(getNotePlacement(move), location)
+    return isEqual(getNoteDestination(context.rules, move, context.index), location)
   }
 
-  /** Only a drop plays the move: a long click on the area does not, and the area does not shine out of a drag. */
+  /** Setup: a click on a place of the sheet music puts a note there (bug report of 21/12/2026). */
+  canShortClick(move: MaterialMove<PlayerColor, MaterialType, LocationType>, location: Loc, context: Context) {
+    return isNotePlacementClick(context.rules, move, location)
+  }
+
+  /** Only a drop plays the move of a note: a long click on the area does not, and the area does not shine out of a drag. */
   canLongClick() {
     return false
   }
@@ -347,6 +366,11 @@ export class SheetMusicLocator extends Locator<PlayerColor, MaterialType, Locati
   parentItemType = MaterialType.PlayerBoard
   getParentItem = playerBoard
   locationDescription = new NoteDropDescription()
+
+  /** Setup: the places where the player can put a note show, to be clicked or to receive a note dragged from the turn discard. */
+  getLocations(context: Context) {
+    return getNotePlacements(context.rules, context.player)
+  }
 
   getPositionOnParent(location: Loc) {
     return { x: 35.9 + (location.x ?? 0) * 6.9, y: 14.8 + getSheetMusicLine(location.id) * 7.76 }

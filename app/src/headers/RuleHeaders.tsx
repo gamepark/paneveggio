@@ -48,7 +48,7 @@ export const ArrangeStartHeader = () => {
   const rules = useRules<PaneveggioRules>()!
   const me = usePlayerId<PlayerColor>()
   const contacts = me === undefined ? 0 : rules.material(MaterialType.CharacterCard).location(LocationType.Contacts).player(me).length
-  const notes = me === undefined ? 0 : rules.material(MaterialType.NoteToken).player(me).length
+  const notes = me === undefined ? 0 : rules.material(MaterialType.NoteToken).location(LocationType.SheetMusic).player(me).length
   return <SimultaneousHeader name="arrange-start" values={{ contacts, notes }} />
 }
 
