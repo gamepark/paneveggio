@@ -37,11 +37,11 @@ export const getNoteDestination = (rules: Rules, move: MaterialMove, note: numbe
  * moves there; in a game started before v1.0.1, the note is created there.
  */
 export const getNotePlacement = (move: MaterialMove): Location<PlayerColor, LocationType> | undefined => {
-  if (isMoveItemType<PlayerColor, MaterialType, LocationType>(MaterialType.NoteToken)(move) && move.location.type === LocationType.SheetMusic) {
+  if (isMoveItemType(MaterialType.NoteToken)(move) && move.location.type === LocationType.SheetMusic) {
     return move.location as Location<PlayerColor, LocationType>
   }
-  if (isCreateItemType<PlayerColor, MaterialType, LocationType>(MaterialType.NoteToken)(move) && move.item.location.type === LocationType.SheetMusic) {
-    return move.item.location
+  if (isCreateItemType(MaterialType.NoteToken)(move) && move.item.location.type === LocationType.SheetMusic) {
+    return move.item.location as Location<PlayerColor, LocationType>
   }
   return undefined
 }
