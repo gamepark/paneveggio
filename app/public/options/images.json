@@ -1,0 +1,42 @@
+{
+  "option.setup.1": {
+    "src": "/options/setup-random-starting-decks.webp",
+    "width": 1080,
+    "height": 400
+  },
+  "option.setup.2": {
+    "src": "/options/setup-choose-starting-deck.webp",
+    "width": 1080,
+    "height": 400
+  },
+  "option.setup.3": {
+    "src": "/options/setup-mulligan.webp",
+    "width": 1080,
+    "height": 400
+  },
+  "option.setup.4": {
+    "src": "/options/setup-draft.webp",
+    "width": 1080,
+    "height": 400
+  },
+  "option.level.1": {
+    "src": "/options/level-pianissimo.webp",
+    "width": 1080,
+    "height": 400
+  },
+  "option.level.2": {
+    "src": "/options/level-piano.webp",
+    "width": 1080,
+    "height": 400
+  },
+  "option.level.3": {
+    "src": "/options/level-forte.webp",
+    "width": 1080,
+    "height": 400
+  },
+  "option.level.4": {
+    "src": "/options/level-fortissimo.webp",
+    "width": 1080,
+    "height": 400
+  }
+}
